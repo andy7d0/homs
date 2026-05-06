@@ -15,7 +15,7 @@ const Card = ({ card, onClick }) => (
   </div>
 );
 
-export default function CardGameWithActions() {
+export default function CardGameFixed() {
   const [deck] = useState(generateDeck(60));
   const [playerHand, setPlayerHand] = useState(deck.slice(0, 10));
   const [tableCards, setTableCards] = useState(deck.slice(10, 40));
@@ -24,6 +24,8 @@ export default function CardGameWithActions() {
     { id: 1, name: 'Alice', handCount: 5, avatarColor: '#f44336' },
     { id: 2, name: 'Bob', handCount: 4, avatarColor: '#2196f3' },
     { id: 3, name: 'Charlie', handCount: 6, avatarColor: '#4caf50' },
+    { id: 4, name: 'Diana', handCount: 3, avatarColor: '#9c27b0' },
+    { id: 5, name: 'Eve', handCount: 7, avatarColor: '#ff5722' },
   ];
   const currentTurn = 2;
 
@@ -47,20 +49,20 @@ export default function CardGameWithActions() {
 
   const playCard = () => {
     if (!modalCard) return;
-
-    // Перемещаем карту из руки на стол
     setPlayerHand((prev) => prev.filter((c) => c.id !== modalCard.id));
     setTableCards((prev) => [...prev, modalCard]);
     closeModal();
   };
 
   return (
-    <div className="game-container">
-      <div className="deck-area">
+    <div className="game-container-fixed">
+      {/* Колода фиксированная */}
+      <div className="deck-fixed">
         <div className="deck">{deck.length} cards left</div>
       </div>
 
-      <div className="other-players-area">
+      {/* Панель игроков с wrap */}
+      <div className="other-players-area-fixed">
         {players.map((p) => (
           <div
             key={p.id}
@@ -73,30 +75,28 @@ export default function CardGameWithActions() {
         ))}
       </div>
 
-      <div className="table-area">
+      {/* Стол — скроллируемый */}
+      <div className="table-area-fixed">
         {tableCards.map((card) => (
           <Card key={card.id} card={card} onClick={() => openCard(card, false)} />
         ))}
       </div>
 
-      <div className="hand-area">
+      {/* Рука игрока — скроллируемая */}
+      <div className="hand-area-fixed">
         {playerHand.map((card) => (
           <Card key={card.id} card={card} onClick={() => openCard(card, true)} />
         ))}
       </div>
 
+      {/* Модальное окно */}
       {modalCard && (
         <div className={`modal-overlay ${animating ? 'open' : 'close'}`} onClick={closeModal}>
-          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-            {/* Закрывающий крестик */}
+          <div className="modal-card-fixed" onClick={(e) => e.stopPropagation()}>
             <button className="close-modal-button" onClick={closeModal}>✕</button>
-
-            {/* Модальная карта */}
-            <div className={`card card-${modalCard.color} modal-card-inner`}>
+            <div className={`card card-${modalCard.color} modal-card-inner-fixed`}>
               <span className="modal-card-text">{modalCard.name}</span>
             </div>
-
-            {/* Кнопка "Сделать ход" если карта из руки */}
             {modalFromHand && (
               <button className="play-card-button" onClick={playCard}>
                 Сделать ход

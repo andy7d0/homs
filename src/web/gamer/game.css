@@ -1,5 +1,5 @@
-/* Основная структура */
-.game-container {
+/* Общие стили */
+.game-container-fixed {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -7,11 +7,15 @@
   width: 100%;
   height: 100vh;
   box-sizing: border-box;
+  overflow: hidden;
 }
 
-/* Колода */
-.deck-area {
-  margin-bottom: 16px;
+/* Колода фиксированная */
+.deck-fixed {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
 }
 
 .deck {
@@ -26,11 +30,13 @@
   font-weight: bold;
 }
 
-/* Панель игроков */
-.other-players-area {
+/* Панель игроков с wrap */
+.other-players-area-fixed {
   display: flex;
-  gap: 12px;
-  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 80px 0 16px 0; /* учёт фиксированной колоды сверху */
+  justify-content: center;
 }
 
 .player-block {
@@ -59,22 +65,22 @@
   border: 2px solid #fff;
 }
 
-/* Стол */
-.table-area {
+/* Стол — скроллируемый */
+.table-area-fixed {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
   gap: 4px;
-  max-height: 40vh;
+  max-height: 35vh;
   overflow-y: auto;
-  margin-bottom: 16px;
   width: 100%;
-  background-color: #2e7d32; /* зеленое сукно */
+  background-color: #2e7d32;
   padding: 8px;
   border-radius: 8px;
+  margin-bottom: 16px;
 }
 
-/* Рука игрока */
-.hand-area {
+/* Рука игрока — скроллируемая */
+.hand-area-fixed {
   display: flex;
   overflow-x: auto;
   gap: 4px;
@@ -112,8 +118,8 @@
   position: fixed;
   top: 0;
   left: 0;
-  width: 100%;
-  height: 100%;
+  width: 100vw;
+  height: 100vh;
   background-color: rgba(0,0,0,0.7);
   display: flex;
   align-items: center;
@@ -121,12 +127,13 @@
   z-index: 1000;
 }
 
-.modal-card {
-  width: 90%;
-  height: 90%;
+.modal-card-fixed {
+  position: relative;
+  width: 90vw;
+  height: 90vh;
 }
 
-.modal-card-inner {
+.modal-card-inner-fixed {
   width: 100%;
   height: 100%;
   font-size: 2rem;
@@ -139,20 +146,17 @@
   text-align: center;
 }
 
-.modal-card-text {
-  word-wrap: break-word;
-}
-
-.modal-overlay.open .modal-card-inner {
+.modal-overlay.open .modal-card-inner-fixed {
   transform: scale(1);
   opacity: 1;
 }
 
-.modal-overlay.close .modal-card-inner {
+.modal-overlay.close .modal-card-inner-fixed {
   transform: scale(0.1);
   opacity: 0;
 }
 
+/* Кнопки модалки */
 .close-modal-button {
   position: absolute;
   top: 8px;
