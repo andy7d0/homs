@@ -103,6 +103,11 @@ export default function CardGameFinal() {
   return (
     <div className="game-independent-container">
 
+	  {/* Логотип хомяка сверху */}
+	  <div className="logo-bar">
+	    🐹 <span className="logo-text">CardGame</span>
+	  </div>
+
       {/* Верхняя панель: колода + игроки */}
       <div className="top-bar-fixed">
         <div className="deck-fixed">

@@ -12,14 +12,32 @@
   box-sizing: border-box;
 }
 
+/* Логотип сверху */
+.logo-bar {
+  position: fixed;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  font-size: 1.2rem;
+  color: #fff;
+  z-index: 200;
+  font-weight: bold;
+}
+
+.logo-text {
+  margin-left: 4px;
+}
+
 /* Верхняя панель: колода + игроки */
 .top-bar-fixed {
   position: fixed;
-  top: 8px;
+  top: 40px; /* ниже логотипа */
   left: 8px;
   right: 8px;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
   z-index: 100;
 }
@@ -40,12 +58,13 @@
   font-weight: bold;
 }
 
-.players-inline-area {
+/* Панель игроков с wrap */
+.players-inline-area-wrap {
   display: flex;
   flex: 1 1 auto;
-  justify-content: space-between;
-  flex-wrap: nowrap;
-  overflow: hidden;
+  flex-wrap: wrap; /* wrap при необходимости */
+  gap: 4px;
+  justify-content: flex-start;
 }
 
 /* Игрок */
@@ -59,8 +78,8 @@
   border-radius: 6px;
   text-align: center;
   font-size: 10px;
-  flex: 1 1 auto;
   min-width: 50px;
+  transition: all 0.2s ease-in-out;
 }
 
 .player-block.current-turn {
@@ -74,6 +93,43 @@
   border-radius: 50%;
   margin-bottom: 2px;
   border: 2px solid #fff;
+  transition: all 0.2s ease-in-out;
+}
+
+/* Адаптивность панели игроков */
+@media (max-width: 500px) {
+  .player-block {
+    min-width: 40px;
+    padding: 2px 4px;
+    font-size: 8px;
+  }
+  .player-avatar {
+    width: 24px;
+    height: 24px;
+    margin-bottom: 1px;
+  }
+  .player-name,
+  .player-hand-count {
+    display: none; /* скрываем текст на узких экранах */
+  }
+}
+
+@media (min-width: 501px) and (max-width: 700px) {
+  .player-block {
+    min-width: 45px;
+    padding: 3px 5px;
+    font-size: 9px;
+  }
+  .player-avatar {
+    width: 26px;
+    height: 26px;
+  }
+  .player-name {
+    font-size: 8px;
+  }
+  .player-hand-count {
+    font-size: 8px;
+  }
 }
 
 /* Стол */
@@ -120,6 +176,11 @@
   font-weight: 500;
   border: 2px solid #ccc;
   background-color: #eee;
+  transition: transform 0.2s;
+}
+
+.card:hover {
+  transform: scale(1.05);
 }
 
 .card-red { border-color: #d32f2f; background-color: #ffcdd2; }
