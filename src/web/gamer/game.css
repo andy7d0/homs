@@ -45,10 +45,61 @@
   object-fit: contain;
 }
 
-.logo-text {
-  white-space: nowrap;
+.logo-block {
+  position: relative;
+  display: inline-block;
 }
 
+/* фон со следами */
+.tracks-bg {
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  position: absolute;
+
+    width: 120px;
+    height: 60px;
+  
+    left: 0;
+    bottom: 0;
+    transform: translateY(20%);
+
+  mask-image: linear-gradient(to right, rgba(0,0,0,1), rgba(0,0,0,0.5));
+
+  opacity: 0;
+  animation: tracksFade 0.8s ease forwards;
+}
+
+@keyframes tracksFade {
+  to {
+    opacity: 1;
+  }
+}
+
+/* сам SVG */
+.tracks-bg svg {
+  width: 100%;
+  height: 100%;
+
+  color: rgba(139, 90, 43, 0.45); /* коричневый */
+}
+
+/* контент поверх */
+.logo-content {
+  position: relative;
+  z-index: 1;
+}
+
+/* текст */
+.logo-title {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.logo-subtitle {
+  font-size: 12px;
+  opacity: 0.7;
+}
 
 /* КОЛОДА */
 .deck {
@@ -114,7 +165,7 @@
 
   min-width: 90px;
   max-width: calc(50% - 8px);   /* 👈 2 в ряд на мобиле */
-  flex: 1 1 auto;
+  flex: 0 0 auto;
 }
 
 @media (min-width: 600px) {
@@ -268,6 +319,8 @@
 
   /* плавный ховер */
   transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+  color: black;
 }
 
 .card:hover {
@@ -340,10 +393,45 @@
   justify-content: center;
 }
 
+.modal-body {
+  touch-action: pan-y; /* 👈 разрешаем только вертикальный скролл */
+}
+
 .modal-value {
   font-size: 64px;
   font-weight: bold;
 }
+
+.modal-markdown {
+  padding: 16px;
+  width: 100%;
+  height: 100%;
+
+  overflow-y: auto;
+  text-align: left;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+/* заголовки */
+.modal-markdown h1,
+.modal-markdown h2,
+.modal-markdown h3 {
+  margin: 8px 0;
+}
+
+/* списки */
+.modal-markdown ul {
+  padding-left: 20px;
+}
+
+/* код */
+.modal-markdown code {
+  background: rgba(0,0,0,0.1);
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
 
 /* FOOTER */
 .modal-footer {
@@ -353,22 +441,70 @@
 }
 
 /* КНОПКА ХОДА */
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+  padding: 12px;
+}
+
+/* кнопки навигации по краям */
+.nav-btn {
+  min-width: 44px;
+  height: 44px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: rgba(0,0,0,0.1);
+  border: none;
+  border-radius: 10px;
+
+  cursor: pointer;
+
+  transition: 
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    background 0.2s ease;
+}
+
+.nav-btn.hidden {
+  opacity: 0;
+  transform: translateY(6px) scale(0.9);
+}
+
+.nav-btn:hover {
+  background: rgba(0,0,0,0.2);
+}
+
+.nav-btn:active {
+  transform: scale(0.9);
+}
+
+/* центральная кнопка */
 .play-button {
-  padding: 10px 16px;
-  font-size: 16px;
+  flex: 1;                 /* 👈 занимает центр */
+  max-width: 200px;
+
+  padding: 10px;
   font-weight: bold;
 
   background: #ff9800;
   border: none;
   border-radius: 8px;
+  color: white;
   cursor: pointer;
-
-  color: #fff;
 }
+
 
 .play-button:active {
   transform: scale(0.96);
 }
+
 
 /* ЛЕТЯЩАЯ КАРТА */
 .flying-card {
@@ -382,4 +518,17 @@
 
   transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
   will-change: transform;
+}
+
+
+.rounded-icon {
+  border-radius: 50%; /* Makes the icon rounded */
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.rounded-icon > svg {
+flex-shrink:0;  
 }

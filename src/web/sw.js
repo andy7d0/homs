@@ -19,7 +19,7 @@ clientsClaim();
 console.log('SW-active')
 
 async function asyncInit() {
-	await initPeerAndID();
+	// await initPeerAndID();
 }
 
 self.addEventListener('activate', (event)=>{

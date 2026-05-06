@@ -1,14 +1,45 @@
 import { useState, useRef } from "react";
+import ReactMarkdown from "react-markdown";
 import "./game.css";
+
+import HomsSvg from  'web/assets/homs.svg'
+import Ava from  'web/assets/ava.svg'
+
+const colors = [
+  "#BFD9FF", // голубой
+  "#BFE8FF", // циан
+  "#BFFFF3", // бирюзовый
+  "#BFFFE0", // мятный
+  "#CCFFBF", // лаймовый
+  "#E6FFBF", // жёлто-зелёный
+  "#FFF0BF", // светло-жёлтый
+  "#FFD9BF", // персиковый
+  "#FFBFBF", // мягкий красный
+  "#FFBFE6", // розовый
+  "#D9BFFF", // лавандовый
+  "#CFCBFF"  // холодный фиолетовый
+];
+
 
   /* ==== MOCK ДАННЫЕ ==== */
   const mockPlayers = [
     {
       id: "1",
-      nickname: "Ты",
-      avatar: "https://i.pravatar.cc/40?img=1",
+      nickname: "Я",
+      color: 1,
       hand: [
-        { color: "red", value: "5" },
+        { color: "red", value: "5" 
+, body: `
+# Атака
+
+Сделайте одно из действий:
+
+- Нанесите **2 урона**
+- Или пропустите ход соперника
+
+\`Спец-эффект\`: если подряд 2 атаки — +1 урон
+`
+        },
         { color: "blue", value: "2" },
         { color: "green", value: "+2" },
         { color: "green", value: "+2" },
@@ -23,28 +54,28 @@ import "./game.css";
     },
     {
       id: "2",
-      nickname: "Анна",
-      avatar: "https://i.pravatar.cc/40?img=2",
+      nickname: "Рита",
+      color: 8,
       hand: new Array(5).fill({}),
     },
     {
       id: "3",
-      nickname: "Бот",
-      avatar: "https://i.pravatar.cc/40?img=3",
+      nickname: "Оля",
+      color: 5,
       hand: new Array(7).fill({}),
     },
 
     {
       id: "4",
       nickname: "Бот",
-      avatar: "https://i.pravatar.cc/40?img=3",
+      color: 11,
       hand: new Array(7).fill({}),
     },
 
     {
       id: "5",
       nickname: "Бот",
-      avatar: "https://i.pravatar.cc/40?img=3",
+      color: 3,
       hand: new Array(7).fill({}),
     },
   ];
@@ -160,18 +191,98 @@ const handleFlyEnd = () => {
   noCard();
 };
 
+const getCurrentList = () => {
+  if (selectedFrom === "hand") {
+    const me = gamePlayers.find(p => String(p.id) === String(myIdSafe));
+    return me?.hand || [];
+  }
+  if (selectedFrom === "table") {
+    return gameTable;
+  }
+  return [];
+};
+
+const goPrev = () => {
+  if (!selectedCardMeta) return;
+
+  const list = getCurrentList();
+  const newIndex = selectedCardMeta.index - 1;
+
+  if (newIndex < 0) return;
+
+  setSelectedCard(list[newIndex]);
+  setSelectedCardMeta(prev => ({
+    ...prev,
+    index: newIndex,
+  }));
+};
+
+const goNext = () => {
+  if (!selectedCardMeta) return;
+
+  const list = getCurrentList();
+  const newIndex = selectedCardMeta.index + 1;
+
+  if (newIndex >= list.length) return;
+
+  setSelectedCard(list[newIndex]);
+  setSelectedCardMeta(prev => ({
+    ...prev,
+    index: newIndex,
+  }));
+};
+
+const list = getCurrentList();
+const index = selectedCardMeta?.index ?? -1;
+
+const hasPrev = index > 0;
+const hasNext = index < list.length - 1;
+
+const swipeRef = useRef({
+  startX: 0,
+  startY: 0,
+  isSwiping: false,
+});
+
+const onTouchStart = (e) => {
+  const touch = e.touches ? e.touches[0] : e;
+
+  swipeRef.current.startX = touch.clientX;
+  swipeRef.current.startY = touch.clientY;
+  swipeRef.current.isSwiping = true;
+};
+
+const onTouchEnd = (e) => {
+  if (!swipeRef.current.isSwiping) return;
+
+  const touch = e.changedTouches ? e.changedTouches[0] : e;
+
+  const dx = touch.clientX - swipeRef.current.startX;
+  const dy = touch.clientY - swipeRef.current.startY;
+
+  swipeRef.current.isSwiping = false;
+
+  // игнорируем вертикальный свайп
+  if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+
+  if (dx > 0) {
+    goPrev(); // 👉 свайп вправо
+  } else {
+    goNext(); // 👉 свайп влево
+  }
+};
+
+
   return (
     <div className="game-root">
 
       {/* HEADER */}
       <div className="game-header">
 		<div className="logo-bar">
-		    <img
-		      src="/hamster.png"
-		      alt="logo"
-		      className="logo-img"
-		    />
-		    <span className="logo-text">Mr.Хомс</span>
+		    <span className="rounded-icon"
+		    	style={{width:56, height: 56, marginTop:20}}
+		    ><HomsSvg width="80px" height="80px" /></span>
+		    {Logo}
 		  </div>
 
         <div className="deck">
@@ -203,10 +314,13 @@ const handleFlyEnd = () => {
                 ${isCurrent ? "current-turn" : ""} 
                 ${isMe ? "me" : ""}`}
             >
-              <img
-                src={player.avatar}
-                className="player-avatar"
-              />
+              <span className="rounded-icon player-avatar"
+              	style={{width:30, height: 30
+              		, background: colors[player.color]
+              		, border: `3px solid ${colors[player.color]}`
+              	}}
+              ><Ava width="36" height="36"
+              /></span>
 
               <div className="player-info">
                 <div className="player-name">
@@ -232,7 +346,10 @@ const handleFlyEnd = () => {
 				onClick={() => {
 				  setSelectedCard(card);
 				  setSelectedFrom("table");
-				}}
+				  setSelectedCardMeta({
+				    index: i
+				  });
+  				}}
 			>
 		      {card.value}
 		    </div>
@@ -320,24 +437,149 @@ const handleFlyEnd = () => {
 		      </div>
 
 		      {/* BODY */}
-		      <div className="modal-body">
-		        <div className="modal-value">
-		          {selectedCard.value}
-		        </div>
-		      </div>
+				<div className="modal-body"
+				  onTouchStart={onTouchStart}
+				  onTouchEnd={onTouchEnd}
+				  onMouseDown={onTouchStart}
+				  onMouseUp={onTouchEnd}
+				>
+					<div className="modal-markdown">
+					  <ReactMarkdown>
+					    {selectedCard.body??''}
+					  </ReactMarkdown>
+					</div>
+				</div>
 
 		      {/* FOOTER */}
-		      {selectedFrom === "hand" && <div className="modal-footer">
-		        <button
-		          className="play-button"
-			      onClick={playCard}
-		        >
-		          Сделать ход
-		        </button>
-		      </div>}
+				<div className="modal-footer">
+				  <button
+				    className={`nav-btn ${hasPrev ? "visible" : "hidden"}`}
+				    onClick={goPrev}
+				    disabled={selectedCardMeta?.index <= 0}
+				  >
+				    <IconArrowLeft />
+				  </button>
+
+				  {selectedFrom === "hand" && (
+				    <button className="play-button" onClick={playCard}>
+				      Сделать ход
+				    </button>
+				  )}
+
+				  <button
+				     className={`nav-btn ${hasNext ? "visible" : "hidden"}`}
+				    onClick={goNext}
+				    disabled={
+				      selectedCardMeta?.index >= getCurrentList().length - 1
+				    }
+				  >
+				    <IconArrowRight />
+				  </button>
+				</div>
 		    </div>
 		  </div>
 		)}
     </div>
   );
 }
+
+const IconArrowLeft = ({ size = 20 }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+  >
+    <path
+      d="M15 6 L9 12 L15 18"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+const IconArrowRight = ({ size = 20 }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+  >
+    <path
+      d="M9 6 L15 12 L9 18"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+const Logo = <div className="logo-block">
+  <div className="logo-content">
+    <div className="logo-title">Mr.Хомс</div>
+    <div className="logo-subtitle">карта — улика</div>
+  </div>
+  <div className="tracks-bg">
+    {/* SVG сюда */}
+    <svg
+      viewBox="0 0 220 140"
+      xmlns="http://www.w3.org/2000/svg"
+      fill="currentColor"
+      preserveAspectRatio="none"
+    >
+     <g transform="scale(1)">
+      <g transform="translate(20,110)">
+        <ellipse rx="6" ry="10"/>
+        <circle cx="-4" cy="-10" r="2"/>
+        <circle cx="0" cy="-12" r="2"/>
+        <circle cx="4" cy="-10" r="2"/>
+      </g>
+
+      <g transform="translate(50,108)">
+        <ellipse rx="6" ry="10"/>
+        <circle cx="-4" cy="-10" r="2"/>
+        <circle cx="0" cy="-12" r="2"/>
+        <circle cx="4" cy="-10" r="2"/>
+      </g>
+
+      <g transform="translate(80,100)">
+        <ellipse rx="6" ry="10"/>
+        <circle cx="-4" cy="-10" r="2"/>
+        <circle cx="0" cy="-12" r="2"/>
+        <circle cx="4" cy="-10" r="2"/>
+      </g>
+
+      <g transform="translate(110,85)">
+        <ellipse rx="6" ry="10"/>
+        <circle cx="-4" cy="-10" r="2"/>
+        <circle cx="0" cy="-12" r="2"/>
+        <circle cx="4" cy="-10" r="2"/>
+      </g>
+
+      <g transform="translate(140,60)">
+        <ellipse rx="6" ry="10"/>
+        <circle cx="-4" cy="-10" r="2"/>
+        <circle cx="0" cy="-12" r="2"/>
+        <circle cx="4" cy="-10" r="2"/>
+      </g>
+
+      <g transform="translate(170,30)">
+        <ellipse rx="6" ry="10"/>
+        <circle cx="-4" cy="-10" r="2"/>
+        <circle cx="0" cy="-12" r="2"/>
+        <circle cx="4" cy="-10" r="2"/>
+      </g>
+
+      <g transform="translate(200,5)">
+        <ellipse rx="6" ry="10"/>
+        <circle cx="-4" cy="-10" r="2"/>
+        <circle cx="0" cy="-12" r="2"/>
+        <circle cx="4" cy="-10" r="2"/>
+      </g>
+     </g>
+    </svg>
+  </div>
+</div>
