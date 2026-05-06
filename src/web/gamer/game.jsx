@@ -426,7 +426,7 @@ const onTouchEnd = (e) => {
 		    >
 		      {/* HEADER */}
 		      <div className="modal-header">
-		        <span>{selectedCard.value}</span>
+		        <span>№{selectedCard.value}</span>
 
 		        <button
 		          className="modal-close"
