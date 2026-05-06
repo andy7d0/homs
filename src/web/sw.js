@@ -79,6 +79,7 @@ self.addEventListener('message', (event) => {
 
 
 async function checkKeys() {
+	/*
 	try{for(;;){
 		lastCheck = Date.now();
 		const cl = await self.clients.matchAll();
@@ -143,6 +144,7 @@ async function checkKeys() {
 	}} catch(e) {
 		console.error('bg sync', e);
 	}
+	*/
 }
 
 /*

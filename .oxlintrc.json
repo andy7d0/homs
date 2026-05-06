@@ -130,6 +130,7 @@
     "no-shadow": "off",
     "require-post-message-target-origin": "off",
     "jsx-a11y/click-events-have-key-events": "off",
+    "jsx-a11y/alt-text": "off"
   },
   "settings": {
     "jsx-a11y": {

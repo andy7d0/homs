@@ -1,206 +1,385 @@
-/* Контейнер игры */
-.game-independent-container {
-  position: relative;
-  width: 100vw;
-  height: 100vh;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  background-color: #1b5e20; /* зеленый стол */
-  padding: 8px;
+/* 🔒 НИЧТО не шире экрана */
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
-/* Логотип сверху */
+/* ROOT */
+.game-root {
+  width: 100%;
+  max-width: 100vw;     /* 👈 жесткий предел */
+  overflow-x: hidden;
+
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #1b5e20;
+}
+
+/* HEADER */
+.game-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 16px;
+  height: 60px;
+}
+
+/* ================= */
+/* 🐹 ЛОГО */
+/* ================= */
+
 .logo-bar {
-  position: fixed;
-  top: 8px;
-  left: 50%;
-  transform: translateX(-50%);
   display: flex;
   align-items: center;
-  font-size: 1.2rem;
-  color: #fff;
-  z-index: 200;
+  gap: 8px;
+  color: white;
   font-weight: bold;
+  font-size: 16px;
+}
+
+.logo-img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
 }
 
 .logo-text {
-  margin-left: 4px;
+  white-space: nowrap;
 }
 
-/* Верхняя панель: колода + игроки */
-.top-bar-fixed {
-  position: fixed;
-  top: 40px; /* ниже логотипа */
-  left: 8px;
-  right: 8px;
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  z-index: 100;
-}
 
-.deck-fixed {
-  flex: 0 0 auto;
-}
-
+/* КОЛОДА */
 .deck {
-  width: 80px;
-  height: 120px;
-  background-color: #444;
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 8px;
-  font-weight: bold;
-}
-
-/* Панель игроков с wrap */
-.players-inline-area-wrap {
-  display: flex;
-  flex: 1 1 auto;
-  flex-wrap: wrap; /* wrap при необходимости */
-  gap: 4px;
-  justify-content: flex-start;
-}
-
-/* Игрок */
-.player-block {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  background-color: #444;
-  color: #fff;
-  padding: 4px 6px;
-  border-radius: 6px;
-  text-align: center;
-  font-size: 10px;
-  min-width: 50px;
-  transition: all 0.2s ease-in-out;
-}
-
-.player-block.current-turn {
-  border: 2px solid #ff9800;
-  background-color: #555;
-}
-
-.player-avatar {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  margin-bottom: 2px;
-  border: 2px solid #fff;
-  transition: all 0.2s ease-in-out;
-}
-
-/* Адаптивность панели игроков */
-@media (max-width: 500px) {
-  .player-block {
-    min-width: 40px;
-    padding: 2px 4px;
-    font-size: 8px;
-  }
-  .player-avatar {
-    width: 24px;
-    height: 24px;
-    margin-bottom: 1px;
-  }
-  .player-name,
-  .player-hand-count {
-    display: none; /* скрываем текст на узких экранах */
-  }
-}
-
-@media (min-width: 501px) and (max-width: 700px) {
-  .player-block {
-    min-width: 45px;
-    padding: 3px 5px;
-    font-size: 9px;
-  }
-  .player-avatar {
-    width: 26px;
-    height: 26px;
-  }
-  .player-name {
-    font-size: 8px;
-  }
-  .player-hand-count {
-    font-size: 8px;
-  }
-}
-
-/* Стол */
-.table-area-fixed {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
-  gap: 4px;
-  max-height: 40vh;
-  overflow-y: auto;
-  width: 100%;
-  background-color: #2e7d32; /* зеленый стол */
-  padding: 8px;
-  border-radius: 8px;
-  margin-top: 140px; /* чтобы не накладывалось на верхнюю панель */
-  margin-bottom: 8px;
-  box-shadow: inset 0 0 8px rgba(0,0,0,0.3);
-}
-
-/* Рука игрока */
-.hand-area-fixed {
-  display: flex;
-  overflow-x: auto;
-  gap: 4px;
-  padding: 8px;
-  width: 100%;
-  background-color: #c8e6c9;
-  border-radius: 8px;
-  box-shadow: inset 0 0 4px rgba(0,0,0,0.3);
-}
-
-/* Карты */
-.card {
+  position: absolute;
   width: 60px;
   height: 90px;
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  cursor: pointer;
-  flex-shrink: 0;
-  user-select: none;
-  color: #111;
-  font-weight: 500;
-  border: 2px solid #ccc;
-  background-color: #eee;
-  transition: transform 0.2s;
+  top: 10px;
+  right: 10px;
 }
 
-.card:hover {
+.deck-card-layer {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+
+  background: linear-gradient(135deg, #555, #333);
+  border-radius: 8px;
+  border: 2px solid #222;
+
+  box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+}
+
+.deck-count {
+  position: absolute;
+  bottom: 20px;
+  right: 15px;
+  font-size: 10px;
+  color: white;
+}
+
+/* ===================== */
+/* 👥 ПАНЕЛЬ ИГРОКОВ */
+/* ===================== */
+
+.players-panel {
+  margin-top: 54px;
+
+  display: flex;
+  flex-wrap: wrap;              /* 👈 перенос строк */
+  gap: 8px;
+
+  padding: 8px;
+
+  width: 100%;
+  max-width: 100vw;             /* 👈 не шире экрана */
+  box-sizing: border-box;
+
+  overflow-x: hidden;           /* ❌ убираем горизонтальный скролл */
+  overflow-y: auto;
+
+  background: rgba(0,0,0,0.2);
+}
+
+.player-panel-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  background: #444;
+  color: #fff;
+  padding: 6px 8px;
+  border-radius: 8px;
+
+  min-width: 90px;
+  max-width: calc(50% - 8px);   /* 👈 2 в ряд на мобиле */
+  flex: 1 1 auto;
+}
+
+@media (min-width: 600px) {
+  .player-panel-item {
+    max-width: calc(33.33% - 8px); /* 3 в ряд */
+  }
+}
+
+@media (min-width: 900px) {
+  .player-panel-item {
+    max-width: calc(25% - 8px); /* 4 в ряд */
+  }
+}
+
+/* ТЫ */
+.player-panel-item.me {
+  background: #2e7d32;
+}
+
+/* ТЕКУЩИЙ ХОД */
+.player-panel-item.current-turn {
+  border: 2px solid #ff9800;
   transform: scale(1.05);
 }
 
-.card-red { border-color: #d32f2f; background-color: #ffcdd2; }
-.card-blue { border-color: #1976d2; background-color: #bbdefb; }
-.card-green { border-color: #388e3c; background-color: #c8e6c9; }
-.card-yellow { border-color: #fbc02d; background-color: #fff9c4; }
-
-/* Модальное окно */
-.modal-overlay { 
-  position: fixed; top:0; left:0; width:100vw; height:100vh; 
-  background: rgba(0,0,0,0.7); display:flex; align-items:center; justify-content:center; z-index:1000;
+.player-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
 }
-.modal-card-fixed { position: relative; width:90vw; height:90vh; }
-.modal-card-inner-fixed { width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:2rem; }
-.close-modal-button { position:absolute; top:8px; right:8px; background:rgba(0,0,0,0.7); color:#fff; border:none; font-size:1.2rem; padding:4px 8px; border-radius:4px; cursor:pointer; z-index:1010;}
-.play-card-button { position:absolute; bottom:16px; left:50%; transform:translateX(-50%); background-color:#ff9800; color:#fff; border:none; padding:8px 16px; font-weight:bold; border-radius:6px; cursor:pointer; z-index:1010;}
 
-/* Летающая карта */
-.card.fly-card {
-  transition: all 0.5s ease-in-out;
+.player-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.player-name {
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.player-hand-count {
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+/* ================= */
+/* СТОЛ */
+/* ================= */
+
+.game-area {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.table-area {
+  width: 100%;
+  max-width: 400px;
+
+  height: 400px;              /* фиксированная зона */
+  max-height: 100%;           /* защита */
+
+  background: #2e7d32;
+
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 60px);
+  gap: 6px;
+  justify-content: center;
+
+  padding: 8px;
+  border-radius: 8px;
+
+  overflow-y: auto;           /* 👈 ВАЖНО: вертикальный скролл */
+  overflow-x: hidden;
+}
+
+.table-area::-webkit-scrollbar {
+  width: 6px;
+}
+
+.table-area::-webkit-scrollbar-thumb {
+  background: rgba(0,0,0,0.3);
+  border-radius: 4px;
+}
+
+/* ================= */
+/* 🃏 РУКА (SCROLL) */
+/* ================= */
+
+.hand-wrapper {
+  width: 100%;
+  background: #c8e6c9;
+  padding: 6px 0;
+}
+
+/* СКРОЛЛ-КОНТЕЙНЕР */
+.hand-area {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 8px;
+
+  scroll-behavior: smooth;
+
+  /* важно */
+  white-space: nowrap;
+}
+
+/* чтобы карточки НЕ сжимались */
+.hand-area .card {
+  flex: 0 0 auto;
+}
+
+/* скрыть скроллбар (по желанию) */
+.hand-area::-webkit-scrollbar {
+  height: 6px;
+}
+
+.hand-area::-webkit-scrollbar-thumb {
+  background: rgba(0,0,0,0.3);
+  border-radius: 4px;
+}
+
+/* пустая рука */
+.empty-hand {
+  color: #333;
+  font-size: 14px;
+}
+
+/* КАРТЫ */
+
+.card {
+  width: 60px;
+  height: 90px;
+  background: white;
+
+  border: 2px solid #222;        /* 👈 рамка */
+  border-radius: 8px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  cursor: pointer;
+
+  /* чуть глубины */
+  box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+
+  /* плавный ховер */
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 6px 10px rgba(0,0,0,0.4);
+}
+
+.card-red { background: #ffcdd2; }
+.card-blue { background: #bbdefb; }
+.card-green { background: #c8e6c9; }
+.card-yellow { background: #fff9c4; }
+
+/* МОДАЛКА */
+
+.modal-overlay {
   position: fixed;
-  z-index: 2000;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100vw;
+  height: 100vh;
+}
+
+/* ================= */
+/* 🪟 МОДАЛКА */
+/* ================= */
+
+.modal-card {
+  width: 90vw;
+  height: 90vh;
+
+  border-radius: 12px;
+  overflow: hidden;
+
+  display: flex;
+  flex-direction: column;
+
+  color: #000;
+}
+
+/* HEADER */
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  padding: 12px;
+  font-size: 20px;
+  font-weight: bold;
+
+  background: rgba(0,0,0,0.1);
+}
+
+/* КНОПКА ЗАКРЫТИЯ */
+.modal-close {
+  background: transparent;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+/* BODY */
+.modal-body {
+  flex: 1;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-value {
+  font-size: 64px;
+  font-weight: bold;
+}
+
+/* FOOTER */
+.modal-footer {
+  padding: 12px;
+  display: flex;
+  justify-content: center;
+}
+
+/* КНОПКА ХОДА */
+.play-button {
+  padding: 10px 16px;
+  font-size: 16px;
+  font-weight: bold;
+
+  background: #ff9800;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+
+  color: #fff;
+}
+
+.play-button:active {
+  transform: scale(0.96);
+}
+
+/* ЛЕТЯЩАЯ КАРТА */
+.flying-card {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform;
 }

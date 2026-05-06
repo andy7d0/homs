@@ -1,179 +1,343 @@
-import React, { useState, useRef } from 'react';
-import './game.css';
+import { useState, useRef } from "react";
+import "./game.css";
 
-const createCard = (id) => ({
-  id,
-  name: `Card ${id}`,
-  color: ['red', 'blue', 'green', 'yellow'][id % 4],
-});
+  /* ==== MOCK ДАННЫЕ ==== */
+  const mockPlayers = [
+    {
+      id: "1",
+      nickname: "Ты",
+      avatar: "https://i.pravatar.cc/40?img=1",
+      hand: [
+        { color: "red", value: "5" },
+        { color: "blue", value: "2" },
+        { color: "green", value: "+2" },
+        { color: "green", value: "+2" },
+        { color: "green", value: "+2" },
+        { color: "green", value: "+2" },
+        { color: "green", value: "+2" },
+        { color: "green", value: "+2" },
+        { color: "green", value: "+2" },
+        { color: "green", value: "+2" },
+        { color: "green", value: "+2" },
+      ],
+    },
+    {
+      id: "2",
+      nickname: "Анна",
+      avatar: "https://i.pravatar.cc/40?img=2",
+      hand: new Array(5).fill({}),
+    },
+    {
+      id: "3",
+      nickname: "Бот",
+      avatar: "https://i.pravatar.cc/40?img=3",
+      hand: new Array(7).fill({}),
+    },
 
-const generateDeck = (size = 60) => Array.from({ length: size }, (_, i) => createCard(i + 1));
+    {
+      id: "4",
+      nickname: "Бот",
+      avatar: "https://i.pravatar.cc/40?img=3",
+      hand: new Array(7).fill({}),
+    },
 
-const Card = ({ card, onClick, innerRef }) => (
-  <div
-    className={`card card-${card.color}`}
-    onClick={() => onClick(card)}
-    ref={innerRef}
-  >
-    {card.name}
-  </div>
-);
-
-export default function CardGameFinal() {
-  const [deck] = useState(generateDeck(60));
-  const [playerHand, setPlayerHand] = useState(deck.slice(0, 10));
-  const [tableCards, setTableCards] = useState(deck.slice(10, 40));
-
-  const players = [
-    { id: 1, name: 'Alice', handCount: 5, avatarColor: '#f44336' },
-    { id: 2, name: 'Bob', handCount: 4, avatarColor: '#2196f3' },
-    { id: 3, name: 'Charlie', handCount: 6, avatarColor: '#4caf50' },
-    { id: 4, name: 'Diana', handCount: 3, avatarColor: '#9c27b0' },
-    { id: 5, name: 'Eve', handCount: 7, avatarColor: '#ff5722' },
+    {
+      id: "5",
+      nickname: "Бот",
+      avatar: "https://i.pravatar.cc/40?img=3",
+      hand: new Array(7).fill({}),
+    },
   ];
-  const currentTurn = 2;
 
-  const [modalCard, setModalCard] = useState(null);
-  const [modalFromHand, setModalFromHand] = useState(false);
-  const [animating, setAnimating] = useState(false);
-  const [flyCard, setFlyCard] = useState(null);
+  const mockTable = [
+    { color: "yellow", value: "9" },
+    { color: "red", value: "3" },
+    { color: "red", value: "3" },
+    { color: "red", value: "3" },
+    { color: "red", value: "3" },
+    { color: "red", value: "3" },
+    { color: "red", value: "3" },
+    { color: "red", value: "3" },
+    { color: "red", value: "3" },
+    { color: "red", value: "3" },
+    { color: "red", value: "3" },
+    { color: "red", value: "3" },
+    { color: "red", value: "3" },
+    { color: "red", value: "3" },
+    { color: "red", value: "3" },
+    { color: "red", value: "3" },
+    { color: "red", value: "3" },
+    { color: "red", value: "3" },
+    { color: "red", value: "3" },
+  ];
 
-  const handRefs = useRef({});
+  const mockDeck = new Array(24).fill({ color: 'red', value: 'x'});
+
+
+export default function Game({
+  players = [],
+  currentTurn,
+  myId,
+  deck = [],
+  tableCards = [],
+}) {
+  const [selectedCard, setSelectedCard] = useState(null);
+  const [selectedFrom, setSelectedFrom] = useState(null); // "hand" | "table"
+  const [selectedCardMeta, setSelectedCardMeta] = useState(null);
+  const [flyingCard, setFlyingCard] = useState(null);
+
+
+  const playersSafe = players.length ? players : mockPlayers;
+  const tableSafe = tableCards.length ? tableCards : mockTable;
+  const deckSafe = deck.length ? deck : mockDeck;
+  const myIdSafe = myId || "1";
+
+  const [gamePlayers, setGamePlayers] = useState(playersSafe);
+  const [gameTable, setGameTable] = useState(tableSafe);
   const tableRef = useRef(null);
 
-  const openCard = (card, fromHand = false) => {
-    setModalCard(card);
-    setModalFromHand(fromHand);
-    setAnimating(true);
+  const me = gamePlayers.find(
+    (p) => String(p.id) === String(myIdSafe)
+  );
+
+  function noCard() {
+        setSelectedCard(null);
+        setSelectedFrom(null);
+        setSelectedCardMeta(null);
+  }
+
+const playCard = () => {
+  if (selectedFrom !== "hand" || !selectedCard || !selectedCardMeta) return;
+
+  const cardToPlay = selectedCard;
+  const { x, y, width, height, index } = selectedCardMeta;
+
+  const tableRect = tableRef.current.getBoundingClientRect();
+
+  const last = {
+    x: tableRect.left + tableRect.width / 2 - width / 2,
+    y: tableRect.top + tableRect.height / 2 - height / 2,
   };
 
-  const closeModal = () => {
-    setAnimating(false);
-    setTimeout(() => {
-      setModalCard(null);
-      setModalFromHand(false);
-    }, 300);
-  };
+  // 👉 INVERT (разница)
+  const deltaX = x - last.x;
+  const deltaY = y - last.y;
 
-  const playCard = () => {
-    if (!modalCard) return;
-    if (!handRefs.current[modalCard.id] || !tableRef.current) {
-      setPlayerHand((prev) => prev.filter((c) => c.id !== modalCard.id));
-      setTableCards((prev) => [...prev, modalCard]);
-      closeModal();
-      return;
-    }
+  noCard();
 
-    const cardRect = handRefs.current[modalCard.id].getBoundingClientRect();
-    const tableRect = tableRef.current.getBoundingClientRect();
+  setFlyingCard({
+    card: cardToPlay,
+    x: last.x,
+    y: last.y,
+    width,
+    height,
+    deltaX,
+    deltaY,
+    index,
+    ownerId: myIdSafe
+  });
+};
 
-    const fly = {
-      ...modalCard,
-      style: {
-        position: 'fixed',
-        top: `${cardRect.top}px`,
-        left: `${cardRect.left}px`,
-        width: `${cardRect.width}px`,
-        height: `${cardRect.height}px`,
-        transition: 'all 0.5s ease-in-out',
-        zIndex: 2000,
-      },
-    };
-    setFlyCard(fly);
-    closeModal();
+const handleFlyEnd = () => {
+  if (!flyingCard) return;
 
-    requestAnimationFrame(() => {
-      setFlyCard((prev) => ({
-        ...prev,
-        style: {
-          ...prev.style,
-          top: `${tableRect.top + tableRect.height / 2 - cardRect.height / 2}px`,
-          left: `${tableRect.left + tableRect.width / 2 - cardRect.width / 2}px`,
-        },
-      }));
-    });
+  const { card, index, ownerId } = flyingCard;
 
-    setTimeout(() => {
-      setPlayerHand((prev) => prev.filter((c) => c.id !== modalCard.id));
-      setTableCards((prev) => [...prev, modalCard]);
-      setFlyCard(null);
-    }, 500);
-  };
+  setGamePlayers(prev =>
+    prev.map(player => {
+      if (String(player.id) !== String(ownerId)) return player;
+
+      const newHand = [...player.hand];
+      newHand.splice(index, 1);
+
+      return { ...player, hand: newHand };
+    })
+  );
+
+  setGameTable(prev => [...prev, card]);
+
+  setFlyingCard(null);
+  noCard();
+};
 
   return (
-    <div className="game-independent-container">
+    <div className="game-root">
 
-	  {/* Логотип хомяка сверху */}
-	  <div className="logo-bar">
-	    🐹 <span className="logo-text">CardGame</span>
-	  </div>
+      {/* HEADER */}
+      <div className="game-header">
+		<div className="logo-bar">
+		    <img
+		      src="/hamster.png"
+		      alt="logo"
+		      className="logo-img"
+		    />
+		    <span className="logo-text">Mr.Хомс</span>
+		  </div>
 
-      {/* Верхняя панель: колода + игроки */}
-      <div className="top-bar-fixed">
-        <div className="deck-fixed">
-          <div className="deck">{deck.length} cards left</div>
-        </div>
-        <div className="players-inline-area">
-          {players.map((p) => (
+        <div className="deck">
+          {Array.from({ length: Math.min(deckSafe.length, 5) }).map((_, i) => (
             <div
-              key={p.id}
-              className={`player-block ${p.id === currentTurn ? 'current-turn' : ''}`}
-            >
-              <div className="player-avatar" style={{ backgroundColor: p.avatarColor }}></div>
-              <div className="player-name">{p.name}</div>
-              <div className="player-hand-count">{p.handCount} cards</div>
-            </div>
+              key={i}
+              className="deck-card-layer"
+              style={{
+                transform: `translate(${i * 2}px, ${-i * 2}px)`
+              }}
+            />
           ))}
+          <div className="deck-count">{deckSafe.length}</div>
         </div>
       </div>
 
-      {/* Стол */}
-      <div className="table-area-fixed" ref={tableRef}>
-        {tableCards.map((card) => (
-          <Card key={card.id} card={card} onClick={() => openCard(card, false)} />
-        ))}
-      </div>
+      {/* ✅ ПАНЕЛЬ ИГРОКОВ (ЕДИНСТВЕННАЯ!) */}
+      <div className="players-panel">
+        {gamePlayers.map((player) => {
+          const isCurrent =
+            String(player.id) === String(currentTurn);
+          const isMe =
+            String(player.id) === String(myIdSafe);
 
-      {/* Рука игрока */}
-      <div className="hand-area-fixed">
-        {playerHand.map((card) => (
-          <Card
-            key={card.id}
-            card={card}
-            innerRef={(el) => (handRefs.current[card.id] = el)}
-            onClick={() => openCard(card, true)}
-          />
-        ))}
-      </div>
+          return (
+            <div
+              key={player.id}
+              className={`player-panel-item 
+                ${isCurrent ? "current-turn" : ""} 
+                ${isMe ? "me" : ""}`}
+            >
+              <img
+                src={player.avatar}
+                className="player-avatar"
+              />
 
-      {/* Модальное окно */}
-      {modalCard && (
-        <div className={`modal-overlay ${animating ? 'open' : 'close'}`} onClick={closeModal}>
-          <div className="modal-card-fixed" onClick={(e) => e.stopPropagation()}>
-            <button className="close-modal-button" onClick={closeModal}>
-              ✕
-            </button>
-            <div className={`card card-${modalCard.color} modal-card-inner-fixed`}>
-              <span className="modal-card-text">{modalCard.name}</span>
+              <div className="player-info">
+                <div className="player-name">
+                  {player.nickname}
+                </div>
+
+                <div className="player-hand-count">
+                  🃏 {player.hand.length}
+                </div>
+              </div>
             </div>
-            {modalFromHand && (
-              <button className="play-card-button" onClick={playCard}>
-                Сделать ход
-              </button>
-            )}
-          </div>
-        </div>
-      )}
+          );
+        })}
+      </div>
 
-      {/* Летающая карта */}
-      {flyCard && (
-        <div
-          className={`card card-${flyCard.color}`}
-          style={flyCard.style}
-        >
-          {flyCard.name}
-        </div>
-      )}
+      {/* СТОЛ */}
+      <div className="game-area">
+		<div className="table-area" ref={tableRef}>
+		  {gameTable.map((card, i) => (
+		    <div
+		      key={i}
+		      className={`card card-${card.color}`}
+				onClick={() => {
+				  setSelectedCard(card);
+				  setSelectedFrom("table");
+				}}
+			>
+		      {card.value}
+		    </div>
+		  ))}
+		</div>
+      </div>
+
+		{flyingCard && (
+		  <div
+		    className={`flying-card card card-${flyingCard.card.color}`}
+		    style={{
+		      left: flyingCard.x,
+		      top: flyingCard.y,
+		      width: flyingCard.width,
+		      height: flyingCard.height,
+		      transform: `translate(${flyingCard.deltaX}px, ${flyingCard.deltaY}px)`
+		    }}
+		    ref={(el) => {
+		      if (!el) return;
+
+		      // 👉 PLAY (убираем transform)
+		      requestAnimationFrame(() => {
+		        el.style.transform = "translate(0, 0)";
+		      });
+		    }}
+		    onTransitionEnd={(e) => {
+		      if (e.propertyName !== "transform") return;
+		      handleFlyEnd();
+		    }}
+		  >
+		    {flyingCard.card.value}
+		  </div>
+		)}
+
+      {/* РУКА */}
+		<div className="hand-wrapper">
+		  <div className="hand-area">
+		    {me?.hand?.length ? (
+		      me.hand.map((card, i) => (
+		        <div
+		          key={i}
+		          className={`card card-${card.color}`}
+					onClick={(e) => {
+					  setSelectedCard(card);
+					  setSelectedFrom("hand");
+					  const rect = e.currentTarget.getBoundingClientRect();
+						setSelectedCardMeta({
+						    x: rect.left,
+						    y: rect.top,
+						    width: rect.width,
+						    height: rect.height,
+						    index: i,
+						  });
+  					}}
+		        >
+		          {card.value}
+		        </div>
+		      ))
+		    ) : (
+		      <div className="empty-hand">Нет карт</div>
+		    )}
+		  </div>
+		</div>
+
+      {/* МОДАЛКА */}
+		{selectedCard && (
+		  <div
+		    className="modal-overlay"
+		    onClick={() => noCard()}
+		  >
+		    <div
+		      className={`modal-card card-${selectedCard.color}`}
+		      onClick={(e) => e.stopPropagation()}
+		    >
+		      {/* HEADER */}
+		      <div className="modal-header">
+		        <span>{selectedCard.value}</span>
+
+		        <button
+		          className="modal-close"
+		          onClick={() => noCard()}
+		        >
+		          ✕
+		        </button>
+		      </div>
+
+		      {/* BODY */}
+		      <div className="modal-body">
+		        <div className="modal-value">
+		          {selectedCard.value}
+		        </div>
+		      </div>
+
+		      {/* FOOTER */}
+		      {selectedFrom === "hand" && <div className="modal-footer">
+		        <button
+		          className="play-button"
+			      onClick={playCard}
+		        >
+		          Сделать ход
+		        </button>
+		      </div>}
+		    </div>
+		  </div>
+		)}
     </div>
   );
 }
