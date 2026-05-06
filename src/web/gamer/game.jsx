@@ -289,11 +289,11 @@ const onTouchEnd = (e) => {
           {Array.from({ length: Math.min(deckSafe.length, 5) }).map((_, i) => (
             <div
               key={i}
-              className="deck-card-layer"
+              className="deck-card-layer card-back"
               style={{
                 transform: `translate(${i * 2}px, ${-i * 2}px)`
               }}
-            />
+            ><CardBack/></div>
           ))}
           <div className="deck-count">{deckSafe.length}</div>
         </div>
@@ -342,7 +342,7 @@ const onTouchEnd = (e) => {
 		  {gameTable.map((card, i) => (
 		    <div
 		      key={i}
-		      className={`card card-${card.color}`}
+		      className={`card table-card card-${card.color}`}
 				onClick={() => {
 				  setSelectedCard(card);
 				  setSelectedFrom("table");
@@ -351,7 +351,7 @@ const onTouchEnd = (e) => {
 				  });
   				}}
 			>
-		      {card.value}
+		      <div className="card-stamp">№{card.value}</div>
 		    </div>
 		  ))}
 		</div>
@@ -359,7 +359,7 @@ const onTouchEnd = (e) => {
 
 		{flyingCard && (
 		  <div
-		    className={`flying-card card card-${flyingCard.card.color}`}
+		    className={`flying-card card hand-card card-${flyingCard.card.color}`}
 		    style={{
 		      left: flyingCard.x,
 		      top: flyingCard.y,
@@ -391,7 +391,7 @@ const onTouchEnd = (e) => {
 		      me.hand.map((card, i) => (
 		        <div
 		          key={i}
-		          className={`card card-${card.color}`}
+		          className={`card hand-card card-${card.color}`}
 					onClick={(e) => {
 					  setSelectedCard(card);
 					  setSelectedFrom("hand");
@@ -405,7 +405,7 @@ const onTouchEnd = (e) => {
 						  });
   					}}
 		        >
-		          {card.value}
+		          <div className="card-stamp">№{card.value}</div>
 		        </div>
 		      ))
 		    ) : (
@@ -583,3 +583,143 @@ const Logo = <div className="logo-block">
     </svg>
   </div>
 </div>
+
+const CardBack = () => (
+  <svg width="60" height="90" viewBox="0 0 60 90">
+    <defs>
+      <pattern id="pattern" width="16" height="16" patternUnits="userSpaceOnUse">
+        <rect width="16" height="16" fill="#f8f5ef" />
+        <path d="M0 16 L16 0" stroke="#d6cfc2" strokeWidth="1"/>
+        <circle cx="8" cy="10" r="1.5" fill="#c8bfae" />
+      </pattern>
+    </defs>
+
+    <rect
+      x="0"
+      y="0"
+      width="80"
+      height="120"
+      rx="10"
+      fill="url(#pattern)"
+      stroke="#d6cfc2"
+      strokeWidth="2"
+    />
+
+	<g transform="translate(30,45) scale(0.6)">
+      
+      <g transform="translate(-0.8,-0.8)" opacity="0.35" fill="#ffffff">
+        <ellipse cx="0" cy="5" rx="18" ry="20"/>
+        <circle cx="-12" cy="-10" r="6"/>
+        <circle cx="12" cy="-10" r="6"/>
+      </g>
+
+      <g transform="translate(0.8,0.8)" opacity="0.25" fill="#b8ae98">
+        <ellipse cx="0" cy="5" rx="18" ry="20"/>
+        <circle cx="-12" cy="-10" r="6"/>
+        <circle cx="12" cy="-10" r="6"/>
+      </g>
+
+      <g fill="#c8bfae" opacity="0.6">
+        <ellipse cx="0" cy="5" rx="18" ry="20"/>
+        <circle cx="-12" cy="-10" r="6"/>
+        <circle cx="12" cy="-10" r="6"/>
+
+        <circle cx="-6" cy="2" r="2.5" fill="#f8f5ef"/>
+        <circle cx="6" cy="2" r="2.5" fill="#f8f5ef"/>
+
+        <ellipse cx="0" cy="10" rx="2.5" ry="2"/>
+
+        <g stroke="#c8bfae" strokeWidth="1.2" strokeLinecap="round">
+          <line x1="-8" y1="10" x2="-16" y2="8"/>
+          <line x1="-8" y1="12" x2="-16" y2="12"/>
+          <line x1="8" y1="10" x2="16" y2="8"/>
+          <line x1="8" y1="12" x2="16" y2="12"/>
+        </g>
+      </g>
+    </g>
+
+    <rect
+      x="2"
+      y="2"
+      width="56"
+      height="86"
+      rx="7"
+      fill="none"
+      stroke="#d6cfc2"
+      strokeWidth="1.5"
+    />
+
+    <rect
+      x="5"
+      y="5"
+      width="50"
+      height="80"
+      rx="6"
+      fill="none"
+      stroke="#c8bfae"
+      strokeWidth="1"
+    />
+
+    <g stroke="#c8bfae" strokeWidth="1" fill="none" strokeLinecap="round">
+      <path d="M8 18 Q8 8 18 8" />
+      <path d="M42 8 Q52 8 52 18" />
+      <path d="M8 72 Q8 82 18 82" />
+      <path d="M42 82 Q52 82 52 72" />
+    </g>
+
+ </svg>
+);
+
+const CardBase = ({ children }) => (
+  <svg width="60" height="90" viewBox="0 0 60 90">
+    <defs>
+      {/* шум */}
+      <filter id="noise">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2"/>
+        <feColorMatrix type="saturate" values="0"/>
+        <feComponentTransfer>
+          <feFuncA type="linear" slope="0.06"/>
+        </feComponentTransfer>
+      </filter>
+
+      {/* виньетка */}
+      <radialGradient id="vignette" cx="50%" cy="50%" r="70%">
+        <stop offset="60%" stopColor="rgba(0,0,0,0)" />
+        <stop offset="100%" stopColor="rgba(0,0,0,0.25)" />
+      </radialGradient>
+
+      {/* бумажный градиент */}
+      <linearGradient id="paper">
+        <stop offset="0%" stopColor="#f6f1e6"/>
+        <stop offset="100%" stopColor="#e8dfcf"/>
+      </linearGradient>
+    </defs>
+
+    {/* база */}
+    <rect width="60" height="90" rx="8" fill="url(#paper)" />
+
+    {/* шум */}
+    <rect width="60" height="90" filter="url(#noise)" />
+
+    {/* виньетка */}
+    <rect width="60" height="90" fill="url(#vignette)" />
+
+    {/* контент */}
+    <foreignObject x="0" y="0" width="60" height="90">
+      <div
+        xmlns="http://www.w3.org/1999/xhtml"
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          fontSize: "14px",
+          color: "#3e3a33"
+        }}
+      >
+        {children}
+      </div>
+    </foreignObject>
+  </svg>
+);
