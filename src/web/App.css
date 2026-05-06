@@ -1,0 +1,127 @@
+#root {
+  margin: 0 auto;
+}
+
+#root > main {
+  max-width: 500px;
+  min-width: 350px;
+  width: 100vw;
+  min-height: 100vh;
+  padding: 1ex;
+  position: relative;
+}
+
+body {
+  background: var(--main_background_color);
+  color: var(--text_color);
+}
+
+.textured-paper {
+  background-color: #fdfdf0;
+  /* Creates a subtle grainy noise effect using an inline SVG */
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");  
+  x-background-blend-mode: overlay;
+
+  opacity: 0.95; /* Softens the texture */
+}
+
+.App {
+  position: relative;
+  overflow-x: hidden;
+}
+
+.topDeco {
+  background: #023E4BFF;
+  border-radius: 100%;
+  width: 256px; height: 256px;
+  position: absolute;
+  right: -128px;
+  top: -128px;
+}
+.firstPageLogo {
+  width: 64px;
+  height: 64px;
+  background: var(--text_color);
+  margin: 105px auto 43px auto;
+  border-radius: 100%;
+  position: relative;
+}
+.firstPageLogo > svg {
+  position: absolute;
+  top:50%; left: 50%;
+  transform: translate(-50%, -50%);
+  fill: black;
+}
+.appTitle {
+  font-family: 'Montserrat';
+  font-weight: bold;
+  font-size: 24px;
+  line-height: 30px;;
+  width: 250px;
+}
+.appSubTitle {
+  font-size: 14px;
+  line-height: 20px;
+  width: 250px;
+  color: #BEC2CAFF;
+  margin-top: 12px;
+}
+
+.toLogin {
+  width: 250px;
+}
+
+.toRegister {
+  margin-top: 12px;
+  color: #BEC2CAFF;
+}
+
+main.childrenPage > h1, main.childPage > h1 {
+  margin: 12px auto 24px auto;
+  text-align: center;
+}
+
+.breadcrumb {
+  margin-bottom: 12px;
+}
+
+button:not(.link):not(.plain), .button {
+  background: var(--button_background_color);
+  color: var(--button_color);
+  border-radius: 14px;
+}
+
+main.qInput {
+  /*background: white;*/
+  color: black;
+}
+
+main.qInput button.qChoose {
+  padding: 0;
+}
+
+main.qInput button.qNav {
+  padding: 5px 15px;
+}
+
+main.qInput button.qNav > svg {
+  vertical-align: middle;
+}
+
+main.qInput h6 {
+  text-align: right;
+  color: #aaa;
+  font-size: 10px;
+}
+
+main.qInput h4 {
+  font-size: 14px;
+}
+main.qInput h3 {
+  font-size: 16px;
+}
+
+main.qInput h3 + div {
+  font-size: 14px;
+}
+

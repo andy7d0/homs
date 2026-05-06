@@ -1,0 +1,188 @@
+/* Основная структура */
+.game-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px;
+  width: 100%;
+  height: 100vh;
+  box-sizing: border-box;
+}
+
+/* Колода */
+.deck-area {
+  margin-bottom: 16px;
+}
+
+.deck {
+  width: 80px;
+  height: 120px;
+  background-color: #444;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-weight: bold;
+}
+
+/* Панель игроков */
+.other-players-area {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.player-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background-color: #333;
+  color: #fff;
+  padding: 6px 8px;
+  border-radius: 8px;
+  min-width: 70px;
+  text-align: center;
+  font-size: 12px;
+}
+
+.player-block.current-turn {
+  border: 2px solid #ff9800;
+  background-color: #444;
+}
+
+.player-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  margin-bottom: 4px;
+  border: 2px solid #fff;
+}
+
+/* Стол */
+.table-area {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+  gap: 4px;
+  max-height: 40vh;
+  overflow-y: auto;
+  margin-bottom: 16px;
+  width: 100%;
+  background-color: #2e7d32; /* зеленое сукно */
+  padding: 8px;
+  border-radius: 8px;
+}
+
+/* Рука игрока */
+.hand-area {
+  display: flex;
+  overflow-x: auto;
+  gap: 4px;
+  padding: 8px;
+  width: 100%;
+  background-color: #e0e0e0;
+  border-radius: 8px;
+}
+
+/* Карты */
+.card {
+  width: 60px;
+  height: 90px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  user-select: none;
+  color: #111;
+  font-weight: 500;
+  border: 2px solid #ccc;
+  background-color: #eee;
+}
+
+.card-red { border-color: #d32f2f; background-color: #ffcdd2; }
+.card-blue { border-color: #1976d2; background-color: #bbdefb; }
+.card-green { border-color: #388e3c; background-color: #c8e6c9; }
+.card-yellow { border-color: #fbc02d; background-color: #fff9c4; }
+
+/* Модальное окно */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0,0,0,0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-card {
+  width: 90%;
+  height: 90%;
+}
+
+.modal-card-inner {
+  width: 100%;
+  height: 100%;
+  font-size: 2rem;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+  transform: scale(0.1);
+  opacity: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.modal-card-text {
+  word-wrap: break-word;
+}
+
+.modal-overlay.open .modal-card-inner {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.modal-overlay.close .modal-card-inner {
+  transform: scale(0.1);
+  opacity: 0;
+}
+
+.close-modal-button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background-color: rgba(0,0,0,0.7);
+  color: white;
+  border: none;
+  font-size: 1.2rem;
+  padding: 4px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  z-index: 1010;
+}
+
+.play-card-button {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #ff9800;
+  color: #fff;
+  border: none;
+  padding: 8px 16px;
+  font-weight: bold;
+  border-radius: 6px;
+  cursor: pointer;
+  z-index: 1010;
+}
+
+.play-card-button:hover,
+.close-modal-button:hover {
+  opacity: 0.9;
+}

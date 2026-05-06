@@ -1,0 +1,81 @@
+//import _R from "core-js/stable";
+
+// import {enableMapSet, enableArrayMethods} from "immer"
+// enableMapSet(); enableArrayMethods();
+//import {enablePatches} from "immer"
+import {createRoot} from 'react-dom/client';
+import {StrictMode} from 'react';
+
+// eslint-disable-next-line no-unassigned-import
+import "azlib/globals.mjs";
+// eslint-disable-next-line no-unassigned-import
+import "azlib/helpers.mjs";
+// eslint-disable-next-line no-unassigned-import
+import "azlib/date.mjs";
+
+import { Workbox } from 'workbox-window';
+
+// eslint-disable-next-line no-unassigned-import
+// import "@fontsource-variable/open-sans"; 
+
+// eslint-disable-next-line no-unassigned-import
+// import "@fontsource-variable/montserrat"; 
+
+// eslint-disable-next-line no-unassigned-import
+import './index.css';
+
+
+import {initPeerAndID} from 'azlib/common.mjs' 
+import {GlobalModals} from 'azlib/components/modals'
+
+
+import App from './App.jsx';
+
+
+import * as gitVersion from 'git-version';
+
+// eslint-disable-next-line no-unused-expressions
+//_R;
+
+if ('serviceWorker' in navigator) {
+  const wb = new Workbox('/sw.js');
+
+  // Установка обработчика для нового Service Worker
+  wb.addEventListener('waiting', () => {
+    // В этом месте можно показать пользователю кнопку "Обновить"
+    console.log('Доступна новая версия, перезагрузите страницу.');
+    // Или принудительно обновить:
+    wb.messageSkipWaiting();
+  });
+
+  wb.register();
+}
+
+console.log(gitVersion)
+
+// keep initial hash fragment
+window.initialHash = window.location.hash
+
+if(window.location.pathname === '/' && window.location.search) {
+  console.log('need redirect', window.location)  
+  window.history.replaceState(null,'', 
+        window.location.search.substr(1)
+  );
+}
+
+const a = 13;
+console.log(a)
+
+initPeerAndID()
+.then(()=>{
+  //console.log([].toSorted())
+  const root = createRoot(document.getElementById('root'));
+  return root.render(
+    <StrictMode>
+      <GlobalModals>
+      <App />
+      </GlobalModals>
+    </StrictMode>
+  );
+});
+

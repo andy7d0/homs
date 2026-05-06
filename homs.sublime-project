@@ -1,0 +1,20 @@
+{
+	"folders":
+	[
+		{
+			"path": "."
+			, "folder_exclude_patterns": [ "vendor",".git","tools","dist", "node_modules" ]
+		}
+	],
+	"build_systems": [
+		{
+			"name": "linter"
+			,"shell_cmd": "~/.bun/bin/bun run lint -f unix"
+			//, "target": "ansi_color_build"
+			//, "syntax": "Packages/ANSIescape/ANSI.sublime-syntax"
+			, "working_dir": "$project_path"
+			//, "line_regex": "^[^:]*:(\\d+):(\\d+):\\s+(.*)"
+			, "file_regex": "^(src/.*?):(\\d+):(\\d+):\\s+(.*)"
+		}
+	]
+}
