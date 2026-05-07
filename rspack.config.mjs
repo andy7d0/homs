@@ -83,6 +83,10 @@ export default defineConfig({
   module: {
     rules: [
       {
+        test: /\.mp4$/,
+        type: 'asset/resource', // Or 'asset/inline'
+      },
+      {
         test: /\.svg$/,
         resourceQuery: /url/,
         type: 'asset',

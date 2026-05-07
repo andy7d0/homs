@@ -1,6 +1,7 @@
 import { BrowserRouter as Router, Routes,Route, Link} from "react-router-dom"
 
 import GamePage from './gamer/game.jsx'
+import SpashPage from './gamer/splash.jsx'
 import InitPage, {InitRegister} from './initiator/create.jsx'
 
 // eslint-disable-next-line no-unassigned-import
@@ -37,7 +38,8 @@ function App() {
     <Routes>
       <Route path="/" element={<DefApp/>} />
       <Route path='/register/:link' element={<InitRegister/>} />
-      <Route path="/g/:b?" element={<GamePage/>} />
+      <Route path="/go/:b?" element={<GamePage/>} />
+      <Route path="/g/:b?" element={<SpashPage/>} />
       <Route path="/init/*" element={<InitPage/>} />
     </Routes>
    </Router>
