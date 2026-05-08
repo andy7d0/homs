@@ -38,8 +38,10 @@ function App() {
     <Routes>
       <Route path="/" element={<DefApp/>} />
       <Route path='/register/:link' element={<InitRegister/>} />
-      <Route path="/go/:b?" element={<GamePage/>} />
-      <Route path="/g/:b?" element={<SpashPage/>} />
+      <Route path='g/:b?'>
+        <Route index element={<SpashPage/>} />
+        <Route path="go" element={<GamePage/>} />
+      </Route>
       <Route path="/init/*" element={<InitPage/>} />
     </Routes>
    </Router>

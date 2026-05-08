@@ -1,13 +1,52 @@
+import { useEffect, useRef, useState } from "react";
 import {Link, useParams, useNavigate} from 'react-router'
 
 import videoFile from "web/assets/splash-homs-c.mp4";
+import videoFileOut from "web/assets/splash-homs-out.mp4";
 
 export default function SpashPage() {
   const {b} = useParams()
   const navigate = useNavigate()
+
+  const [phase, setPhase] = useState("intro");
+  const [blinkVisible, setBlinkVisible] = useState(false);
+  const [fadeOut, setFadeOut] = useState(false);
+
+  // мигание кружка
+  useEffect(() => {
+    if (phase !== "blink") return;
+
+    let count = 0;
+
+    const interval = setInterval(() => {
+      setBlinkVisible((v) => !v);
+
+      count++;
+
+      // 3 мигания = 6 переключений
+      if (count >= 6) {
+        clearInterval(interval);
+
+        setTimeout(() => {
+          setPhase("outro");
+        }, 400);
+      }
+    }, 500);
+
+    return () => clearInterval(interval);
+  }, [phase]);
+
+  const handleOutroEnded = () => {
+    setFadeOut(true);
+
+    setTimeout(() => {
+      navigate(`/g/${b}/go`);
+    }, 1200);
+  };
+
   return (<div>
-    <div className="splash-wrapper"
-    	onClick={()=>navigate(`/go/${b}`)}
+    {phase === "intro" && <><div className="splash-wrapper"
+    	onClick={()=>setPhase('blink')}
     >
       <video
         src={videoFile}
@@ -19,10 +58,66 @@ export default function SpashPage() {
       />
     </div>
       <div className="splash-link-container">
-        <Link to={`/go/${b}`}>играть</Link>
+        <button className="link" onClick={()=>setPhase('blink')}>играть</button>
   	  </div>
+    </>}
+    {phase === "blink" && (
+        <div style={blinkScreen}>
+          <div
+            style={{
+              ...circle,
+              opacity: blinkVisible ? 1 : 0
+            }}
+          />
+        </div>
+      )}
+     {phase === "outro" && (
+        <div className="splash-wrapper">
+          <video
+            src={videoFileOut}
+            autoPlay
+            muted
+            playsInline
+            onEnded={handleOutroEnded}
+            controls={false}
+          />
+          <div
+            style={{
+              ...fadeOverlay,
+              opacity: fadeOut ? 1 : 0
+            }}
+          />
+        </div>
+      )}
   </div>);
 }
+
+const blinkScreen = {
+    width: "100%",
+    height: "100vh",
+    background: "#000",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center"
+  }
+
+const circle = {
+    width: "64px",
+    height: "64px",
+    borderRadius: "999px",
+    background: "#fff",
+    transition: "opacity 0.5s ease"
+  }
+
+const fadeOverlay = {
+    position: "absolute",
+    inset: 0,
+    background: "#000",
+    opacity: 0,
+    transition: "opacity 1.2s ease",
+    pointerEvents: "none",
+    zIndex: 5
+  }
 
 /*
 A serious anthropomorphic hamster detective (Hamster Holmes) sitting in a Victorian-style armchair by a fireplace, slowly smoking a pipe. Warm firelight flickers across the room, casting soft shadows. The hamster wears a classic British detective outfit: tweed coat, waistcoat, and deerstalker hat.

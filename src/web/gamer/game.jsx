@@ -1,6 +1,9 @@
-import { useState, useRef } from "react";
-import ReactMarkdown from "react-markdown";
+import { useState, useRef, useEffect } from "react";
+
+import CardModal from "./CardModal";
+
 import "./game.css";
+
 
 import HomsSvg from  'web/assets/homs.svg'
 import Ava from  'web/assets/ava.svg'
@@ -104,6 +107,12 @@ const colors = [
 
   const mockDeck = new Array(24).fill({ color: 'red', value: 'x'});
 
+const SESSION_SEED = Math.floor(Math.random() * 1000000);
+
+const pseudoRandom = (seed) => {
+  const x = Math.sin((seed + SESSION_SEED) * 9999) * 10000;
+  return x - Math.floor(x);
+};
 
 export default function Game({
   players = [],
@@ -273,8 +282,18 @@ const onTouchEnd = (e) => {
 };
 
 
+  const [fadeIn, setFadeIn] = useState(false);
+  useEffect(()=>{
+    setFadeIn(true)
+  },[])
+
   return (
-    <div className="game-root">
+    <div className="game-root"
+      style={{
+            transition: "opacity 1.2s ease",
+            opacity: fadeIn? 1 : 0,
+      }}
+    >
 
       {/* HEADER */}
       <div className="game-header">
@@ -326,10 +345,6 @@ const onTouchEnd = (e) => {
                 <div className="player-name">
                   {player.nickname}
                 </div>
-
-                <div className="player-hand-count">
-                  🃏 {player.hand.length}
-                </div>
               </div>
             </div>
           );
@@ -343,6 +358,8 @@ const onTouchEnd = (e) => {
 		    <div
 		      key={i}
 		      className={`card table-card card-${card.color}`}
+          style={{transform:`rotate(${(pseudoRandom(i)-0.5)*2*5}deg) 
+                translate( ${(pseudoRandom(i)-0.5)*2*3}px, ${(pseudoRandom(i)-0.5)*2*3}px )`}}
 				onClick={() => {
 				  setSelectedCard(card);
 				  setSelectedFrom("table");
@@ -392,6 +409,8 @@ const onTouchEnd = (e) => {
 		        <div
 		          key={i}
 		          className={`card hand-card card-${card.color}`}
+              style={{transform:`rotate(${(pseudoRandom(i)-0.5)*2*2}deg) 
+                    translate( ${(pseudoRandom(i)-0.5)*2*3}px, ${(pseudoRandom(i)-0.5)*2*3}px )`}}
 					onClick={(e) => {
 					  setSelectedCard(card);
 					  setSelectedFrom("hand");
@@ -415,107 +434,26 @@ const onTouchEnd = (e) => {
 		</div>
 
       {/* МОДАЛКА */}
-		{selectedCard && (
-		  <div
-		    className="modal-overlay"
-		    onClick={() => noCard()}
-		  >
-		    <div
-		      className={`modal-card card-${selectedCard.color}`}
-		      onClick={(e) => e.stopPropagation()}
-		    >
-		      {/* HEADER */}
-		      <div className="modal-header">
-		        <span>№{selectedCard.value}</span>
+    <CardModal
+      selectedCard={selectedCard}
+      selectedFrom={selectedFrom}
+      selectedCardMeta={selectedCardMeta}
 
-		        <button
-		          className="modal-close"
-		          onClick={() => noCard()}
-		        >
-		          ✕
-		        </button>
-		      </div>
+      hasPrev={hasPrev}
+      hasNext={hasNext}
 
-		      {/* BODY */}
-				<div className="modal-body"
-				  onTouchStart={onTouchStart}
-				  onTouchEnd={onTouchEnd}
-				  onMouseDown={onTouchStart}
-				  onMouseUp={onTouchEnd}
-				>
-					<div className="modal-markdown">
-					  <ReactMarkdown>
-					    {selectedCard.body??''}
-					  </ReactMarkdown>
-					</div>
-				</div>
+      onClose={noCard}
+      onPrev={goPrev}
+      onNext={goNext}
+      onPlay={playCard}
 
-		      {/* FOOTER */}
-				<div className="modal-footer">
-				  <button
-				    className={`nav-btn ${hasPrev ? "visible" : "hidden"}`}
-				    onClick={goPrev}
-				    disabled={selectedCardMeta?.index <= 0}
-				  >
-				    <IconArrowLeft />
-				  </button>
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
+    />
 
-				  {selectedFrom === "hand" && (
-				    <button className="play-button" onClick={playCard}>
-				      Сделать ход
-				    </button>
-				  )}
-
-				  <button
-				     className={`nav-btn ${hasNext ? "visible" : "hidden"}`}
-				    onClick={goNext}
-				    disabled={
-				      selectedCardMeta?.index >= getCurrentList().length - 1
-				    }
-				  >
-				    <IconArrowRight />
-				  </button>
-				</div>
-		    </div>
-		  </div>
-		)}
     </div>
   );
 }
-
-const IconArrowLeft = ({ size = 20 }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="none"
-  >
-    <path
-      d="M15 6 L9 12 L15 18"
-      stroke="currentColor"
-      strokeWidth="2.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
-const IconArrowRight = ({ size = 20 }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="none"
-  >
-    <path
-      d="M9 6 L15 12 L9 18"
-      stroke="currentColor"
-      strokeWidth="2.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
 
 const Logo = <div className="logo-block">
   <div className="logo-content">
