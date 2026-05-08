@@ -1,27 +1,16 @@
 import { useState, useRef, useEffect } from "react";
 
 import CardModal from "./CardModal";
+import PlayersPopup from "./playersPopup.jsx";
+import RulesPopup from './rules.jsx'
+import CaseFileButton from './case.jsx'
+
+import Button from 'web/cmn/button.jsx'
 
 import "./game.css";
 
 
 import HomsSvg from  'web/assets/homs.svg'
-import Ava from  'web/assets/ava.svg'
-
-const colors = [
-  "#BFD9FF", // голубой
-  "#BFE8FF", // циан
-  "#BFFFF3", // бирюзовый
-  "#BFFFE0", // мятный
-  "#CCFFBF", // лаймовый
-  "#E6FFBF", // жёлто-зелёный
-  "#FFF0BF", // светло-жёлтый
-  "#FFD9BF", // персиковый
-  "#FFBFBF", // мягкий красный
-  "#FFBFE6", // розовый
-  "#D9BFFF", // лавандовый
-  "#CFCBFF"  // холодный фиолетовый
-];
 
 
   /* ==== MOCK ДАННЫЕ ==== */
@@ -116,7 +105,7 @@ const pseudoRandom = (seed) => {
 
 export default function Game({
   players = [],
-  currentTurn,
+  currentTurn = 0,
   myId,
   deck = [],
   tableCards = [],
@@ -134,6 +123,10 @@ export default function Game({
 
   const [gamePlayers, setGamePlayers] = useState(playersSafe);
   const [gameTable, setGameTable] = useState(tableSafe);
+  const [gameTrash, setGameTrash] = useState([
+    { color: "red", value: "3" },
+  ]);
+
   const tableRef = useRef(null);
 
   const me = gamePlayers.find(
@@ -144,6 +137,12 @@ export default function Game({
         setSelectedCard(null);
         setSelectedFrom(null);
         setSelectedCardMeta(null);
+  }
+
+  function SelectCard(list, card, index, props){
+          setSelectedCard(card);
+          setSelectedFrom(list);
+          setSelectedCardMeta({index, ...props});
   }
 
 const playCard = () => {
@@ -205,41 +204,25 @@ const getCurrentList = () => {
     const me = gamePlayers.find(p => String(p.id) === String(myIdSafe));
     return me?.hand || [];
   }
-  if (selectedFrom === "table") {
-    return gameTable;
-  }
+  if (selectedFrom === "table") return gameTable;
+  if(selectedFrom === "trash") return gameTrash;
   return [];
 };
 
-const goPrev = () => {
+const go = (newIndex) => {
   if (!selectedCardMeta) return;
-
   const list = getCurrentList();
-  const newIndex = selectedCardMeta.index - 1;
-
   if (newIndex < 0) return;
-
-  setSelectedCard(list[newIndex]);
-  setSelectedCardMeta(prev => ({
-    ...prev,
-    index: newIndex,
-  }));
-};
-
-const goNext = () => {
-  if (!selectedCardMeta) return;
-
-  const list = getCurrentList();
-  const newIndex = selectedCardMeta.index + 1;
-
   if (newIndex >= list.length) return;
-
   setSelectedCard(list[newIndex]);
   setSelectedCardMeta(prev => ({
     ...prev,
     index: newIndex,
-  }));
-};
+  }));  
+}
+
+const goPrev = () => go(selectedCardMeta.index - 1)
+const goNext = () => go(selectedCardMeta.index + 1)
 
 const list = getCurrentList();
 const index = selectedCardMeta?.index ?? -1;
@@ -318,41 +301,27 @@ const onTouchEnd = (e) => {
         </div>
       </div>
 
-      {/* ✅ ПАНЕЛЬ ИГРОКОВ (ЕДИНСТВЕННАЯ!) */}
       <div className="players-panel">
-        {gamePlayers.map((player) => {
-          const isCurrent =
-            String(player.id) === String(currentTurn);
-          const isMe =
-            String(player.id) === String(myIdSafe);
+        <PlayersPopup
+          players={playersSafe}
+          currentPlayerId={playersSafe[currentTurn]?.id}
+          myPlayerId={myIdSafe}
+        />
 
-          return (
-            <div
-              key={player.id}
-              className={`player-panel-item 
-                ${isCurrent ? "current-turn" : ""} 
-                ${isMe ? "me" : ""}`}
-            >
-              <span className="rounded-icon player-avatar"
-              	style={{width:30, height: 30
-              		, background: colors[player.color]
-              		, border: `3px solid ${colors[player.color]}`
-              	}}
-              ><Ava width="36" height="36"
-              /></span>
+        <CaseFileButton />
 
-              <div className="player-info">
-                <div className="player-name">
-                  {player.nickname}
-                </div>
-              </div>
-            </div>
-          );
-        })}
+        {!!gameTrash.length && <Button variant="green"
+          onClick={()=>{
+            SelectCard('trash', gameTrash[0], 0)
+          }}
+        ><TrashBinIcon size={18} /></Button>}
+
+        <RulesPopup nickname={me.nickname} />
       </div>
 
       {/* СТОЛ */}
       <div className="game-area">
+
 		<div className="table-area" ref={tableRef}>
 		  {gameTable.map((card, i) => (
 		    <div
@@ -360,13 +329,7 @@ const onTouchEnd = (e) => {
 		      className={`card table-card card-${card.color}`}
           style={{transform:`rotate(${(pseudoRandom(i)-0.5)*2*5}deg) 
                 translate( ${(pseudoRandom(i)-0.5)*2*3}px, ${(pseudoRandom(i)-0.5)*2*3}px )`}}
-				onClick={() => {
-				  setSelectedCard(card);
-				  setSelectedFrom("table");
-				  setSelectedCardMeta({
-				    index: i
-				  });
-  				}}
+				onClick={() => SelectCard("table", card, i)}
 			>
 		      <div className="card-stamp">№{card.value}</div>
 		    </div>
@@ -403,6 +366,7 @@ const onTouchEnd = (e) => {
 
       {/* РУКА */}
 		<div className="hand-wrapper">
+      <WoodTexture />
 		  <div className="hand-area">
 		    {me?.hand?.length ? (
 		      me.hand.map((card, i) => (
@@ -412,17 +376,14 @@ const onTouchEnd = (e) => {
               style={{transform:`rotate(${(pseudoRandom(i)-0.5)*2*2}deg) 
                     translate( ${(pseudoRandom(i)-0.5)*2*3}px, ${(pseudoRandom(i)-0.5)*2*3}px )`}}
 					onClick={(e) => {
-					  setSelectedCard(card);
-					  setSelectedFrom("hand");
 					  const rect = e.currentTarget.getBoundingClientRect();
-						setSelectedCardMeta({
-						    x: rect.left,
-						    y: rect.top,
-						    width: rect.width,
-						    height: rect.height,
-						    index: i,
-						  });
-  					}}
+            SelectCard("hand", card, i, {
+                x: rect.left,
+                y: rect.top,
+                width: rect.width,
+                height: rect.height,
+              })
+            }}
 		        >
 		          <div className="card-stamp">№{card.value}</div>
 		        </div>
@@ -661,3 +622,460 @@ const CardBase = ({ children }) => (
     </foreignObject>
   </svg>
 );
+
+
+function WoodTexture() {
+  return (
+    <svg
+      className="wood-bg"
+      viewBox="0 0 1400 820"
+      preserveAspectRatio="xMidYMid slice"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        {/* WOOD BASE */}
+
+        <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#7A4A28" />
+          <stop offset="30%" stopColor="#5B341D" />
+          <stop offset="65%" stopColor="#3F2415" />
+          <stop offset="100%" stopColor="#28170E" />
+        </linearGradient>
+
+        {/* GRAIN */}
+
+        <filter id="grain">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.008 0.18"
+            numOctaves="3"
+            seed="9"
+          />
+
+          <feColorMatrix
+            type="saturate"
+            values="0"
+          />
+        </filter>
+
+        {/* SHADOW */}
+
+        <filter id="shadow">
+          <feDropShadow
+            dx="0"
+            dy="16"
+            stdDeviation="26"
+            floodColor="black"
+            floodOpacity="0.38"
+          />
+        </filter>
+
+        {/* INNER SHADOW */}
+
+        <filter id="innerShadow">
+          <feOffset dx="0" dy="2" />
+
+          <feGaussianBlur
+            stdDeviation="10"
+            result="blur"
+          />
+
+          <feComposite
+            in="SourceGraphic"
+            in2="blur"
+            operator="arithmetic"
+            k2="-1"
+            k3="1"
+          />
+        </filter>
+      </defs>
+
+      {/* PANEL */}
+
+      <g filter="url(#shadow)">
+        {/* BASE */}
+
+        <rect
+          x="24"
+          y="24"
+          width="1352"
+          height="772"
+          rx="28"
+          fill="url(#wood)"
+        />
+
+        {/* WOOD TEXTURE */}
+
+        <rect
+          x="24"
+          y="24"
+          width="1352"
+          height="772"
+          rx="28"
+          opacity="0.22"
+          filter="url(#grain)"
+        />
+
+        {/* LIGHT WOOD LINES */}
+
+        <g opacity="0.18">
+          <path
+            d="M80 120 C300 140 500 90 760 120 C980 145 1180 105 1320 130"
+            stroke="#E6C79A"
+            strokeWidth="2"
+          />
+
+          <path
+            d="M70 220 C260 250 530 180 760 215 C1020 255 1180 205 1330 235"
+            stroke="#E6C79A"
+            strokeWidth="1.8"
+          />
+
+          <path
+            d="M60 340 C300 360 520 310 760 340 C1010 365 1180 320 1340 350"
+            stroke="#E6C79A"
+            strokeWidth="2"
+          />
+
+          <path
+            d="M80 470 C320 500 560 430 770 470 C980 510 1160 450 1320 490"
+            stroke="#E6C79A"
+            strokeWidth="1.8"
+          />
+
+          <path
+            d="M90 620 C300 650 560 580 790 620 C1020 660 1170 600 1310 640"
+            stroke="#E6C79A"
+            strokeWidth="2"
+          />
+        </g>
+
+        {/* DARK GRAIN */}
+
+        <g opacity="0.18">
+          <path
+            d="M60 170 C260 150 520 210 760 180 C980 155 1180 200 1330 180"
+            stroke="#1A0F0A"
+            strokeWidth="3"
+          />
+
+          <path
+            d="M70 410 C300 390 520 450 760 420 C1010 390 1180 445 1320 425"
+            stroke="#1A0F0A"
+            strokeWidth="2.5"
+          />
+
+          <path
+            d="M80 700 C320 670 530 730 780 690 C980 660 1180 710 1320 680"
+            stroke="#1A0F0A"
+            strokeWidth="2.5"
+          />
+        </g>
+
+        {/* KNOTS */}
+
+        <g filter="url(#innerShadow)">
+          {/* knot 1 */}
+
+          <ellipse
+            cx="340"
+            cy="260"
+            rx="42"
+            ry="24"
+            fill="#2A170F"
+            opacity="0.45"
+          />
+
+          <ellipse
+            cx="340"
+            cy="260"
+            rx="22"
+            ry="12"
+            fill="#130B07"
+            opacity="0.55"
+          />
+
+          <ellipse
+            cx="340"
+            cy="260"
+            rx="55"
+            ry="34"
+            stroke="#A26A3A"
+            strokeWidth="2"
+            opacity="0.16"
+          />
+
+          {/* knot 2 */}
+
+          <ellipse
+            cx="1080"
+            cy="510"
+            rx="58"
+            ry="30"
+            fill="#2B180F"
+            opacity="0.42"
+          />
+
+          <ellipse
+            cx="1080"
+            cy="510"
+            rx="26"
+            ry="14"
+            fill="#140C08"
+            opacity="0.6"
+          />
+
+          <ellipse
+            cx="1080"
+            cy="510"
+            rx="74"
+            ry="40"
+            stroke="#B17845"
+            strokeWidth="2"
+            opacity="0.14"
+          />
+
+          {/* knot 3 */}
+
+          <ellipse
+            cx="820"
+            cy="170"
+            rx="28"
+            ry="16"
+            fill="#24140D"
+            opacity="0.42"
+          />
+
+          <ellipse
+            cx="820"
+            cy="170"
+            rx="12"
+            ry="7"
+            fill="#0F0906"
+            opacity="0.6"
+          />
+        </g>
+
+        {/* GLOSS */}
+
+        <rect
+          x="24"
+          y="24"
+          width="1352"
+          height="180"
+          rx="28"
+          fill="white"
+          opacity="0.035"
+        />
+      </g>
+    </svg>
+  );
+}
+
+function TrashBinIcon({
+  size = 72,
+  className = ""
+}) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 72 72"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+    >
+      <defs>
+
+        {/* polished steel */}
+
+        <linearGradient
+          id="metal-body"
+          x1="0"
+          y1="0"
+          x2="1"
+          y2="1"
+        >
+          <stop offset="0%" stopColor="#F5F7FA" />
+          <stop offset="18%" stopColor="#D9DEE5" />
+          <stop offset="40%" stopColor="#AEB7C2" />
+          <stop offset="65%" stopColor="#7B8794" />
+          <stop offset="100%" stopColor="#4B5563" />
+        </linearGradient>
+
+        {/* dark steel */}
+
+        <linearGradient
+          id="metal-dark"
+          x1="0"
+          y1="0"
+          x2="0"
+          y2="1"
+        >
+          <stop offset="0%" stopColor="#A8B2BD" />
+          <stop offset="100%" stopColor="#5A6572" />
+        </linearGradient>
+
+        {/* paper */}
+
+        <linearGradient
+          id="paper"
+          x1="0"
+          y1="0"
+          x2="0"
+          y2="1"
+        >
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="100%" stopColor="#DADDE2" />
+        </linearGradient>
+
+        {/* glow */}
+
+        <filter id="shadow">
+          <feDropShadow
+            dx="0"
+            dy="3"
+            stdDeviation="3"
+            floodColor="black"
+            floodOpacity="0.25"
+          />
+        </filter>
+
+      </defs>
+
+      <g filter="url(#shadow)">
+
+        {/* BODY */}
+
+        <path
+          d="
+            M22 18
+            H50
+            L47 56
+            C46.7 59 44.7 61 42 61
+            H30
+            C27.3 61 25.3 59 25 56
+            Z
+          "
+          fill="url(#metal-body)"
+          stroke="#4A5562"
+          strokeWidth="2.4"
+          strokeLinejoin="round"
+        />
+
+        {/* opening */}
+
+        <ellipse
+          cx="36"
+          cy="18"
+          rx="14"
+          ry="4"
+          fill="#1E242B"
+          opacity="0.32"
+        />
+
+        {/* top rim */}
+
+        <path
+          d="M22 18C26 20 46 20 50 18"
+          stroke="#FFFFFF"
+          strokeWidth="1.2"
+          opacity="0.6"
+          strokeLinecap="round"
+        />
+
+        {/* ribs */}
+
+        <path
+          d="M29 24V54"
+          stroke="url(#metal-dark)"
+          strokeWidth="2"
+          opacity="0.75"
+          strokeLinecap="round"
+        />
+
+        <path
+          d="M36 23V56"
+          stroke="url(#metal-dark)"
+          strokeWidth="2"
+          opacity="0.75"
+          strokeLinecap="round"
+        />
+
+        <path
+          d="M43 24V54"
+          stroke="url(#metal-dark)"
+          strokeWidth="2"
+          opacity="0.75"
+          strokeLinecap="round"
+        />
+
+        {/* left shine */}
+
+        <path
+          d="M26 24C27 34 28 46 30 56"
+          stroke="#FFFFFF"
+          strokeWidth="1.2"
+          opacity="0.32"
+          strokeLinecap="round"
+        />
+
+        {/* right shadow */}
+
+        <path
+          d="M46 24C45 35 44 47 42 56"
+          stroke="#2A3138"
+          strokeWidth="1"
+          opacity="0.24"
+          strokeLinecap="round"
+        />
+
+        {/* PAPER 1 */}
+
+        <path
+          d="
+            M30 10
+            L38 12
+            L41 18
+            L36 23
+            L29 21
+            L27 15
+            Z
+          "
+          fill="url(#paper)"
+          stroke="#B6BEC7"
+          strokeWidth="1"
+          strokeLinejoin="round"
+        />
+
+        <path
+          d="M34 13L36 16L33 18"
+          stroke="#C8D0D8"
+          strokeWidth="1"
+          opacity="0.8"
+          strokeLinecap="round"
+        />
+
+        {/* PAPER 2 */}
+
+        <path
+          d="
+            M41 14
+            L47 16
+            L48 21
+            L43 24
+            L39 22
+            L38 18
+            Z
+          "
+          fill="url(#paper)"
+          stroke="#B6BEC7"
+          strokeWidth="1"
+          strokeLinejoin="round"
+          opacity="0.95"
+        />
+
+      </g>
+    </svg>
+  );
+}

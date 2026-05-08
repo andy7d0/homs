@@ -1,0 +1,221 @@
+/* ========================= */
+/* 🎩 VICTORIAN BUTTON */
+/* ========================= */
+
+.victorian-btn {
+  position: relative;
+
+  min-height: 52px;
+  /*padding: 12px 28px;*/
+
+  border-radius: 14px;
+  border: 2px solid rgba(80,50,20,0.55);
+
+  cursor: pointer;
+  overflow: hidden;
+
+  color: #f7f1e7;
+
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 1px;
+
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease,
+    filter 0.16s ease;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.25),
+    inset 0 -2px 6px rgba(0,0,0,0.18),
+    0 4px 10px rgba(0,0,0,0.22);
+
+  user-select: none;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  text-align: center;
+
+  font-family: "Cinzel", serif;
+  font-weight: 600;
+  letter-spacing: 1px;
+
+}
+
+/* внутренняя линия */
+.victorian-btn::before {
+  content: "";
+
+  position: absolute;
+  inset: 4px;
+
+  border-radius: 10px;
+
+  border: 1px solid rgba(255,255,255,0.16);
+
+  pointer-events: none;
+}
+
+/* текст */
+.victorian-btn-inner {
+  position: relative;
+  z-index: 2;
+
+  text-shadow:
+    0 1px 0 rgba(0,0,0,0.35),
+    0 0 6px rgba(255,255,255,0.08);
+}
+
+/* hover */
+.victorian-btn:hover {
+  transform: translateY(-2px);
+
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.25),
+    inset 0 -2px 6px rgba(0,0,0,0.18),
+    0 8px 18px rgba(0,0,0,0.28);
+
+  filter: brightness(1.04);
+}
+
+/* active */
+.victorian-btn:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+/* disabled */
+.victorian-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* ========================= */
+/* ВАРИАНТЫ */
+/* ========================= */
+
+.victorian-btn.wood {
+  background:
+    linear-gradient(
+      180deg,
+      #9C6A38,
+      #8B5A2B 55%,
+      #74451D
+    );
+}
+
+.victorian-btn.green {
+  background:
+    linear-gradient(
+      180deg,
+      #657C6D,
+      #556B5D 55%,
+      #46584C
+    );
+}
+
+.victorian-btn.wine {
+  background:
+    linear-gradient(
+      180deg,
+      #8E4B4B,
+      #7A3E3E 55%,
+      #612E2E
+    );
+}
+
+.victorian-btn.gold {
+  color: #4d3512;
+
+  text-shadow:
+    0 1px 0 rgba(255,255,255,0.4);
+
+  background:
+    linear-gradient(
+      180deg,
+      #E1BC6A,
+      #C29A4B 55%,
+      #A67F38
+    );
+}
+
+/* ========================= */
+/* УГЛОВОЙ ОРНАМЕНТ */
+/* ========================= */
+
+/* ========================= */
+/* МЕНЬШИЕ УГОЛКИ */
+/* ========================= */
+
+.corner {
+  position: absolute;
+
+  width: 10px;
+  height: 10px;
+
+  opacity: 0.55;
+
+  pointer-events: none;
+}
+
+.corner::before {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  border-color: rgba(255,240,210,0.55);
+}
+
+/* top left */
+.corner.tl {
+  top: 5px;
+  left: 5px;
+}
+
+.corner.tl::before {
+  border-top: 1.2px solid;
+  border-left: 1.2px solid;
+
+  border-top-left-radius: 5px;
+}
+
+/* top right */
+.corner.tr {
+  top: 5px;
+  right: 5px;
+}
+
+.corner.tr::before {
+  border-top: 1.2px solid;
+  border-right: 1.2px solid;
+
+  border-top-right-radius: 5px;
+}
+
+/* bottom left */
+.corner.bl {
+  bottom: 5px;
+  left: 5px;
+}
+
+.corner.bl::before {
+  border-bottom: 1.2px solid;
+  border-left: 1.2px solid;
+
+  border-bottom-left-radius: 5px;
+}
+
+/* bottom right */
+.corner.br {
+  bottom: 5px;
+  right: 5px;
+}
+
+.corner.br::before {
+  border-bottom: 1.2px solid;
+  border-right: 1.2px solid;
+
+  border-bottom-right-radius: 5px;
+}
