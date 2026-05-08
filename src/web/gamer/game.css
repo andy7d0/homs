@@ -215,8 +215,9 @@
 }
 
 .player-name {
-  font-size: 12px;
+  font-size: 20px;
   font-weight: bold;
+  color: black;
 }
 
 
@@ -270,6 +271,8 @@
 }
 
 .table-area {
+  position: relative;
+
   width: 100%;
   max-width: 400px;
 
@@ -289,6 +292,49 @@
   overflow-y: auto;           /* 👈 ВАЖНО: вертикальный скролл */
   overflow-x: hidden;
 }
+
+.table-area {
+  background:
+    radial-gradient(
+      circle at 50% 40%,
+      #2F6B3E 0%,
+      #1F4E2D 58%,
+      #163722 100%
+    );
+
+  border-radius: 24px;
+
+  border: 10px solid #3B2415;
+
+  box-shadow:
+    inset 0 0 0 2px rgba(120,80,40,0.45),
+    inset 0 0 40px rgba(0,0,0,0.38),
+    0 20px 50px rgba(0,0,0,0.45);
+}
+
+/* texture */
+
+.table-area::before {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  opacity: 0.12;
+
+  background-image:
+    radial-gradient(
+      rgba(255,255,255,0.06) 1px,
+      transparent 1px
+    );
+
+  background-size: 4px 4px;
+
+  mix-blend-mode: soft-light;
+
+  pointer-events: none;
+}
+
 
 .table-area::-webkit-scrollbar {
   width: 6px;
@@ -322,9 +368,34 @@
 /* ================= */
 
 .hand-wrapper {
+  position: relative;
+
   width: 100%;
-  background: #c8e6c9;
-  padding: 6px 0;
+
+  overflow: hidden;
+
+  background-size: cover;
+  background-position: center;
+
+  box-shadow:
+    inset 0 0 40px rgba(0,0,0,0.35),
+    0 20px 60px rgba(0,0,0,0.35);
+
+  padding: 6px 10px;
+}
+
+.wood-bg {
+  position: absolute;
+  inset: 0;
+
+  width: calc( 100% + 20px );
+  height: 100%;
+
+  left: -10px;
+
+  object-fit: cover;
+
+  pointer-events: none;
 }
 
 /* СКРОЛЛ-КОНТЕЙНЕР */
@@ -491,12 +562,15 @@
   }
 }
 
+/* ========================= */
+/* 🕵️ ТОНКАЯ ВИКТОРИАНСКАЯ РАМКА */
+/* ========================= */
 
 .modal-card {
   position: fixed;
-  inset: 5vh 5vw; /* у тебя было 90% — оставляем отступы */
+  inset: 5vh 5vw;
 
-  border-radius: 12px;
+  border-radius: 18px;
   overflow: hidden;
 
   display: flex;
@@ -505,74 +579,79 @@
   color: #000;
   z-index: 100;
 
-  /* база бумаги */
+  /* тонкая рамка */
+  border: 1.5px solid rgba(120, 90, 60, 0.35);
 
   box-shadow:
-    0 10px 40px rgba(0,0,0,0.4),
-    inset 0 1px 0 rgba(255,255,255,0.4);
-
-  border: 2px solid #d6cfc2;
+    0 12px 40px rgba(0,0,0,0.28),
+    inset 0 1px 0 rgba(255,255,255,0.35);
 
   animation: modalOpen 0.32s cubic-bezier(0.2, 0.9, 0.2, 1);
-  
+
   transform-origin: center center;
 }
 
-@keyframes modalOpen {
-  0% {
-    opacity: 0;
-    transform:
-      scale(0.86)
-      translateY(24px);
-    filter: blur(8px);
-  }
-
-  60% {
-    opacity: 1;
-    transform:
-      scale(1.02)
-      translateY(0);
-    filter: blur(0);
-  }
-
-  100% {
-    opacity: 1;
-    transform:
-      scale(1)
-      translateY(0);
-    filter: blur(0);
-  }
-}
-
+/* внутренняя тонкая линия */
 .modal-card::before {
   content: "";
-  position: absolute;
-  inset: 0;
 
-  background-image: url("data:image/svg+xml;utf8,\
-<svg xmlns='http://www.w3.org/2000/svg'>\
-<filter id='n'>\
-<feTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='2'/>\
-</filter>\
-<rect width='100%' height='100%' filter='url(%23n)' opacity='0.1'/>\
-</svg>");
+  position: absolute;
+  inset: 8px;
+
+  border-radius: 12px;
+
+  border: 1px solid rgba(120,90,60,0.18);
 
   pointer-events: none;
+
+   background:
+      linear-gradient(
+        rgba(255,255,255,0.45),
+        rgba(255,255,255,0.18)
+      );
 }
 
 .modal-card::after {
   content: "";
+
   position: absolute;
   inset: 0;
 
   background:
-    radial-gradient(
-      circle at center,
-      rgba(0,0,0,0) 65%,
-      rgba(0,0,0,0.2) 100%
-    );
+    url("data:image/svg+xml;utf8,\
+<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'>\
+<g fill='none' stroke='rgba(120,90,60,0.28)' stroke-width='1.2'>\
+<path d='M8 24 Q8 8 24 8'/>\
+<circle cx='8' cy='8' r='1.5' fill='rgba(120,90,60,0.25)' stroke='none'/>\
+</g>\
+</svg>") top left / 64px 64px no-repeat,
+
+    url("data:image/svg+xml;utf8,\
+<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'>\
+<g fill='none' stroke='rgba(120,90,60,0.28)' stroke-width='1.2'>\
+<path d='M40 8 Q56 8 56 24'/>\
+<circle cx='56' cy='8' r='1.5' fill='rgba(120,90,60,0.25)' stroke='none'/>\
+</g>\
+</svg>") top right / 64px 64px no-repeat,
+
+    url("data:image/svg+xml;utf8,\
+<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'>\
+<g fill='none' stroke='rgba(120,90,60,0.28)' stroke-width='1.2'>\
+<path d='M8 40 Q8 56 24 56'/>\
+<circle cx='8' cy='56' r='1.5' fill='rgba(120,90,60,0.25)' stroke='none'/>\
+</g>\
+</svg>") bottom left / 64px 64px no-repeat,
+
+    url("data:image/svg+xml;utf8,\
+<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'>\
+<g fill='none' stroke='rgba(120,90,60,0.28)' stroke-width='1.2'>\
+<path d='M40 56 Q56 56 56 40'/>\
+<circle cx='56' cy='56' r='1.5' fill='rgba(120,90,60,0.25)' stroke='none'/>\
+</g>\
+</svg>") bottom right / 64px 64px no-repeat;
 
   pointer-events: none;
+  opacity: 0.9;
 }
 
 /* HEADER */
@@ -581,7 +660,7 @@
   justify-content: space-between;
   align-items: center;
 
-  padding: 12px;
+  padding: 12px 16px;
   font-size: 20px;
   font-weight: bold;
 
@@ -714,10 +793,6 @@
 .nav-btn.hidden {
   opacity: 0;
   transform: translateY(6px) scale(0.9);
-}
-
-.nav-btn:hover {
-  background: rgba(0,0,0,0.2);
 }
 
 .nav-btn:active {

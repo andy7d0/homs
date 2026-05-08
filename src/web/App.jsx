@@ -7,6 +7,21 @@ import InitPage, {InitRegister} from './initiator/create.jsx'
 // eslint-disable-next-line no-unassigned-import
 import './App.css';
 
+// eslint-disable-next-line no-unassigned-import
+import "@fontsource/cinzel/400.css";
+// eslint-disable-next-line no-unassigned-import
+import "@fontsource/cinzel/600.css";
+
+// eslint-disable-next-line no-unassigned-import
+import "@fontsource/cormorant-garamond/500.css";
+// eslint-disable-next-line no-unassigned-import
+import "@fontsource/cormorant-garamond/600.css";
+
+// eslint-disable-next-line no-unassigned-import
+import "@fontsource/libre-baskerville/400.css";
+// eslint-disable-next-line no-unassigned-import
+import "@fontsource/libre-baskerville/700.css";
+
 import {Baby} from 'lucide-react';
 import {LogIn} from 'lucide-react';
 

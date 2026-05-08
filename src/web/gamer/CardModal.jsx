@@ -1,5 +1,7 @@
 import ReactMarkdown from "react-markdown";
 
+import Button from 'web/cmn/button.jsx'
+
 export default function CardModal({
   selectedCard,
   selectedFrom,
@@ -31,12 +33,12 @@ export default function CardModal({
         <div className="modal-header">
           <span>№{selectedCard.value}</span>
 
-          <button
+          <Button variant="green"
             className="modal-close"
             onClick={onClose}
           >
             ✕
-          </button>
+          </Button>
         </div>
 
         {/* BODY */}
@@ -56,66 +58,72 @@ export default function CardModal({
 
         {/* FOOTER */}
         <div className="modal-footer">
-          <button
+          <Button variant="wine"
             className={`nav-btn ${hasPrev ? "visible" : "hidden"}`}
             onClick={onPrev}
             disabled={!hasPrev}
           >
             <IconArrowLeft />
-          </button>
+          </Button>
 
           {selectedFrom === "hand" && (
-            <button
+            <Button variant="wood"
               className="play-button"
               onClick={onPlay}
             >
               Сделать ход
-            </button>
+            </Button>
           )}
 
-          <button
+          <Button variant="wine"
             className={`nav-btn ${hasNext ? "visible" : "hidden"}`}
             onClick={onNext}
             disabled={!hasNext}
           >
             <IconArrowRight />
-          </button>
+          </Button>
         </div>
       </div>
     </div>
   );
 }
 
-const IconArrowLeft = ({ size = 20 }) => (
+export const IconArrowLeft = ({ size = 20 }) => (
   <svg
     width={size}
     height={size}
     viewBox="0 0 24 24"
     fill="none"
+    xmlns="http://www.w3.org/2000/svg"
   >
-    <path
-      d="M15 6 L9 12 L15 18"
-      stroke="currentColor"
-      strokeWidth="2.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
+    <g transform="translate(1 0)">
+      <path
+        d="M14 6 L8 12 L14 18"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </g>
   </svg>
 );
 
-const IconArrowRight = ({ size = 20 }) => (
+export const IconArrowRight = ({ size = 20 }) => (
   <svg
     width={size}
     height={size}
     viewBox="0 0 24 24"
     fill="none"
+    xmlns="http://www.w3.org/2000/svg"
   >
-    <path
-      d="M9 6 L15 12 L9 18"
-      stroke="currentColor"
-      strokeWidth="2.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
+    <g transform="translate(-1 0)">
+      <path
+        d="M10 6 L16 12 L10 18"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </g>
   </svg>
 );
