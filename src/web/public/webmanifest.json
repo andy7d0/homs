@@ -1,6 +1,6 @@
 {
   "name": "Homs game application",
-  "short_name": "DenverTests",
+  "short_name": "HomsGame",
   "icons": [
     {
       "src": "/manifest/web-app-manifest-192x192.png",

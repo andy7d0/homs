@@ -801,7 +801,7 @@
 
 /* центральная кнопка */
 .play-button {
-  flex: 1;                 /* 👈 занимает центр */
+  flex: 1;               
   max-width: 200px;
 
   padding: 10px;
