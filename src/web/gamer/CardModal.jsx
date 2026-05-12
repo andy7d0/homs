@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import ReactMarkdown from "react-markdown";
 
 import Button from 'web/cmn/button.jsx'
@@ -6,6 +7,7 @@ export default function CardModal({
   selectedCard,
   selectedFrom,
   selectedCardMeta,
+  triggerRef,
 
   hasPrev,
   hasNext,
@@ -18,24 +20,76 @@ export default function CardModal({
   onTouchStart,
   onTouchEnd
 }) {
+  const closeRef = useRef(null);
+  const modalRef = useRef(null);
+
+  // Focus close button when modal opens
+  useEffect(() => {
+    if (selectedCard) {
+      closeRef.current?.focus();
+    }
+  }, [selectedCard]);
+
+  // Return focus to trigger when closing
+  useEffect(() => {
+    if (!selectedCard && triggerRef?.current) {
+      triggerRef.current.focus();
+    }
+  }, [selectedCard, triggerRef]);
+
+  // Focus trap: keep Tab cycling inside the modal
+  const handleKeyDown = (e) => {
+    if (e.key !== 'Tab') return;
+
+    const modal = modalRef.current;
+    if (!modal) return;
+
+    const focusable = modal.querySelectorAll(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+    );
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+
+    if (e.shiftKey) {
+      if (document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      }
+    } else {
+      if (document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  };
+
   if (!selectedCard) return null;
 
   return (
     <div
       className="modal-overlay"
       onClick={onClose}
+      role="presentation"
     >
       <div
         className={`modal-card card-${selectedCard.color}`}
+        ref={modalRef}
         onClick={(e) => e.stopPropagation()}
+        onKeyDown={handleKeyDown}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="card-modal-title"
       >
         {/* HEADER */}
         <div className="modal-header">
-          <span>№{selectedCard.value}</span>
+          <span id="card-modal-title">№{selectedCard.value}</span>
 
-          <Button variant="green"
+          <Button
+            variant="green"
             className="modal-close"
             onClick={onClose}
+            ref={closeRef}
+            aria-label="Закрыть"
           >
             ✕
           </Button>
@@ -58,7 +112,8 @@ export default function CardModal({
 
         {/* FOOTER */}
         <div className="modal-footer">
-          <Button variant="wine"
+          <Button
+            variant="wine"
             className={`nav-btn ${hasPrev ? "visible" : "hidden"}`}
             onClick={onPrev}
             disabled={!hasPrev}
@@ -75,7 +130,8 @@ export default function CardModal({
             </Button>
           )}
 
-          <Button variant="wine"
+          <Button
+            variant="wine"
             className={`nav-btn ${hasNext ? "visible" : "hidden"}`}
             onClick={onNext}
             disabled={!hasNext}

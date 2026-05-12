@@ -1,19 +1,21 @@
+import { forwardRef } from "react";
 import './button.css'
 
-export default function VictorianButton({
+const VictorianButton = forwardRef(({
   children,
   onClick,
   variant = "wood",
   disabled = false,
   className = '',
   style = {}
-}) {
+}, ref) => {
   return (
     <button
       className={`victorian-btn ${variant} ${className}`}
       onClick={onClick}
       disabled={disabled}
       style={style}
+      ref={ref}
     >
       <span className="victorian-btn-inner">
         {children}
@@ -26,4 +28,8 @@ export default function VictorianButton({
       <span className="corner br" />
     </button>
   );
-}
+});
+
+VictorianButton.displayName = 'VictorianButton';
+
+export default VictorianButton;
