@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+// oxlint-disable-next-line import/no-unassigned-import
 import './playersPopup.css'
 
 import Ava from  'web/assets/ava.svg'

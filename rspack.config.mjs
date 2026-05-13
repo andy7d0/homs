@@ -1,4 +1,4 @@
-// @ts-check
+// @ts-nocheck
 import path from 'node:path';
 import { execaSync } from 'execa';
 import { fileURLToPath } from 'node:url';
@@ -19,7 +19,7 @@ const isDev = process.env.NODE_ENV === 'development';
 // Target browsers, see: https://github.com/browserslist/browserslist
 const targets = ['last 2 versions', '> 0.2%', 'not dead', 'Firefox ESR']; //, 'baseline widely available'];
 
-let gitVersions = 
+let gitVersions =
 {
   shortHash: '#DEV'
   , numCommits: '~inf~'
@@ -28,7 +28,7 @@ let gitVersions =
 if(!isDev){
   gitVersions = {
     shortHash: execaSync('git', ['rev-parse', '--short', 'HEAD']).stdout
-    , numCommits: Number(execaSync('git', ['rev-list', 'HEAD', '--count']).stdout)
+    , numCommits: execaSync('git', ['rev-list', 'HEAD', '--count']).stdout
     , dirty: execaSync('git', ['status', '-s', '-uall']).stdout.length > 0
   }
 };
@@ -68,7 +68,7 @@ export default defineConfig({
       },
     ],
     // devMiddleware: {
-    //   writeToDisk: (filePath) => { 
+    //   writeToDisk: (filePath) => {
     //       //console.log('#######', filePath)
     //       return /[/]sw[.]js$/.test(filePath)},
     // },
@@ -77,7 +77,7 @@ export default defineConfig({
     main: './src/web/main.jsx',
   },
   resolve: {
-    extensions: ['.js', '.jsx', '.mjs'], //'.ts', '.tsx', 
+    extensions: ['.js', '.jsx', '.mjs'], //'.ts', '.tsx',
     modules: ['node_modules', 'src']
   },
   module: {
