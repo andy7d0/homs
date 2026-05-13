@@ -2,28 +2,28 @@
 *,
 *::before,
 *::after {
-  box-sizing: border-box;
+    box-sizing: border-box;
 }
 
 /* ROOT */
 .game-root {
-  position: relative;
-  width: 100%;
-  max-width: 100vw;
-  overflow-x: hidden;
+    position: relative;
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
 
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
 }
 
 /* HEADER */
 .game-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 8px 16px;
-  height: 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 16px;
+    height: 60px;
 }
 
 /* ================= */
@@ -31,114 +31,113 @@
 /* ================= */
 
 .logo-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: white;
-  font-weight: bold;
-  font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: white;
+    font-weight: bold;
+    font-size: 16px;
 }
 
 .logo-img {
-  width: 32px;
-  height: 32px;
-  object-fit: contain;
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
 }
 
 .logo-block {
-  position: relative;
-  display: inline-block;
+    position: relative;
+    display: inline-block;
 }
 
 /* фон со следами */
 .tracks-bg {
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    position: absolute;
 
     width: 120px;
     height: 60px;
-  
+
     left: 0;
     bottom: 0;
     transform: translateY(20%);
 
-  mask-image: linear-gradient(to right, rgba(0,0,0,1), rgba(0,0,0,0.5));
+    mask-image: linear-gradient(to right, rgba(0, 0, 0, 1), rgba(0, 0, 0, 0.5));
 
-  opacity: 0;
-  animation: tracksFade 0.8s ease forwards;
+    opacity: 0;
+    animation: tracksFade 0.8s ease forwards;
 }
 
 @keyframes tracksFade {
-  to {
-    opacity: 1;
-  }
+    to {
+        opacity: 1;
+    }
 }
 
 /* сам SVG */
 .tracks-bg svg {
-  width: 100%;
-  height: 100%;
+    width: 100%;
+    height: 100%;
 
-  color: rgba(139, 90, 43, 0.45); /* коричневый */
+    color: rgba(139, 90, 43, 0.45); /* коричневый */
 }
 
 /* контент поверх */
 .logo-content {
-  position: relative;
-  z-index: 1;
+    position: relative;
+    z-index: 1;
 }
 
 /* текст */
 .logo-title {
-  font-size: 20px;
-  font-weight: 700;
+    font-size: 20px;
+    font-weight: 700;
 }
 
 .logo-subtitle {
-  font-size: 12px;
-  opacity: 0.7;
+    font-size: 12px;
+    opacity: 0.7;
 }
 
 /* КОЛОДА */
 .deck {
-  position: absolute;
-  width: 60px;
-  height: 90px;
-  top: 15px;
-  right: 15px;
+    position: absolute;
+    width: 60px;
+    height: 90px;
+    top: 15px;
+    right: 15px;
 }
 
 .deck-card-layer {
-  position: absolute;
-  width: 100%;
-  height: 100%;
+    position: absolute;
+    width: 100%;
+    height: 100%;
 
-  background: linear-gradient(135deg, #555, #333);
-  border-radius: 8px;
-  border: 2px solid #222;
+    background: linear-gradient(135deg, #555, #333);
+    border-radius: 8px;
+    border: 2px solid #222;
 
-  box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
 
-  overflow: hidden;
+    overflow: hidden;
 }
 
-
 .card-back {
-  border-radius: 10px;
-  border: 2px solid #d6cfc2;
+    border-radius: 10px;
+    border: 2px solid #d6cfc2;
 
-  background-color: #f8f5ef;
-  background-image: url('#cardPattern'); /* если inline SVG */
+    background-color: #f8f5ef;
+    background-image: url("#cardPattern"); /* если inline SVG */
 }
 
 .deck-count {
-  position: absolute;
-  bottom: 20px;
-  right: 15px;
-  font-size: 10px;
-  color: red;
+    position: absolute;
+    bottom: 20px;
+    right: 15px;
+    font-size: 10px;
+    color: red;
 }
 
 /* ===================== */
@@ -146,92 +145,91 @@
 /* ===================== */
 
 .players-panel {
-  margin-top: 54px;
+    margin-top: 54px;
 
-  display: flex;
-  flex-wrap: wrap;              /* 👈 перенос строк */
-  gap: 8px;
+    display: flex;
+    flex-wrap: wrap; /* 👈 перенос строк */
+    gap: 8px;
 
-  padding: 8px;
+    padding: 8px;
 
-  width: 100%;
-  max-width: 100vw;             /* 👈 не шире экрана */
-  box-sizing: border-box;
+    width: 100%;
+    max-width: 100vw; /* 👈 не шире экрана */
+    box-sizing: border-box;
 
-  overflow-x: hidden;           /* ❌ убираем горизонтальный скролл */
-  overflow-y: auto;
+    overflow-x: hidden; /* ❌ убираем горизонтальный скролл */
+    overflow-y: auto;
 
-  background: rgba(0,0,0,0.2);
+    background: rgba(0, 0, 0, 0.2);
 }
 
 .player-panel-item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
 
-  background: #444;
-  color: #fff;
-  padding: 6px 8px;
-  border-radius: 8px;
+    background: #444;
+    color: #fff;
+    padding: 6px 8px;
+    border-radius: 8px;
 
-  min-width: 90px;
-  max-width: calc(50% - 8px);   /* 👈 2 в ряд на мобиле */
-  flex: 0 0 auto;
+    min-width: 90px;
+    max-width: calc(50% - 8px); /* 👈 2 в ряд на мобиле */
+    flex: 0 0 auto;
 }
 
 @media (min-width: 600px) {
-  .player-panel-item {
-    max-width: calc(33.33% - 8px); /* 3 в ряд */
-  }
+    .player-panel-item {
+        max-width: calc(33.33% - 8px); /* 3 в ряд */
+    }
 }
 
 @media (min-width: 900px) {
-  .player-panel-item {
-    max-width: calc(25% - 8px); /* 4 в ряд */
-  }
+    .player-panel-item {
+        max-width: calc(25% - 8px); /* 4 в ряд */
+    }
 }
 
 /* ТЫ */
 .player-panel-item.me {
-  background: #2e7d32;
+    background: #2e7d32;
 }
 
 /* ТЕКУЩИЙ ХОД */
 .player-panel-item.current-turn {
-  border: 2px solid #ff9800;
-  transform: scale(1.05);
+    border: 2px solid #ff9800;
+    transform: scale(1.05);
 }
 
 .player-avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
 }
 
 .player-info {
-  display: flex;
-  flex-direction: column;
+    display: flex;
+    flex-direction: column;
 }
 
 .player-name {
-  font-size: 20px;
-  font-weight: bold;
-  color: black;
+    font-size: 20px;
+    font-weight: bold;
+    color: black;
 }
 
-
 .card {
-  position: relative;
-  overflow: hidden;
+    position: relative;
+    overflow: hidden;
 }
 
 /* текстура + шум */
 .card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
+    content: "";
+    position: absolute;
+    inset: 0;
 
-  background-image: url("data:image/svg+xml;utf8,\
+    background-image: url("data:image/svg+xml;utf8,\
 <svg xmlns='http://www.w3.org/2000/svg'>\
 <filter id='n'>\
 <feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2'/>\
@@ -239,23 +237,22 @@
 <rect width='100%' height='100%' filter='url(%23n)' opacity='0.1'/>\
 </svg>");
 
-  pointer-events: none;
+    pointer-events: none;
 }
 
 /* виньетка */
 .card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
+    content: "";
+    position: absolute;
+    inset: 0;
 
-  background:
-    radial-gradient(
-      circle at center,
-      rgba(0,0,0,0) 60%,
-      rgba(0,0,0,0.2) 100%
+    background: radial-gradient(
+        circle at center,
+        rgba(0, 0, 0, 0) 60%,
+        rgba(0, 0, 0, 0.2) 100%
     );
 
-  pointer-events: none;
+    pointer-events: none;
 }
 
 /* ================= */
@@ -263,276 +260,282 @@
 /* ================= */
 
 .game-area {
-  flex: 1;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
 .table-area {
-  position: relative;
+    position: relative;
 
-  width: 100%;
-  max-width: 400px;
+    width: 100%;
+    max-width: 400px;
 
-  height: 400px;
-  max-height: 100%;
+    height: 400px;
+    max-height: 100%;
 
-  display: grid;
-  grid-template-columns: repeat(auto-fill, 60px);
-  gap: 6px;
-  justify-content: center;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 60px);
+    gap: 6px;
+    justify-content: center;
 
-  padding: 8px;
-  border-radius: 24px;
+    padding: 8px;
+    border-radius: 24px;
 
-  overflow-y: auto;
-  overflow-x: hidden;
+    overflow-y: auto;
+    overflow-x: hidden;
 
-  background:
-    radial-gradient(
-      circle at 50% 40%,
-      #2F6B3E 0%,
-      #1F4E2D 58%,
-      #163722 100%
+    background: radial-gradient(
+        circle at 50% 40%,
+        #2f6b3e 0%,
+        #1f4e2d 58%,
+        #163722 100%
     );
 
-  border: 10px solid #3B2415;
+    border: 10px solid #3b2415;
 
-  box-shadow:
-    inset 0 0 0 2px rgba(120,80,40,0.45),
-    inset 0 0 40px rgba(0,0,0,0.38),
-    0 20px 50px rgba(0,0,0,0.45);
+    box-shadow:
+        inset 0 0 0 2px rgba(120, 80, 40, 0.45),
+        inset 0 0 40px rgba(0, 0, 0, 0.38),
+        0 20px 50px rgba(0, 0, 0, 0.45);
 }
 
 /* texture */
 
 .table-area::before {
-  content: "";
+    content: "";
 
-  position: absolute;
-  inset: 0;
+    position: absolute;
+    inset: 0;
 
-  opacity: 0.12;
+    opacity: 0.12;
 
-  background-image:
-    radial-gradient(
-      rgba(255,255,255,0.06) 1px,
-      transparent 1px
+    background-image: radial-gradient(
+        rgba(255, 255, 255, 0.06) 1px,
+        transparent 1px
     );
 
-  background-size: 4px 4px;
+    background-size: 4px 4px;
 
-  mix-blend-mode: soft-light;
+    mix-blend-mode: soft-light;
 
-  pointer-events: none;
+    pointer-events: none;
 }
 
-
 .table-area::-webkit-scrollbar {
-  width: 6px;
+    width: 6px;
 }
 
 .table-area::-webkit-scrollbar-thumb {
-  background: rgba(0,0,0,0.3);
-  border-radius: 4px;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 4px;
 }
 
 .table-card {
-  width: 60px;
-  height: 90px;
+    width: 60px;
+    height: 90px;
 
-  border-radius: 8px;
-  background: #fff;
-  border: 2px solid #d6cfc2;
+    border-radius: 8px;
+    background: #fff;
+    border: 2px solid #d6cfc2;
 
-  box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
 
-  display: flex;
-  align-items: center;
-  justify-content: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
-  color: black;
+    color: black;
 }
-
 
 /* ================= */
 /* 🃏 РУКА (SCROLL) */
 /* ================= */
 
 .hand-wrapper {
-  position: relative;
+    position: relative;
 
-  width: 100%;
+    width: 100%;
 
-  overflow: hidden;
+    overflow: hidden;
 
-  background-size: cover;
-  background-position: center;
+    background-size: cover;
+    background-position: center;
 
-  box-shadow:
-    inset 0 0 40px rgba(0,0,0,0.35),
-    0 20px 60px rgba(0,0,0,0.35);
+    box-shadow:
+        inset 0 0 40px rgba(0, 0, 0, 0.35),
+        0 20px 60px rgba(0, 0, 0, 0.35);
 
-  padding: 6px 10px;
+    padding: 6px 10px;
 }
 
 .wood-bg {
-  position: absolute;
-  inset: 0;
+    position: absolute;
+    inset: 0;
 
-  width: calc( 100% + 20px );
-  height: 100%;
+    width: calc(100% + 20px);
+    height: 100%;
 
-  left: -10px;
+    left: -10px;
 
-  object-fit: cover;
+    object-fit: cover;
 
-  pointer-events: none;
+    pointer-events: none;
 }
 
 /* СКРОЛЛ-КОНТЕЙНЕР */
 .hand-area {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding: 8px;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 8px;
 
-  scroll-behavior: smooth;
+    scroll-behavior: smooth;
 
-  /* важно */
-  white-space: nowrap;
+    /* важно */
+    white-space: nowrap;
 }
 
 /* чтобы карточки НЕ сжимались */
 .hand-area .hand-card {
-  flex: 0 0 auto;
+    flex: 0 0 auto;
 }
 
 /* скрыть скроллбар (по желанию) */
 .hand-area::-webkit-scrollbar {
-  height: 6px;
+    height: 6px;
 }
 
 .hand-area::-webkit-scrollbar-thumb {
-  background: rgba(0,0,0,0.3);
-  border-radius: 4px;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 4px;
 }
 
 /* пустая рука */
 .empty-hand {
-  color: #333;
-  font-size: 14px;
+    color: #333;
+    font-size: 14px;
 }
 
 /* КАРТЫ */
 
 .hand-card {
-  width: 60px;
-  height: 90px;
+    width: 60px;
+    height: 90px;
 
-  border-radius: 8px;
-  background: #fff;
-  border: 2px solid #e0d8c8;
+    border-radius: 8px;
+    background: #fff;
+    border: 2px solid #e0d8c8;
 
-  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
 
-  display: flex;
-  align-items: center;
-  justify-content: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
-  color: black;
+    color: black;
 }
 
 .hand-card:hover {
-  transform: translateY(-10px) scale(1.05);
-  box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    transform: translateY(-10px) scale(1.05);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
 }
 
 .hand-card.active {
-  outline: 2px solid #ffcc66;
+    outline: 2px solid #ffcc66;
 }
 
-.card-red { background: #ffcdd2; }
-.card-blue { background: #bbdefb; }
-.card-green { background: #c8e6c9; }
-.card-yellow { background: #fff9c4; }
-
-
+.card-red {
+    background: #ffcdd2;
+}
+.card-blue {
+    background: #bbdefb;
+}
+.card-green {
+    background: #c8e6c9;
+}
+.card-yellow {
+    background: #fff9c4;
+}
 
 .card-stamp {
-  display: inline-block;
+    display: inline-block;
 
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 1px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
 
-  color: #5a3e2b;
+    color: #5a3e2b;
 
-  padding: 6px 10px;
+    padding: 6px 10px;
 
-  border: 2px dashed rgba(120, 90, 60, 0.6);
-  border-radius: 6px;
+    border: 2px dashed rgba(120, 90, 60, 0.6);
+    border-radius: 6px;
 
-  background: rgba(120, 90, 60, 0.06);
+    background: rgba(120, 90, 60, 0.06);
 
-  /* эффект штампа */
-  text-shadow:
-    0 0 1px rgba(0,0,0,0.4),
-    0 0 3px rgba(0,0,0,0.2);
+    /* эффект штампа */
+    text-shadow:
+        0 0 1px rgba(0, 0, 0, 0.4),
+        0 0 3px rgba(0, 0, 0, 0.2);
 
-  filter: blur(0.2px);
+    filter: blur(0.2px);
 
-  transform: rotate(-3deg);
+    transform: rotate(-3deg);
 
-  position: relative;
+    position: relative;
 }
 
 .card-stamp::after {
-  content: "";
-  position: absolute;
-  inset: -2px;
+    content: "";
+    position: absolute;
+    inset: -2px;
 
-  background:
-    radial-gradient(circle at 20% 30%, rgba(0,0,0,0.15), transparent 60%),
-    radial-gradient(circle at 70% 60%, rgba(0,0,0,0.1), transparent 60%);
+    background:
+        radial-gradient(
+            circle at 20% 30%,
+            rgba(0, 0, 0, 0.15),
+            transparent 60%
+        ),
+        radial-gradient(circle at 70% 60%, rgba(0, 0, 0, 0.1), transparent 60%);
 
-  opacity: 0.4;
-  pointer-events: none;
+    opacity: 0.4;
+    pointer-events: none;
 }
-
-
 
 /* МОДАЛКА */
 
 .modal-overlay {
-  position: fixed;
-  inset: 0;
+    position: fixed;
+    inset: 0;
 
-  background: rgba(0,0,0,0.7);
+    background: rgba(0, 0, 0, 0.7);
 
-  display: flex;
-  align-items: center;
-  justify-content: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
-  width: 100vw;
-  height: 100vh;
+    width: 100vw;
+    height: 100vh;
 
-  z-index: 10;
+    z-index: 10;
 
-  animation: overlayFadeIn 0.22s ease;
+    animation: overlayFadeIn 0.22s ease;
 }
 
 @keyframes overlayFadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
 }
 
 /* ========================= */
@@ -540,274 +543,269 @@
 /* ========================= */
 
 .modal-card {
-  position: fixed;
-  inset: 5vh 5vw;
+    position: fixed;
+    inset: 5vh 5vw;
 
-  border-radius: 18px;
-  overflow: hidden;
+    border-radius: 18px;
+    overflow: hidden;
 
-  display: flex;
-  flex-direction: column;
+    display: flex;
+    flex-direction: column;
 
-  color: #000;
-  z-index: 100;
+    color: #000;
+    z-index: 100;
 
-  /* тонкая рамка */
-  border: 1.5px solid rgba(120, 90, 60, 0.35);
+    /* тонкая рамка */
+    border: 1.5px solid rgba(120, 90, 60, 0.35);
 
-  box-shadow:
-    0 12px 40px rgba(0,0,0,0.28),
-    inset 0 1px 0 rgba(255,255,255,0.35);
+    box-shadow:
+        0 12px 40px rgba(0, 0, 0, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
 
-  animation: modalOpen 0.32s cubic-bezier(0.2, 0.9, 0.2, 1);
+    animation: modalOpen 0.32s cubic-bezier(0.2, 0.9, 0.2, 1);
 
-  transform-origin: center center;
+    transform-origin: center center;
 }
 
 /* внутренняя тонкая линия */
 .modal-card::before {
-  content: "";
+    content: "";
 
-  position: absolute;
-  inset: 8px;
+    position: absolute;
+    inset: 8px;
 
-  border-radius: 12px;
+    border-radius: 12px;
 
-  border: 1px solid rgba(120,90,60,0.18);
+    border: 1px solid rgba(120, 90, 60, 0.18);
 
-  pointer-events: none;
+    pointer-events: none;
 
-   background:
-      linear-gradient(
-        rgba(255,255,255,0.45),
-        rgba(255,255,255,0.18)
-      );
+    background: linear-gradient(
+        rgba(255, 255, 255, 0.45),
+        rgba(255, 255, 255, 0.18)
+    );
 }
 
 .modal-card::after {
-  content: "";
+    content: "";
 
-  position: absolute;
-  inset: 0;
+    position: absolute;
+    inset: 0;
 
-  background:
-    url("data:image/svg+xml;utf8,\
+    background:
+        url("data:image/svg+xml;utf8,\
 <svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'>\
 <g fill='none' stroke='rgba(120,90,60,0.28)' stroke-width='1.2'>\
 <path d='M8 24 Q8 8 24 8'/>\
 <circle cx='8' cy='8' r='1.5' fill='rgba(120,90,60,0.25)' stroke='none'/>\
 </g>\
-</svg>") top left / 64px 64px no-repeat,
-
-    url("data:image/svg+xml;utf8,\
+</svg>")
+            top left / 64px 64px no-repeat,
+        url("data:image/svg+xml;utf8,\
 <svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'>\
 <g fill='none' stroke='rgba(120,90,60,0.28)' stroke-width='1.2'>\
 <path d='M40 8 Q56 8 56 24'/>\
 <circle cx='56' cy='8' r='1.5' fill='rgba(120,90,60,0.25)' stroke='none'/>\
 </g>\
-</svg>") top right / 64px 64px no-repeat,
-
-    url("data:image/svg+xml;utf8,\
+</svg>")
+            top right / 64px 64px no-repeat,
+        url("data:image/svg+xml;utf8,\
 <svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'>\
 <g fill='none' stroke='rgba(120,90,60,0.28)' stroke-width='1.2'>\
 <path d='M8 40 Q8 56 24 56'/>\
 <circle cx='8' cy='56' r='1.5' fill='rgba(120,90,60,0.25)' stroke='none'/>\
 </g>\
-</svg>") bottom left / 64px 64px no-repeat,
-
-    url("data:image/svg+xml;utf8,\
+</svg>")
+            bottom left / 64px 64px no-repeat,
+        url("data:image/svg+xml;utf8,\
 <svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'>\
 <g fill='none' stroke='rgba(120,90,60,0.28)' stroke-width='1.2'>\
 <path d='M40 56 Q56 56 56 40'/>\
 <circle cx='56' cy='56' r='1.5' fill='rgba(120,90,60,0.25)' stroke='none'/>\
 </g>\
-</svg>") bottom right / 64px 64px no-repeat;
+</svg>")
+            bottom right / 64px 64px no-repeat;
 
-  pointer-events: none;
-  opacity: 0.9;
+    pointer-events: none;
+    opacity: 0.9;
 }
 
 /* HEADER */
 .modal-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 
-  padding: 12px 16px;
-  font-size: 20px;
-  font-weight: bold;
+    padding: 12px 16px;
+    font-size: 20px;
+    font-weight: bold;
 
-  background: rgba(0,0,0,0.1);
+    background: rgba(0, 0, 0, 0.1);
 
-  color: #4a3b2a;
+    color: #4a3b2a;
 
-  margin-bottom: 12px;
+    margin-bottom: 12px;
 
-  border-bottom: 2px dashed rgba(120,90,60,0.4);
-  padding-bottom: 6px;
+    border-bottom: 2px dashed rgba(120, 90, 60, 0.4);
+    padding-bottom: 6px;
 }
 
 /* КНОПКА ЗАКРЫТИЯ */
 .modal-close {
-  background: transparent;
-  border: none;
-  font-size: 20px;
-  cursor: pointer;
+    background: transparent;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
 }
 
 /* BODY */
 .modal-body {
-  flex: 1;
+    flex: 1;
 
-  display: flex;
-  align-items: center;
-  justify-content: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
-  touch-action: pan-y; /* 👈 разрешаем только вертикальный скролл */
+    touch-action: pan-y; /* 👈 разрешаем только вертикальный скролл */
 }
 
 .modal-value {
-  font-size: 64px;
-  font-weight: bold;
+    font-size: 64px;
+    font-weight: bold;
 }
 
 .modal-markdown {
-  padding: 16px;
-  width: 100%;
-  height: 100%;
+    padding: 16px;
+    width: 100%;
+    height: 100%;
 
-  overflow-y: auto;
-  text-align: left;
-  font-size: 16px;
-  line-height: 1.6;
-  letter-spacing: 0.5px;
+    overflow-y: auto;
+    text-align: left;
+    font-size: 16px;
+    line-height: 1.6;
+    letter-spacing: 0.5px;
 
-  color: #2f2a24;
-  text-shadow:
-    0 0 1px rgba(0,0,0,0.3),
-    0 1px 0 rgba(0,0,0,0.15);
-  filter: blur(0.2px);
+    color: #2f2a24;
+    text-shadow:
+        0 0 1px rgba(0, 0, 0, 0.3),
+        0 1px 0 rgba(0, 0, 0, 0.15);
+    filter: blur(0.2px);
 
-  font-family: "Courier New", monospace;
+    font-family: "Courier New", monospace;
 }
 
 /* заголовки */
 .modal-markdown h1,
 .modal-markdown h2,
 .modal-markdown h3 {
-  margin: 8px 0;
+    margin: 8px 0;
 
-  color: #4a3b2a;
-  font-weight: 600;
+    color: #4a3b2a;
+    font-weight: 600;
 
-  border-bottom: 1px dashed rgba(120,90,60,0.3);
-  padding-bottom: 4px;
-
+    border-bottom: 1px dashed rgba(120, 90, 60, 0.3);
+    padding-bottom: 4px;
 }
 
 /* списки */
 .modal-markdown ul {
-  padding-left: 20px;
+    padding-left: 20px;
 }
 
 /* код */
 .modal-markdown code {
-  background: rgba(0,0,0,0.1);
-  padding: 2px 4px;
-  border-radius: 4px;
+    background: rgba(0, 0, 0, 0.1);
+    padding: 2px 4px;
+    border-radius: 4px;
 }
 
 .markdown p {
-  margin-bottom: 8px;
+    margin-bottom: 8px;
 }
-
 
 /* FOOTER */
 .modal-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 
-  gap: 12px;
-  padding: 12px;
+    gap: 12px;
+    padding: 12px;
 }
 
 /* кнопки навигации по краям */
 .nav-btn {
-  min-width: 44px;
-  height: 44px;
+    min-width: 44px;
+    height: 44px;
 
-  display: flex;
-  align-items: center;
-  justify-content: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
-  background: rgba(0,0,0,0.1);
-  border: none;
-  border-radius: 10px;
+    background: rgba(0, 0, 0, 0.1);
+    border: none;
+    border-radius: 10px;
 
-  cursor: pointer;
+    cursor: pointer;
 
-  transition: 
-    opacity 0.2s ease,
-    transform 0.2s ease,
-    background 0.2s ease;
+    transition:
+        opacity 0.2s ease,
+        transform 0.2s ease,
+        background 0.2s ease;
 }
 
 .nav-btn.hidden {
-  opacity: 0;
-  transform: translateY(6px) scale(0.9);
+    opacity: 0;
+    transform: translateY(6px) scale(0.9);
 }
 
 .nav-btn:active {
-  transform: scale(0.9);
+    transform: scale(0.9);
 }
 
 /* центральная кнопка */
 .play-button {
-  flex: 1;               
-  max-width: 200px;
+    flex: 1;
+    max-width: 200px;
 
-  padding: 10px;
-  font-weight: bold;
+    padding: 10px;
+    font-weight: bold;
 
-  background: #ff9800;
-  border: none;
-  border-radius: 8px;
-  color: white;
-  cursor: pointer;
+    background: #ff9800;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
 }
-
 
 .play-button:active {
-  transform: scale(0.96);
+    transform: scale(0.96);
 }
-
 
 /* ЛЕТЯЩАЯ КАРТА */
 .flying-card {
-  position: fixed;
-  z-index: 9999;
-  pointer-events: none;
+    position: fixed;
+    z-index: 9999;
+    pointer-events: none;
 
-  display: flex;
-  align-items: center;
-  justify-content: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
-  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
-  will-change: transform;
+    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    will-change: transform;
 }
 
-
 .rounded-icon {
-  border-radius: 50%; /* Makes the icon rounded */
-  overflow: hidden;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+    border-radius: 50%; /* Makes the icon rounded */
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
 .rounded-icon > svg {
-flex-shrink:0;  
+    flex-shrink: 0;
 }
 
 /* splash */
@@ -825,24 +823,23 @@ flex-shrink:0;
 .splash-wrapper > video {
     width: 100%;
     height: 100%;
-    objectFit: cover;
+    object-fit: cover;
 }
 
-
 .splash-link-container {
-  max-width: 420px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  color: white;
-  margin-top: 20px;  
-  position: fixed;
-  bottom: 0;
-  width: 100%;
-  height: calc( 100vh - min( 420px, 100vw ) * 16 / 9 );
-  min-height: 10vh;
+    max-width: 420px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    margin-top: 20px;
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    height: calc(100vh - min(420px, 100vw) * 16 / 9);
+    min-height: 10vh;
 }
 
 .splash-link-container a[href] {
-  color: white;
+    color: white;
 }
