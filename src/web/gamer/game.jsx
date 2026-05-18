@@ -7,6 +7,7 @@ import CaseFileButton from './case.jsx'
 
 import Button from 'web/cmn/button.jsx'
 
+// oxlint-disable-next-line import/no-unassigned-import
 import "./game.css";
 
 
@@ -20,7 +21,7 @@ import HomsSvg from  'web/assets/homs.svg'
       nickname: "Я",
       color: 1,
       hand: [
-        { color: "red", value: "5" 
+        { color: "red", value: "5"
 , body: `
 # Атака
 
@@ -218,7 +219,7 @@ const go = (newIndex) => {
   setSelectedCardMeta(prev => ({
     ...prev,
     index: newIndex,
-  }));  
+  }));
 }
 
 const goPrev = () => go(selectedCardMeta.index - 1)
@@ -327,7 +328,7 @@ const onTouchEnd = (e) => {
 		    <div
 		      key={i}
 		      className={`card table-card card-${card.color}`}
-          style={{transform:`rotate(${(pseudoRandom(i)-0.5)*2*5}deg) 
+          style={{transform:`rotate(${(pseudoRandom(i)-0.5)*2*5}deg)
                 translate( ${(pseudoRandom(i)-0.5)*2*3}px, ${(pseudoRandom(i)-0.5)*2*3}px )`}}
 				onClick={() => SelectCard("table", card, i)}
 			>
@@ -373,7 +374,7 @@ const onTouchEnd = (e) => {
 		        <div
 		          key={i}
 		          className={`card hand-card card-${card.color}`}
-              style={{transform:`rotate(${(pseudoRandom(i)-0.5)*2*2}deg) 
+              style={{transform:`rotate(${(pseudoRandom(i)-0.5)*2*2}deg)
                     translate( ${(pseudoRandom(i)-0.5)*2*3}px, ${(pseudoRandom(i)-0.5)*2*3}px )`}}
 					onClick={(e) => {
 					  const rect = e.currentTarget.getBoundingClientRect();
@@ -505,7 +506,7 @@ const CardBack = () => (
     />
 
 	<g transform="translate(30,45) scale(0.6)">
-      
+
       <g transform="translate(-0.8,-0.8)" opacity="0.35" fill="#ffffff">
         <ellipse cx="0" cy="5" rx="18" ry="20"/>
         <circle cx="-12" cy="-10" r="6"/>

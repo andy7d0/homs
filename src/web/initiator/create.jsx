@@ -4,11 +4,10 @@ import { Routes, Route, Outlet, useOutletContext, useParams, Link, useNavigate, 
 import {setAuthToken, subscribe, getLoggedState} from 'azlib/common.mjs'
 
 
-//import {getGlobalUniqueCode} from 'azlib/common.mjs' 
+//import {getGlobalUniqueCode} from 'azlib/common.mjs'
 
 import {useLocalState, debugSync} from 'azlib/local-db-item.mjs'
 
-import {confirm, alert, prompt} from 'azlib/components/controls.jsx'
 
 import {Pencil, House} from 'lucide-react';
 
@@ -26,7 +25,7 @@ export default function InitPage() {
 	данные пользователя
 	1) всегда читаем локальную версию
 	2) подписываемся на обновление ключа (?)
-	3) вертим цикл опроса 
+	3) вертим цикл опроса
 	4) в цикле, если данные пришли, делаем merge
 */
 
@@ -52,9 +51,9 @@ function InitiatorLayout() {
 	const ctx = useMemo(()=>({index,produceIndex,login,ukey}), [index,produceIndex,login,ukey])
 
 	return 	!login && <main><LoginPage/></main>
-		|| login && hasIndex 
+		|| login && hasIndex
 		&& <><DbgSync/><Outlet context={ctx} /></>
-		|| <div>--- wait ---</div>	
+		|| <div>--- wait ---</div>
 }
 
 function LoginPage() {
@@ -78,7 +77,7 @@ function LoginPage() {
       } catch(error) {
           console.log(error)
           //if(typeof error === 'string') setErr(error)
-          setErr('неверное имя или пароль')        
+          setErr('неверное имя или пароль')
       }
     }} >
     Логин: <br/> <input name="login"  className="padded" wide=""/>
@@ -102,7 +101,6 @@ function LoginPage() {
       event.preventDefault();
       setErr(null)
       const data = new FormData(event.target);
-      const login = data.get('login')
       const pass = data.get('pass')
       if(pass !== data.get('pass2')) {
       	setErr('Пароли не совпадают')
@@ -152,4 +150,3 @@ function InitiatorIndex() {
 			>Выйти</button>
 	</main>
 }
-

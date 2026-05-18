@@ -1,32 +1,51 @@
-import { useEffect, useRef, useState } from "react";
-import {Link, useParams, useNavigate} from 'react-router'
-
+import { useEffect, useState } from "react";
+import { useParams, useNavigate } from 'react-router-dom';
 import videoFile from "web/assets/splash-homs-c.mp4";
 import videoFileOut from "web/assets/splash-homs-out.mp4";
 
+const SplashVideo = ({ src, onClick, autoPlay = true, loop = true, muted = true, playsInline = true, controls = false }) => (
+  // oxlint-disable-next-line jsx_a11y/media-has-caption
+  <video
+    src={src}
+    autoPlay={autoPlay}
+    loop={loop}
+    muted={muted}
+    playsInline={playsInline}
+    controls={controls}
+    onClick={onClick}
+  />
+);
+
+const BlinkCircle = ({ visible }) => (
+  <div style={blinkScreen}>
+    <div style={{ ...circle, opacity: visible ? 1 : 0 }} />
+  </div>
+);
+
+const FadeOverlay = ({ fadeOut }) => (
+  <div style={{ ...fadeOverlay, opacity: fadeOut ? 1 : 0 }} />
+);
+
 export default function SpashPage() {
-  const {b} = useParams()
-  const navigate = useNavigate()
+  const { b } = useParams();
+  const navigate = useNavigate();
 
   const [phase, setPhase] = useState("intro");
   const [blinkVisible, setBlinkVisible] = useState(false);
   const [fadeOut, setFadeOut] = useState(false);
 
-  // мигание кружка
+  // Blinking effect
   useEffect(() => {
     if (phase !== "blink") return;
 
     let count = 0;
-
     const interval = setInterval(() => {
       setBlinkVisible((v) => !v);
-
       count++;
 
-      // 3 мигания = 6 переключений
+      // 3 blinks = 6 transitions
       if (count >= 6) {
         clearInterval(interval);
-
         setTimeout(() => {
           setPhase("outro");
         }, 400);
@@ -38,101 +57,64 @@ export default function SpashPage() {
 
   const handleOutroEnded = () => {
     setFadeOut(true);
-
     setTimeout(() => {
       navigate(`/g/${b}/go`);
     }, 1200);
   };
 
-  return (<div>
-    {phase === "intro" && <><div className="splash-wrapper"
-    	onClick={()=>setPhase('blink')}
-    >
-      <video
-        src={videoFile}
-        autoPlay
-        loop
-        muted
-        playsInline
-        controls={false}
-      />
-    </div>
-      <div className="splash-link-container">
-        <button className="link" onClick={()=>setPhase('blink')}>играть</button>
-  	  </div>
-    </>}
-    {phase === "blink" && (
-        <div style={blinkScreen}>
-          <div
-            style={{
-              ...circle,
-              opacity: blinkVisible ? 1 : 0
-            }}
-          />
-        </div>
+  const handlePlayClick = () => setPhase('blink');
+
+  return (
+    <div>
+      {phase === "intro" && (
+        <>
+          <div className="splash-wrapper" onClick={handlePlayClick}>
+            <SplashVideo src={videoFile} onClick={handlePlayClick} />
+          </div>
+          <div className="splash-link-container">
+            <button className="link" onClick={handlePlayClick}>Play</button>
+          </div>
+        </>
       )}
-     {phase === "outro" && (
+      {phase === "blink" && <BlinkCircle visible={blinkVisible} />}
+      {phase === "outro" && (
         <div className="splash-wrapper">
-          <video
+          <SplashVideo
             src={videoFileOut}
-            autoPlay
-            muted
-            playsInline
+            autoPlay={true}
+            loop={false}
             onEnded={handleOutroEnded}
-            controls={false}
           />
-          <div
-            style={{
-              ...fadeOverlay,
-              opacity: fadeOut ? 1 : 0
-            }}
-          />
+          <FadeOverlay fadeOut={fadeOut} />
         </div>
       )}
-  </div>);
+    </div>
+  );
 }
 
 const blinkScreen = {
-    width: "100%",
-    height: "100vh",
-    background: "#000",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center"
-  }
+  width: "100%",
+  height: "100vh",
+  background: "#000",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center"
+};
 
 const circle = {
-    width: "64px",
-    height: "64px",
-    borderRadius: "999px",
-    background: "#fff",
-    transition: "opacity 0.5s ease"
-  }
+  width: "64px",
+  height: "64px",
+  borderRadius: "999px",
+  background: "#fff",
+  transition: "opacity 0.5s ease"
+};
 
 const fadeOverlay = {
-    position: "absolute",
-    inset: 0,
-    background: "#000",
-    opacity: 0,
-    transition: "opacity 1.2s ease",
-    pointerEvents: "none",
-    zIndex: 5
-  }
-
-/*
-A serious anthropomorphic hamster detective (Hamster Holmes) sitting in a Victorian-style armchair by a fireplace, slowly smoking a pipe. Warm firelight flickers across the room, casting soft shadows. The hamster wears a classic British detective outfit: tweed coat, waistcoat, and deerstalker hat.
-
-The environment is a cozy Victorian study: wooden shelves, old books, dim lighting, subtle foggy atmosphere. The hamster occasionally blinks, gently exhales smoke, and slightly moves the pipe.
-
-Style: vintage engraving meets soft cinematic realism, muted elegant colors (warm browns, soft gold, dark green), not too saturated.
-
-Camera: static, slight slow zoom-in.
-Lighting: warm fireplace glow, soft shadows.
-Mood: calm, intelligent, mysterious.
-
-9:16, mobile aspect ratio.
-Duration: 5–8 seconds.
-High detail, cinematic, smooth motion. orientation: portrait
-Loop
-Infinite repeat
-*/
+  position: "absolute",
+  inset: 0,
+  background: "#000",
+  opacity: 0,
+  transition: "opacity 1.2s ease",
+  pointerEvents: "none",
+  zIndex: 5
+};
