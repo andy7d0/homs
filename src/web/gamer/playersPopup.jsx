@@ -28,8 +28,7 @@ export default function PlayersPopup({
   const [open, setOpen] = useState(false);
 
   // const [aa,]
-  const [search, setSearch] = useState("");
-  const [playerData, setPlayerData] = useState({});
+
   const currentPlayer = players.find(
     (p) => p.id === currentPlayerId
   );
