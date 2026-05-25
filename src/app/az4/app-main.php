@@ -3,9 +3,6 @@
 require_once __DIR__.'/common.php';
 require_once 'settings.php';
 
-use \Swoole\Coroutine;
-
-
 //NOTE: cli code can return predefined global array here
 // with or without Swoole
 function getRequestContext() {
@@ -15,8 +12,8 @@ function getRequestContext() {
 //NOTE: cli code should somehow get login/pass
 // and reset connection using them
 // or act as pedifined user privileged or not
-// almost always there is no 'real' user for cli scripts!  
-    
+// almost always there is no 'real' user for cli scripts!
+
 //TODO: @include __ROOTDIR__.'/vendor/autoload.php';
 
 //TODO:
@@ -44,7 +41,7 @@ $http->set([
 
     'dispatch_mode' => 1, // NOTE: stateless!
 
-    'package_max_length' => \az\settings\PACKAGE_MAX_LENGTH, 
+    'package_max_length' => \az\settings\PACKAGE_MAX_LENGTH,
 
     'open_cpu_affinity' => true,
     'cpu_affinity_ignore' => [0],
@@ -66,7 +63,7 @@ $http->set([
     // 'max_queued_bytes' //????
 
     'admin_server' => \az\settings\ADMIN_SERVER,
-    
+
     //'http_parse_cookie' => false,
     //'http_parse_post' => false,
     //'http_parse_files' => false,
@@ -94,7 +91,7 @@ $http->on('request', function ($request, $response) use($http) {
 
     if(str_ends_with($path, '/')) {
         $response->status(400, 'dir?');
-        return;                
+        return;
     }
 
     //TODO: define('__PEER__', @$_SERVER['HTTP_X_PEER']);
@@ -103,7 +100,7 @@ $http->on('request', function ($request, $response) use($http) {
     //error_log(var_export($request->get, true));
     if(!preg_match('#^/app/'.SUBSYSTEM.'/#', $path)) { // FIXME: use correct subsystem here
         $response->status(404, 'subsystem');
-        return;        
+        return;
     }
     $path = preg_replace('#^/app/(ext|int|par)/#', '/', $path);
 
@@ -125,7 +122,7 @@ $http->on('request', function ($request, $response) use($http) {
     $api_index = "";
     if(preg_match('#~(\d+)$#', $path, $m)) {
         // api path
-        // trim entry index 
+        // trim entry index
         $request->server['api_index'] = $m[1];
         $api_index = "~$m[1]";
         $path = preg_replace('#~\d+$#', '', $path);
@@ -188,7 +185,7 @@ $http->on('request', function ($request, $response) use($http) {
         $response->status(500, 'Exception:');
         if($request->header['accept'] === 'application/json') {
             $msg = ['code'=>$e->getCode()
-                    , 'message'=> $e->getMessage() 
+                    , 'message'=> $e->getMessage()
                     , 'trace' => array_slice($e->getTrace(),0,-1) //TODO: not in production or encoded value
                 ];
             $response->header('Content-Type', 'application/json');
@@ -209,12 +206,12 @@ $http->on('request', function ($request, $response) use($http) {
 //     if($inotify_fd) {
 //         \Swoole\Event::add($inotify_fd, function ($fd) use ($http) {
 //             // Read the events to clear the buffer
-//             $events = inotify_read($fd); 
+//             $events = inotify_read($fd);
 //             if ($events) {
 //                 error_log('!!!!!!!! changes !!!!!!!!!!!!');
 //                 // Trigger a graceful server reload when a change occurs
-//                 //$http->reload();  
-//                 $http->shutdown();  
+//                 //$http->reload();
+//                 $http->shutdown();
 //             }
 //         });
 //         watch_changes();
@@ -243,7 +240,7 @@ $http->start();
 //                     , preg_replace('#^/dist/#', '/src/', $d)
 //                     , IN_MODIFY);
 //         }
-//     });    
+//     });
 // }
 
 
@@ -316,7 +313,7 @@ function parse_get_value(string $s) {
 class ResourceError extends \Exception {
     function __construct(int $status = 400, string $message = '', ?Throwable $previous = null) {
         parent::__construct($status, $message, $previous);
-    } 
+    }
 }
 
 class MalformedRequest extends ResourceError {
@@ -340,7 +337,7 @@ class ResourceForbidden extends ResourceError {
 
 // 423 Locked
 
-// 428 Precondition Required 
+// 428 Precondition Required
 
 // 409 Conflict
 
@@ -355,7 +352,7 @@ class API_ITEMS {
     function done(array $pos) {
         foreach($this->funcs as $i=>$f) {
             $item = $pos[$i];
-            define_api_route($f[1], "$this->file~$item", $f[0] );   
+            define_api_route($f[1], "$this->file~$item", $f[0] );
         }
     }
 }
@@ -363,7 +360,7 @@ class API_ITEMS {
 /* jsx routes
     METHOD+6chars
     API.GET` function($arg) {
-    
+
     }$$`
 
 generates file (required-once!)
@@ -380,7 +377,7 @@ XX can be column
 NPP we know for free, but js does not
 
 which contains:
-<?php 
+<?php
 
     ⛑GET(XX)(function($arg) {
         return 'bla-bla';
@@ -398,23 +395,23 @@ which contains:
                 from udata.docs
                 WHERE doctype = 's.n.exp_vote'
             SQL
-            );}                                     
+            );}
 */
 
 /*
     API.GET` function($arg) {
-    
+
     }$$`
 
     $SYSAPI.GET` function($arg) {
-    
+
     }$$`
     $GET(XXXXXXX,func....
 
 
 
     $API.GET` function($arg) {
-    
+
     }$$`
 
     $GET(XXXX,)
