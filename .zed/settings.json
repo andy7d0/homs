@@ -3,5 +3,52 @@
 // For a full list of overridable settings, and general information on folder-specific settings,
 // see the documentation: https://zed.dev/docs/configuring-zed#settings-files
 {
-  "project_panel.hide_gitignore": true,
+  "lsp": {
+      "intelephense": {
+        "settings": {
+            "stubs": [
+              "apache",
+              "bcmath",
+              "bz2",
+              "calendar",
+              "Core",
+              "ctype",
+              "curl",
+              "date",
+              "dom",
+              "fileinfo",
+              "filter",
+              "ftp",
+              "gd",
+              "gettext",
+              "hash",
+              "iconv",
+              "json",
+              "libxml",
+              "mbstring",
+              "mysqli",
+              "openssl",
+              "pcre",
+              "PDO",
+              "pdo_mysql",
+              "Phar",
+              "posix",
+              "Reflection",
+              "session",
+              "SimpleXML",
+              "soap",
+              "sockets",
+              "SPL",
+              "standard",
+              "swoole",
+              "tokenizer",
+              "xml",
+              "xmlreader",
+              "xmlwriter",
+              "zip",
+              "zlib"
+            ]
+          }
+      }
+    }
 }
