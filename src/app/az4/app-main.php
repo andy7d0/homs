@@ -189,7 +189,7 @@ $http->on('request', function ($request, $response) use($http) {
                     , 'trace' => array_slice($e->getTrace(),0,-1) //TODO: not in production or encoded value
                 ];
             $response->header('Content-Type', 'application/json');
-            $response->end(json_encode($msg, JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_PRETTY_PRINT));
+            $response->end(json_encode($msg, \JSON_UNESCAPED_SLASHES|\JSON_UNESCAPED_UNICODE|\JSON_PRETTY_PRINT));
         } else {
             $response->header('Content-Type', 'text/plain');
             $response->end($e);
@@ -260,7 +260,7 @@ function define_api_route(callable $func, string $name, ?string $method = null) 
                                 : json_decode($request->getContent());
         $ret = $func(...(array)$params);
         $response->header('Content-Type', 'application/json', false);
-        $response->end(json_encode($ret,JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_PRETTY_PRINT));
+        $response->end(json_encode($ret,\JSON_UNESCAPED_SLASHES|\JSON_UNESCAPED_UNICODE|\JSON_PRETTY_PRINT));
     }, $name);
 }
 
