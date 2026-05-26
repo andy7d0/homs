@@ -9,7 +9,7 @@ const PACKAGE_MAX_LENGTH = 10_000_000; // 10M
 
 const MAX_WAIT_TIME = 0.1; //it's dev, prod should be much bigger
 
-const HOLDED_CONNECTIONS = ['main' => 64]; 
+const HOLDED_CONNECTIONS = ['main' => 64];
 
 const ADMIN_SERVER = '0.0.0.0:9582';
 
@@ -31,7 +31,7 @@ function roles($uinfo) {
 		case 'semistaff': $roles['semistaff'] = true;
 		default: $roles['user'] = true;
 	}
-	return $roles;	
+	return $roles;
 }
 
 
@@ -40,4 +40,12 @@ const STORAGE_PS = '/var/homs_ps';
 
 function normFileName($fileName) {
 	return urlencode($fileName);
+}
+
+const GLOBAL_PRIV = '';
+function login($login, $pass, &$decoded, &$personTag) {
+    return true;
+}
+function check_headers($request, $body) {
+
 }
