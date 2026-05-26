@@ -2,6 +2,7 @@
 
 require_once __DIR__.'/common.php';
 require_once 'settings.php';
+require_once 'access.php';
 
 //NOTE: cli code can return predefined global array here
 // with or without Swoole
@@ -54,7 +55,6 @@ $http->set([
     'tcp_fastopen' => true, // def = false!
 
     'enable_coroutine' => true, // this IS DEFAULT
-    'hook_flags' => SWOOLE_HOOK_ALL,
 
     'send_yield' => false, // really false?
 
@@ -344,12 +344,18 @@ class ResourceForbidden extends ResourceError {
 class API_ITEMS {
     public array $funcs = [];
     function __construct(public string $file) {}
-    function helpers() {
+    /**
+     * @return array - action map
+     */
+    function helpers() : array {
         return [ '⛑' => fn($pos) => $this->done($pos)
             , '⛑_GET' => fn($f) => $this->funcs[] = ['GET', $f]
         ];
     }
-    function done(array $pos) {
+    /**
+     * @param $pos array
+     */
+    function done(array $pos) : void {
         foreach($this->funcs as $i=>$f) {
             $item = $pos[$i];
             define_api_route($f[1], "$this->file~$item", $f[0] );
