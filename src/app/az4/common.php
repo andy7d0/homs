@@ -1,7 +1,7 @@
 <?php namespace az;
 
 define('__ROOTDIR__', dirname(__DIR__));
-define('SUBSYSTEM', $_SERVER['argv'][1]);
+define('SUBSYSTEM', $argv[1]);
 
 set_include_path(
     implode(':', [

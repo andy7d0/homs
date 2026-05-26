@@ -7,6 +7,7 @@
       "intelephense": {
         "settings": {
             "stubs": [
+              "standard", "core", "superglobals",
               "apache",
               "bcmath",
               "bz2",
