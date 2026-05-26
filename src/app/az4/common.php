@@ -1,7 +1,7 @@
 <?php namespace az;
 
 define('__ROOTDIR__', dirname(__DIR__));
-define('SUBSYSTEM', $argv[1]);
+define('SUBSYSTEM', $_SERVER['argv'][1]);
 
 set_include_path(
     implode(':', [
@@ -34,6 +34,13 @@ function json_decode_null($value)
 
 
 class KeyedLRUItem {
+    /**
+     * KeyedLRUItem constructor.
+     * @param mixed $item
+     * @param string $key
+     * @param ?object $prev
+     * @param ?object $next
+     */
 	function __construct(public $item, public string $key
 		, public ?object $prev, public ?object $next
 	) {}
@@ -45,9 +52,12 @@ class KeyedLRU {
 	private int $cnt = 0;
 
 	function __construct(public int $max = 100) {}
-
-	function put($key, $item) {
-		return \az\critical_section(function() use($item, $key) {
+	/**
+	 * @param $key string
+	 * @param $item mixed
+	 */
+	function put($key, $item) : void {
+		\az\critical_section(function() use($item, $key) {
 			if($this->cnt > $this->max) {
 				$e = $this->first;
 				$n = $e->next;
@@ -65,12 +75,15 @@ class KeyedLRU {
 			++$this->cnt;
 		});
 	}
-
+	/**
+	 * @return mixed
+	 * @param string $key
+	 */
 	function get($key) {
 		return \az\critical_section(function() use($key) {
 			if(!array_key_exists($key, $this->keys)) return null;
 			$e = array_pop($this->keys[$key]);
-			
+
 			$p = $e->prev;
 			$n = $e->next;
 
