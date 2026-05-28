@@ -4,6 +4,7 @@ import GamePage from './gamer/game.jsx'
 import SpashPage from './gamer/splash.jsx'
 import InitPage, { InitRegister } from './initiator/create.jsx'
 
+// oxlint-disable-next-line import/no-unassigned-import
 import './App.css'
 
 // eslint-disable-next-line no-unassigned-import
