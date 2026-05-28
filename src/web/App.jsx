@@ -2,7 +2,9 @@ import { BrowserRouter as Router, Routes,Route, Link} from "react-router-dom"
 
 import GamePage from './gamer/game.jsx'
 import SpashPage from './gamer/splash.jsx'
-import InitPage, {InitRegister} from './initiator/create.jsx'
+import InitPage, { InitRegister } from './initiator/create.jsx'
+
+import './App.css'
 
 // eslint-disable-next-line no-unassigned-import
 import "@fontsource/cinzel/400.css";
