@@ -36,6 +36,8 @@ const gapStyle = { gap: 'var(--gap)' };
 const flexCenterStyle = { alignItems: 'center', justifyContent: 'center' };
 const linkButtonStyle = { ...buttonStyle, ...flexBoxStyle, ...gapStyle, ...flexCenterStyle };
 
+const flexGap = { ...flexBoxStyle, ...gapStyle };
+
 function DefApp() {
   return (
     <div style={appStyle}>
@@ -49,7 +51,7 @@ function DefApp() {
           <LogIn color="black" size="1em" />
           <span>Войти</span>
         </Link></center>
-      <div style={{...flexBoxStyle, ...gapStyle}}>Нет аккаунта?
+      <div style={flexGap}>Нет аккаунта?
 
         <Link to="/tr?register">Создать профиль</Link>
       </div>
