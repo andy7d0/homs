@@ -1,0 +1,1 @@
+export const DEFAULT_ICON = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCI+PHJlY3QgZmlsbD0iIzMzMyIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4Ii8+PHRleHQgeD0iMTUiIHk9IjMyIiBmb250LXNpemU9IjE2IiBmaWxsPSJ3aGl0ZSI+PyU0NzwvL3RleHQ+PC9zdmc+';

@@ -3,6 +3,7 @@ import { Routes, Route, Outlet, useOutletContext, useParams, Link, useNavigate, 
 
 import {setAuthToken, subscribe, getLoggedState} from 'azlib/common.mjs'
 import AviablePage from './aviable.jsx'
+import GameCard from './GameCard.jsx'
 
 
 //import {getGlobalUniqueCode} from 'azlib/common.mjs'
@@ -14,6 +15,7 @@ export default function InitPage() {
 		<Route element={<InitiatorLayout/>}>
 			<Route index element={<InitiatorIndex/>} />
 			<Route path="aviable" element={<AviablePage/>} />
+			<Route path="aviable/:id" element={<GameCard/>} />
 		</Route>
 	</Routes>
 }
