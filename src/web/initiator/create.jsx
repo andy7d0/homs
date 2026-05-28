@@ -8,9 +8,6 @@ import {setAuthToken, subscribe, getLoggedState} from 'azlib/common.mjs'
 
 import {useLocalState, debugSync} from 'azlib/local-db-item.mjs'
 
-
-import {Pencil, House} from 'lucide-react';
-
 export default function InitPage() {
 	return <Routes>
 		<Route element={<InitiatorLayout/>}>
