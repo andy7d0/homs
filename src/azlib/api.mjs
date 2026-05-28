@@ -26,26 +26,26 @@ export const API = {
 
 /**
  * GET ENCODING
- * 
+ *
  * int - as is
  * string - in quotes
  * null - empty value
  * true - Y
  * false - N
- * 
- * start array   * as value 
+ *
+ * start array   * as value
  * start object  . as value (except toplevel)
- * 
+ *
  * each item in array has empty key
  * each item in object has property key
- * 
+ *
  * end array/object  - . as key (except toplevel)
- * 
+ *
  * safe chars:  + _ - . <empty>
- * 
+ *
  * array    *  as value or key
  * object   .  as value or key
- * 
+ *
  */
 
 
@@ -73,17 +73,17 @@ function JsonToParams(obj) {
 		so, . can be used before } and ]
 	. starts string
 
-	* and ~ never perticipes in values, 
+	* and ~ never perticipes in values,
 			so they encode special chars
 
 
 	possible pairs [[]] [{}] ,[], ,{}, [val] {: val}
-	impossible pairs 
+	impossible pairs
 	,, ::  [,] {,} {[]} {{}} [prop: prop:] {val prop:}
 
 	{ ... }   ~ ...  .~          {prop:{}}        {p:{}}}
-	[ ... ]	  ~* ... .*          [{}],[]     ["x"],[] *.x*.*.**,              [[]] .*.*~*~*    
-	,         *             
+	[ ... ]	  ~* ... .*          [{}],[]     ["x"],[] *.x*.*.**,              [[]] .*.*~*~*
+	,         *
 	name:     name~              a:{b:1}    a~.*b~1~.
 
 	order:
@@ -108,8 +108,8 @@ function encodeValue(v) {
 	v = v.repace(/"([^"]*)"/g,'.$1')
 	return v
 		.replace(/{/g,'~')
-		.replace(/}/g,'.~')	
-		.replace(/\[/g,'~*')	
+		.replace(/}/g,'.~')
+		.replace(/\[/g,'~*')
 		.replace(/\]/g,'.*')
 		.replace(/,/g,'*')
 }
@@ -134,14 +134,10 @@ export async function api_fetch_json(url, values, params) {
 	const APIparams = await getAPIparams();
 	const ts = serverTime();
 
-	if(url.match(/~([a-zA-Z0-9_]+)$/)) {
-		values = {...values, _: RegExp.$1 }
-		url = RegExp.leftContext
-	}
 	url = api_url(url);
 
-	const anon = 
-		(url instanceof URL ? url.pathname : url) 
+	const anon =
+		(url instanceof URL ? url.pathname : url)
 		.match(/^[/]app[/]ext[/]anonymous[/]/)
 
 	const headers = {
@@ -154,7 +150,7 @@ export async function api_fetch_json(url, values, params) {
  	if(!params || params.method === 'GET' || params.method === 'HEAD') {
  		const getParams =  JsonToParams(values)
  		// url.search = getParams
- 		url = "$url?getParams"
+ 		url = `${url}?${getParams}`
  		if( APIparams.integrity ) headers["X-SA"] = enc(ts, getParams, APIparams.integrity)
  	} else {
  		params.body = JSON.stringify(values);
@@ -175,8 +171,8 @@ export async function api_fetch_json(url, values, params) {
 	resolve();
 
 	if(r.ok) {
-	    setServerNow( (new Date(r.headers.get('date'))).valueOf() 
-	    			, (new Date(r.headers.get('x-local-time'))).valueOf()	
+	    setServerNow( (new Date(r.headers.get('date'))).valueOf()
+	    			, (new Date(r.headers.get('x-local-time'))).valueOf()
 	    			);
 
 		if(r.headers.has('Authorization')) await setAuthToken(r.headers.get('Authorization'))

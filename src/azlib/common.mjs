@@ -11,7 +11,7 @@ let lastTime = 0;
 let idInIime = 0;
 let currentBranch = '';
 
-// eslint-disable-next-line no-restricted-globals 
+// eslint-disable-next-line no-restricted-globals
 const hostname = self.location.hostname;
 
 export function getPeerCode() {
@@ -32,7 +32,7 @@ console.log(`hostname: ${hostname}`);
 export function getCurrentBranch() {
   return isLocalServer() && 'debug'
     || !isDevServer() && 'production'
-    || currentBranch 
+    || currentBranch
     ;
 }
 
@@ -50,7 +50,7 @@ export async function DB(prefix) {
         //   docs.createIndex('doctype','doctype')
         }
       //
-      // ..etc  
+      // ..etc
     }
   },
   blocked(_currentVersion, _blockedVersion, _event) {
@@ -67,7 +67,7 @@ export async function DB(prefix) {
 
 export async function customStore(prefix) {
   let db = unwrap(await DB(prefix));
-  return (txMode, callback) => 
+  return (txMode, callback) =>
           callback(db.transaction('keyval', txMode).objectStore('keyval'))
 }
 
@@ -99,8 +99,8 @@ export async function ukeyEncode(data) {
 
   const iv = self.crypto.getRandomValues(new Uint8Array(12));
   const chipher = await self.crypto.subtle.encrypt(
-      { name: "AES-GCM", 
-        iv 
+      { name: "AES-GCM",
+        iv
       }
       , ukey
       , (new TextEncoder).encode(data)
@@ -115,7 +115,7 @@ export async function ukeyDecode(data) {
   const [ivHex, b64data] = data.split('~')
 
   const plain = await self.crypto.subtle.decrypt(
-      { name: "AES-GCM", 
+      { name: "AES-GCM",
         iv: Uint8Array.fromHex(ivHex)
       }
       , ukey
@@ -141,13 +141,13 @@ export async function setAuthToken(auth) {
 }
 
 export function isExactLocahost() {
-  return hostname === '127.0.0.1' 
+  return hostname === '127.0.0.1'
   || hostname === 'localhost'
-  ;  // hardcoded, KISS  
+  ;  // hardcoded, KISS
 }
 
 export function isLocalServer() {
-  return hostname.match(/^127[.]\d+[.]\d+[.]1$/) 
+  return hostname.match(/^127[.]\d+[.]\d+[.]1$/)
   || hostname === 'localhost'
   ;  // hardcoded, KISS
 }
@@ -161,7 +161,7 @@ function isProdServer() {
 }
 
 export function isDevServer() {
-  return /*!window.localStorage.getItem('dev-as-prod') &&*/ !isProdServer(); 
+  return /*!window.localStorage.getItem('dev-as-prod') &&*/ !isProdServer();
 }
 
 export function asProdServer(asProd) {
@@ -172,7 +172,7 @@ export function asProdServer(asProd) {
 
 export function api_url(url) {
   if(url[0]!=='/') url = `/${url}`
-  if(!url.startsWith('/app/')) url = `/app/${url}`
+  if(!url.startsWith('/app/')) url = `/app${url}`
   if(url.startsWith('/app/common/')) {
     const loc = self.location.href;
     if(loc.startsWith('/app/int/')||loc.startsWith('/int/')) {
@@ -183,7 +183,7 @@ export function api_url(url) {
     } else
     if(loc.startsWith('/app/ext/')||loc.startsWith('/ext/')) {
       url = url.replace('/app/common/', '/app/ext/')
-    } else 
+    } else
       url = url.replace('/app/common/', '/app/ext/') // default!
   }
   return url;
@@ -191,9 +191,9 @@ export function api_url(url) {
 
 
 export async function initPeerAndID() {
-  console.log('for ls') 
+  console.log('for ls')
   loginState = await getKV('login-state', await customStore());
-  console.log('ls ok') 
+  console.log('ls ok')
   await updateKV('ids', codes => {
     console.log('on init peer')
     if(codes) {
