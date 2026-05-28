@@ -7,7 +7,10 @@ require_once 'access.php';
 //NOTE: cli code can return predefined global array here
 // with or without Swoole
 function getRequestContext() {
-    return \Swoole\Coroutine::getContext();
+    /**
+     * @suppress PHP0418
+     */
+     return \Swoole\Coroutine::getContext();
 }
 
 //NOTE: cli code should somehow get login/pass
@@ -120,7 +123,7 @@ $http->on('request', function ($request, $response) use($http) {
     }
 
     $api_index = "";
-    if(preg_match('#~(\d+)$#', $path, $m)) {
+    if(preg_match('#~([0-9a-zA-Z_])$#', $path, $m)) {
         // api path
         // trim entry index
         $request->server['api_index'] = $m[1];
@@ -151,7 +154,7 @@ $http->on('request', function ($request, $response) use($http) {
             if(file_exists($fpath)) {
                 $vars = [];
                 if($suffix === '.jsx.done') {
-                    $api_reg = new API_ITEMS("$fpath");
+                    $api_reg = new API_ITEMS($fpath);
                     $vars = $api_reg->helpers();
                 }
                 \az\safe_require_once($fpath, $vars);
@@ -344,17 +347,11 @@ class ResourceForbidden extends ResourceError {
 class API_ITEMS {
     public array $funcs = [];
     function __construct(public string $file) {}
-    /**
-     * @return array - action map
-     */
     function helpers() : array {
         return [ '⛑' => fn($pos) => $this->done($pos)
             , '⛑_GET' => fn($f) => $this->funcs[] = ['GET', $f]
         ];
     }
-    /**
-     * @param $pos array
-     */
     function done(array $pos) : void {
         foreach($this->funcs as $i=>$f) {
             $item = $pos[$i];
