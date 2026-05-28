@@ -609,10 +609,10 @@ for (let n = 0; n <= 0xff; ++n)
 function hex(arrayBuffer)
 {
     const buff = new Uint8Array(arrayBuffer);
-    const hexOctets = []; // new Array(buff.length) is even faster (preallocates necessary array size), then use hexOctets[i] instead of .push()
+    const hexOctets = Array.from({ length: buff.length }); // Array.from({ length: buff.length }) is even faster (preallocates necessary array size), then use hexOctets[i] instead of .push()
 
     for (let i = 0; i < buff.length; ++i)
-        hexOctets.push(byteToHex[buff[i]]);
+        hexOctets[i] = byteToHex[buff[i]];
 
     return hexOctets.join("");
 }

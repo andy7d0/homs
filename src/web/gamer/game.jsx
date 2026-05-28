@@ -49,27 +49,27 @@ import HomsSvg from  'web/assets/homs.svg'
       id: "2",
       nickname: "Рита",
       color: 8,
-      hand: new Array(5).fill({}),
+      hand: Array.from({ length: 5 }).fill({}),
     },
     {
       id: "3",
       nickname: "Оля",
       color: 5,
-      hand: new Array(7).fill({}),
+      hand: Array.from({ length: 7 }).fill({}),
     },
 
     {
       id: "4",
       nickname: "Бот",
       color: 11,
-      hand: new Array(7).fill({}),
+      hand: Array.from({ length: 7 }).fill({}),
     },
 
     {
       id: "5",
       nickname: "Бот",
       color: 3,
-      hand: new Array(7).fill({}),
+      hand: Array.from({ length: 7 }).fill({}),
     },
   ];
 
@@ -95,7 +95,7 @@ import HomsSvg from  'web/assets/homs.svg'
     { color: "red", value: "3" },
   ];
 
-  const mockDeck = new Array(24).fill({ color: 'red', value: 'x'});
+  const mockDeck = Array.from({ length: 24 }).fill({ color: 'red', value: 'x'});
 
 const SESSION_SEED = Math.floor(Math.random() * 1000000);
 
