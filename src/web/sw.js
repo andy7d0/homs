@@ -4,7 +4,7 @@ import { clientsClaim } from 'workbox-core';
 import {createHandlerBoundToURL} from 'workbox-precaching';
 import {registerRoute, setDefaultHandler} from 'workbox-routing';
 
-import { get as getKV, set as setKV, del as delKV 
+import { get as getKV, set as setKV, del as delKV
 	, getMany as getManyKV, setMany as setManyKV
 } from 'idb-keyval';
 
@@ -34,7 +34,8 @@ precacheAndRoute(wb);
 
 const idxHandler = createHandlerBoundToURL('/index.html');
 registerRoute(({url})=>url.pathname === '/', idxHandler);
-setDefaultHandler(({url}) => Response.redirect(`/?${url.pathname}`, 302));
+registerRoute(({url}) => !url.pathname.startsWith('/app/')
+    , ({ url }) => Response.redirect(`/?${url.pathname}`, 302));
 
 // 3. Обработка обновлений (Skip Waiting)
 self.addEventListener('message', (event) => {
@@ -70,7 +71,7 @@ self.addEventListener('message', (event) => {
   if (event.data === 'checkKeys') {
   		if(lastCheck < Date.now() - 1_000) {
 			if(inCheck && lastCheck > Date.now() - 120_000) return;
-			inCheck = true; 
+			inCheck = true;
   			checkKeys();
   			inCheck = false;
   		}
@@ -87,15 +88,15 @@ async function checkKeys() {
 		let keys = [...new Set(wl.flat())]
 		if(!keys.length) break;
 		const us = await userStore();
-		let items = await getManyKV(keys, us); 
+		let items = await getManyKV(keys, us);
 		items = keys.map((k,i)=>[k,items[i]]);
 		items = new Map(items);
 		// items -> encoded!! use checksum as version
 
 		const wrt = await getKV('changed', us) ?? new Map();
 
-		const request = 
-			keys.map(k=>[k, 
+		const request =
+			keys.map(k=>[k,
 				  wrt.get(k)?.ver ?? sha256(items.get(k)??'')
 				, wrt.get(k)?.data // new data
 			])
@@ -125,9 +126,9 @@ async function checkKeys() {
 				response.map(([k,srv])=>console.log(`${k}: s:${sha256(srv)} c:${sha256(items.get(k))}` ));
 			}
 
-			// if the merged data is distinct from server's one, 
+			// if the merged data is distinct from server's one,
 			// save it as virtially edited with verver version as it's base version
-			const localPendingChanges = 
+			const localPendingChanges =
 				merged.filter(([_k,srv_ver,mrg])=>srv_ver!==sha256(mrg))
 
 			if(localPendingChanges.length) {
@@ -154,8 +155,8 @@ async function checkKeys() {
 	2) если базовая равна текущей, сервер обновляет себя (если есть данные)
 		и НЕ возвращает ключ
 	3) если это было обновление, наши данные УЖЕ новые и мы просто стираем очередь
-	
-	4) 
+
+	4)
 
 
 
@@ -164,7 +165,7 @@ async function checkKeys() {
 //checkKeys();
 
 /*
-	
+
 	режимы соединения
 	1) имеем ключ и локальное значение
 	    посылаем ключ и хеш значения
