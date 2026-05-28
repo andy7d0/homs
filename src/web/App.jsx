@@ -5,9 +5,6 @@ import SpashPage from './gamer/splash.jsx'
 import InitPage, {InitRegister} from './initiator/create.jsx'
 
 // eslint-disable-next-line no-unassigned-import
-import './App.css';
-
-// eslint-disable-next-line no-unassigned-import
 import "@fontsource/cinzel/400.css";
 // eslint-disable-next-line no-unassigned-import
 import "@fontsource/cinzel/600.css";
@@ -26,20 +23,33 @@ import {Baby} from 'lucide-react';
 import {LogIn} from 'lucide-react';
 
 
+const appStyle = { position: 'relative', overflowX: 'hidden' };
+const buttonStyle = {
+  WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none',
+  textRendering: 'auto', letterSpacing: 'normal', wordSpacing: 'normal',
+  lineHeight: 'normal', textTransform: 'none', textIndent: '0px',
+  textShadow: 'none', textAlign: 'center', cursor: 'pointer',
+  margin: '0em', font: 'inherit', padding: '1em', border: '1px solid black'
+};
+const flexBoxStyle = { display: 'flex' };
+const gapStyle = { gap: 'var(--gap)' };
+const flexCenterStyle = { alignItems: 'center', justifyContent: 'center' };
+const linkButtonStyle = { ...buttonStyle, ...flexBoxStyle, ...gapStyle, ...flexCenterStyle };
+
 function DefApp() {
   return (
-    <div className="App">
+    <div style={appStyle}>
       <br/><br/><br/>
-      <div className="topDeco"/>
-      <div className="firstPageLogo"><Baby color="black" style={{fill:"transparent"}} size={48}/></div>
-      <div><center className="appTitle">НОМС - детективчики</center></div>
-      <div><center className="appSubTitle">хе-хе</center></div>
+      <div/>
+      <div><Baby color="black" style={{fill:"transparent"}} size={48}/></div>
+      <div><center>НОМС - детективчики</center></div>
+      <div><center>хе-хе</center></div>
       <br/><br/><br/><br/>
-      <center><Link className="button flexBox gap flexCenter toLogin" to="/tr">
+      <center><Link style={linkButtonStyle} to="/tr">
           <LogIn color="black" size="1em" />
           <span>Войти</span>
         </Link></center>
-      <div className="flexBox gap toRegister" >Нет аккаунта?
+      <div style={{...flexBoxStyle, ...gapStyle}}>Нет аккаунта?
 
         <Link to="/tr?register">Создать профиль</Link>
       </div>
