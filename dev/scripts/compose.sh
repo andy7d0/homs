@@ -7,7 +7,7 @@ export NET_MODE=''
 export RESTART_MODE='unless-stopped'
 
 if [ -f ./dev-conf ]
-then 
+then
 	. ./dev-conf
 	export DIST=./dist
 	export SRC_OR_DIST=./src
@@ -37,12 +37,13 @@ mkdir -p ${WORKAREA}/modules/int
 mkdir -p ${WORKAREA}/modules/par
 
 
-mkdir -p ${WORKAREA}/data/denver
-mkdir -p ${WORKAREA}/data/denver_ps
+mkdir -p ${WORKAREA}/data/games
+mkdir -p ${WORKAREA}/data/state
+mkdir -p ${WORKAREA}/data/aviable
 
 
 if [ "$SRC_OR_DIST" = ./src ]
-then 
+then
 	mkdir -p dist/web
 	mkdir -p dist/app/ext
 	mkdir -p dist/app/int
