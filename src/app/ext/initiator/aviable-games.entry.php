@@ -32,6 +32,17 @@ const defGanes = (object)[
 			],
 		];
 
+function readIcon($dir, $key) {
+	foreach (['.svg', '.png', '.jpg'] as $ext) {
+		$path = $dir . '/' . $key . $ext;
+		if (file_exists($path)) {
+			$mime = $ext === '.svg' ? 'image/svg+xml' : ($ext === '.png' ? 'image/png' : 'image/jpeg');
+			return 'data:' . $mime . ';base64,' . base64_encode(file_get_contents($path));
+		}
+	}
+	return null;
+}
+
 \define_api_route(function(){
 	$aviable_dir = \az\settings\STORAGE . '/aviable';
 	$games = (object)[];
@@ -39,7 +50,11 @@ const defGanes = (object)[
 	$files = glob($aviable_dir . '/*.game.json');
 	foreach ($files as $file) {
 		$key = basename($file, '.game.json');
-		$games->$key = json_decode(file_get_contents($file));
+		$game = json_decode(file_get_contents($file));
+		if (!$game->icon) {
+			$game->icon = readIcon($aviable_dir, $key);
+		}
+		$games->$key = $game;
 	}
 
 	if (!$games || !count((array)$games)) {
