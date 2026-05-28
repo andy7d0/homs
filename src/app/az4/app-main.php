@@ -4,6 +4,8 @@ require_once __DIR__.'/common.php';
 require_once 'settings.php';
 require_once 'access.php';
 
+// error_log(SUBSYSTEM);
+
 //NOTE: cli code can return predefined global array here
 // with or without Swoole
 function getRequestContext() {
@@ -82,6 +84,8 @@ $http->set([
 
 ]);
 
+const ITEM_SELECTOR = '#~([0-9a-zA-Z_]+)$#';
+
 $http->on('request', function ($request, $response) use($http) {
     $path = $request->server['request_uri'];
 
@@ -123,12 +127,12 @@ $http->on('request', function ($request, $response) use($http) {
     }
 
     $api_index = "";
-    if(preg_match('#~([0-9a-zA-Z_])$#', $path, $m)) {
+    if(preg_match(ITEM_SELECTOR, $path, $m)) {
         // api path
         // trim entry index
         $request->server['api_index'] = $m[1];
         $api_index = "~$m[1]";
-        $path = preg_replace('#~\d+$#', '', $path);
+        $path = preg_replace(ITEM_SELECTOR, '', $path);
     } else if(preg_match('#/([^/]+[.][^/]+)$#', $path)) {
         // file path (has ext)
         // trim file name
@@ -146,7 +150,7 @@ $http->on('request', function ($request, $response) use($http) {
 
     $route = null;
     while($path !== '/') {
-        //error_log($path);
+        error_log($path);
         foreach($suffixes as $suffix) {
             $fpath = __ROOTDIR__.'/'.SUBSYSTEM."$path$suffix";
             $route = route_defined("$fpath$api_index");
