@@ -19,11 +19,6 @@ body {
   font-weight: 600;
 }
 
-.App {
-  position: relative;
-  overflow-x: hidden;
-}
-
 
 /*
 button:not(.link):not(.plain), .button {
@@ -32,4 +27,3 @@ button:not(.link):not(.plain), .button {
   border-radius: 14px;
 }
 */
-
