@@ -51,9 +51,7 @@ function readIcon($dir, $key) {
 	foreach ($files as $file) {
 		$key = basename($file, '.game.json');
 		$game = json_decode(file_get_contents($file));
-		if (!$game->icon) {
-			$game->icon = readIcon($aviable_dir, $key);
-		}
+		$game->icon = readIcon($aviable_dir, $key);
 		$games->$key = $game;
 	}
 
