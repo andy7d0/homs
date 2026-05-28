@@ -2,6 +2,7 @@ import {useState, useEffect, useMemo} from 'react'
 import { Routes, Route, Outlet, useOutletContext, useParams, Link, useNavigate, useSearchParams } from "react-router-dom"
 
 import {setAuthToken, subscribe, getLoggedState} from 'azlib/common.mjs'
+import AviablePage from './aviable.jsx'
 
 
 //import {getGlobalUniqueCode} from 'azlib/common.mjs'
@@ -12,8 +13,7 @@ export default function InitPage() {
 	return <Routes>
 		<Route element={<InitiatorLayout/>}>
 			<Route index element={<InitiatorIndex/>} />
-			<Route path=":id">
-			</Route>
+			<Route path="aviable" element={<AviablePage/>} />
 		</Route>
 	</Routes>
 }
@@ -36,8 +36,10 @@ function DbgSync() {
 
 function InitiatorLayout() {
 	const [auth, setAuth] = useState(getLoggedState())
-  useEffect(()=>subscribe('auth', setAuth), [setAuth])
+  useEffect(() => subscribe('auth', setAuth), [setAuth])
 
+  return <Outlet context={{}} />;
+/*
 	const login = auth?.uinfo?.login
 	const ukey = auth?.uinfo?.ukey
 
@@ -50,7 +52,8 @@ function InitiatorLayout() {
 	return 	!login && <main><LoginPage/></main>
 		|| login && hasIndex
 		&& <><DbgSync/><Outlet context={ctx} /></>
-		|| <div>--- wait ---</div>
+    || <div>--- wait ---</div>
+*/
 }
 
 function LoginPage() {
