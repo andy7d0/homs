@@ -17,7 +17,7 @@ export default function GameCard() {
 	if (!game) return <div>--- wait ---</div>
 
 	return (
-	<main>
+	<main style={{maxWidth:500, minWidth:350, width:'100vw', minHeight:'100vh', padding:'1ex', position:'relative', boxSizing:'border-box'}}>
 		<VictorianButton onClick={() => navigate('/aviable')} variant="green" style={{marginBottom:16}}>
 			← К списку игр
 		</VictorianButton>
