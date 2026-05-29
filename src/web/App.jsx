@@ -26,8 +26,10 @@ import "@fontsource/libre-baskerville/400.css";
 // eslint-disable-next-line no-unassigned-import
 import "@fontsource/libre-baskerville/700.css";
 
-import { Baby } from 'lucide-react';
 import VictorianButton from './cmn/button.jsx';
+
+import londonBg from 'web/assets/london.jpg';
+import homsGem from 'web/assets/homs-gem.svg?url';
 
 const appStyle = { position: 'relative', overflowX: 'hidden' };
 
@@ -99,11 +101,11 @@ function InitIndex() {
 			flexDirection: 'column',
 			alignItems: 'center',
 			justifyContent: 'center',
-			background: 'linear-gradient(rgba(0,0,0,0.75), rgba(0,0,0,0.85)), center/cover no-repeat fixed url(/assets/london.svg)',
+			background: `linear-gradient(rgba(0,0,0,0.75), rgba(0,0,0,0.85)), center/cover no-repeat fixed url(${londonBg})`,
 			color: '#e8dcc8',
 			textShadow: '0 2px 8px rgba(0,0,0,0.8)'
 		}}>
-			<Baby color="#e8dcc8" style={{fill:"transparent"}} size={64}/>
+			<img src={homsGem} alt="" style={{width:80, height:80, marginBottom:16}}/>
 			<h1 style={{fontFamily: 'Cinzel, serif', fontSize: 36, margin: '8px 0'}}>ХОМС</h1>
 			<p style={{fontSize: 18, fontStyle: 'italic', margin: '0 0 32px 0', color: '#b8a88a'}}>детективчики</p>
 			<div style={{display:'flex', flexDirection:'column', gap: 16, alignItems:'center', minWidth: 220}}>
