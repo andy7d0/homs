@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+    <defs>
+      <style>
+        .main-stroke {
+          stroke: #ffffff;
+        stroke-width: 14px;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+        }
+        .accent-fill {
+          fill: #ffffff;
+        }
+      </style>
+    </defs>
+
+    <g id="hamster-detective-white-icon">
+      <path class="main-stroke" d="M 190,190 C 160,170 140,200 150,230" />
+      <path class="main-stroke" d="M 322,190 C 352,170 372,200 362,230" />
+      <path class="main-stroke" d="M 165,260 C 145,310 170,360 215,370" />
+      <path class="main-stroke" d="M 347,260 C 367,310 342,360 297,370" />
+
+      <circle class="accent-fill" cx="210" cy="275" r="14" />
+      <circle class="accent-fill" cx="302" cy="275" r="14" />
+      <circle fill="none" cx="206" cy="271" r="4" />
+      <circle fill="none" cx="298" cy="271" r="4" />
+
+      <path class="main-stroke accent-fill" d="M 246,295 L 266,295 C 256,305 256,305 246,295 Z" />
+      <path class="main-stroke" stroke-width="10" d="M 241,315 C 248,323 256,323 256,323 C 256,323 264,323 271,315" />
+      <path class="main-stroke" stroke-width="8" d="M 140,305 L 110,300" />
+      <path class="main-stroke" stroke-width="8" d="M 145,325 L 115,330" />
+      <path class="main-stroke" stroke-width="8" d="M 372,305 L 402,300" />
+      <path class="main-stroke" stroke-width="8" d="M 367,325 L 397,330" />
+
+      <path class="main-stroke" d="M 185,195 C 190,120 322,120 327,195 Z" />
+      <path class="main-stroke" d="M 150,200 C 180,185 332,185 362,200 C 375,205 375,215 362,215 L 150,215 C 137,215 137,205 150,200 Z" />
+      <path class="main-stroke" stroke-width="8" d="M 174,195 C 220,185 292,185 338,195" />
+
+      <path class="main-stroke" stroke-width="18" d="M 345,365 L 395,415" />
+      <circle class="main-stroke" cx="315" cy="335" r="42" fill="none" stroke-width="16" />
+      <path class="main-stroke" stroke-width="8" d="M 295,310 C 310,298 325,300 335,310" />
+
+      <path class="main-stroke" d="M 190,380 L 160,420 L 220,420" />
+      <path class="main-stroke" d="M 322,380 L 352,420 L 292,420" />
+      <path class="main-stroke accent-fill" stroke-width="10" d="M 245,405 L 267,405 L 256,425 Z" />
+    </g>
+  </svg>
