@@ -9,7 +9,7 @@ function defGanes() {
    'description' => <<<'DESC'
 ## Событие
 
-Таинственное убийство произошло в особняке графа Дракулы. На стене найдена записка: **"Время истекает".
+Таинственное убийство произошло в особняке графа Дракулы. На стене найдена записка: **"Время истекает"**.
 
 ## Ваша цель
 
@@ -145,3 +145,9 @@ function readIcon($dir, $key) {
 	return $games;
 }
 ,__FILE__ . "~list");
+
+\define_api_route(function(){
+	// stub: return user's games (empty for now)
+	return (object)[];
+}
+,__FILE__ . "~my");

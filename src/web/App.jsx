@@ -1,8 +1,12 @@
-import { BrowserRouter as Router, Routes,Route, Link} from "react-router-dom"
+import { BrowserRouter as Router, Routes, Route, Outlet, useNavigate } from "react-router-dom"
+import {useState, useEffect, useMemo} from 'react'
 
 import GamePage from './gamer/game.jsx'
 import SpashPage from './gamer/splash.jsx'
-import InitPage, { InitRegister } from './initiator/create.jsx'
+import InitPage from './initiator/create.jsx'
+import {getLoggedState, subscribe, setAuthToken} from 'azlib/common.mjs'
+import {api_get} from 'azlib/api.mjs'
+import {DEFAULT_ICON} from './cmn/icons.jsx'
 
 // oxlint-disable-next-line import/no-unassigned-import
 import './App.css'
@@ -22,62 +26,124 @@ import "@fontsource/libre-baskerville/400.css";
 // eslint-disable-next-line no-unassigned-import
 import "@fontsource/libre-baskerville/700.css";
 
-import {Baby} from 'lucide-react';
-import {LogIn} from 'lucide-react';
-
+import { Baby } from 'lucide-react';
+import VictorianButton from './cmn/button.jsx';
 
 const appStyle = { position: 'relative', overflowX: 'hidden' };
-const buttonStyle = {
-  WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none',
-  textRendering: 'auto', letterSpacing: 'normal', wordSpacing: 'normal',
-  lineHeight: 'normal', textTransform: 'none', textIndent: '0px',
-  textShadow: 'none', textAlign: 'center', cursor: 'pointer',
-  margin: '0em', font: 'inherit', padding: '1em', border: '1px solid black'
-};
-const flexBoxStyle = { display: 'flex' };
-const gapStyle = { gap: 'var(--gap)' };
-const flexCenterStyle = { alignItems: 'center', justifyContent: 'center' };
-const linkButtonStyle = { ...buttonStyle, ...flexBoxStyle, ...gapStyle, ...flexCenterStyle };
 
-const flexGap = { ...flexBoxStyle, ...gapStyle };
+function InitLayout() {
+	const [auth, setAuth] = useState(getLoggedState())
+	const [games, setGames] = useState()
+	const [myGames, setMyGames] = useState()
 
-function DefApp() {
-  return (
-    <div style={appStyle}>
-      <br/><br/><br/>
-      <div/>
-      <div><Baby color="black" style={{fill:"transparent"}} size={48}/></div>
-      <div><center>НОМС - детективчики</center></div>
-      <div><center>хе-хе</center></div>
-      <br/><br/><br/><br/>
-      <center><Link style={linkButtonStyle} to="/tr">
-          <LogIn color="black" size="1em" />
-          <span>Войти</span>
-        </Link></center>
-      <div style={flexGap}>Нет аккаунта?
+	useEffect(() => subscribe('auth', setAuth), [setAuth])
 
-        <Link to="/tr?register">Создать профиль</Link>
-      </div>
-    </div>
-  );
+	useEffect(() => {
+		api_get('/ext/initiator/aviable-games~list', {})
+			.then(g => setGames(Object.entries(g || {}).toSorted(([a], [b]) => a.localeCompare(b)).map(([key, val]) => ({key, ...val}))))
+	}, [])
+
+	useEffect(() => {
+		if (!auth?.uinfo?.ukey) {
+			setMyGames()
+			return
+		}
+		api_get('/ext/initiator/aviable-games~my', {})
+			.then(m => setMyGames(m || {}))
+	}, [auth?.uinfo?.ukey])
+
+	const context = useMemo(() => ({ auth, games, myGames }), [auth, games, myGames])
+	const navigate = useNavigate()
+
+	if (auth?.uinfo?.login) {
+		const myGamesArr = myGames ? Object.entries(myGames).map(([key, token]) => ({key, token})) : null
+		return (
+			<div style={appStyle}>
+				<br/><br/><br/>
+				<div><center><h2>{auth.uinfo.login} — ваши игры</h2></center></div>
+				<br/>
+				<div style={{padding: '0 2em'}}>
+					{myGamesArr === null ? <div>--- wait ---</div>
+						: myGamesArr.length === 0 ? <div>У вас пока нет игр</div>
+						: myGamesArr.map(g => (
+							<InitGameLink key={g.key} game={g} />
+						))}
+				</div>
+				<br/><br/>
+				<center>
+					<VictorianButton onClick={() => navigate('/aviable')} variant="wood">Другие игры</VictorianButton>
+				</center>
+				<div style={{position:'fixed', right:'1em', bottom:'1em'}}>
+					<VictorianButton onClick={() => { setAuthToken(null); navigate('/'); }} variant="wood">Выйти</VictorianButton>
+				</div>
+				<Outlet context={context} />
+			</div>
+		)
+	}
+
+	return (
+		<div style={appStyle}>
+			<br/><br/><br/>
+			<div/>
+			<Outlet context={context} />
+		</div>
+	);
+}
+
+function InitIndex() {
+	const navigate = useNavigate()
+	return (
+		<>
+			<center><Baby color="black" style={{fill:"transparent"}} size={48}/></center>
+			<center><h1>НОМС — детективчики</h1></center>
+			<center><i>Добро пожаловать!</i></center>
+			<br/><br/><br/><br/>
+			<center>
+				<div style={{display:'flex', flexDirection:'column', gap: 16, alignItems:'center', minWidth: 200}}>
+					<VictorianButton onClick={() => navigate('/aviable')} variant="wood" style={{width: '100%'}}>
+						Игры
+					</VictorianButton>
+					<VictorianButton onClick={() => navigate('/login')} variant="wood" style={{width: '100%'}}>
+						Вход
+					</VictorianButton>
+					<VictorianButton onClick={() => navigate('/register')} variant="wood" style={{width: '100%'}}>
+						Создать профиль
+					</VictorianButton>
+				</div>
+			</center>
+		</>
+	)
+}
+
+function InitGameLink({ game }) {
+	const navigate = useNavigate()
+	return (
+		<div onClick={() => navigate(`/g/${game.key}?token=${game.token}`)} style={{cursor:'pointer', textDecoration:'none', color:'inherit', display:'block', marginBottom:16}}>
+			<div style={{display:'flex', alignItems:'center', gap:12}} data-url={game.key}>
+				<img src={DEFAULT_ICON} alt="" style={{width:48, height:48, objectFit:'cover'}} />
+				<div>
+					<div style={{fontSize:18, fontWeight:"bold"}}>{game.key}</div>
+				</div>
+			</div>
+		</div>
+	)
 }
 
 function App() {
   return (
     <Router>
     <Routes>
-      <Route path="/" element={<DefApp/>} />
-      <Route path='/register/:link' element={<InitRegister/>} />
-      <Route path='g/:b?'>
+      <Route path="/g/:b?">
         <Route index element={<SpashPage/>} />
         <Route path="go" element={<GamePage/>} />
       </Route>
-      <Route path="/init/*" element={<InitPage/>} />
+      <Route element={<InitLayout/>}>
+        <Route index element={<InitIndex/>} />
+        <Route path="*" element={<InitPage/>} />
+      </Route>
     </Routes>
    </Router>
   );
-
 }
-
 
 export default App;

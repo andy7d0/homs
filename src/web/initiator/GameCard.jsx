@@ -1,69 +1,72 @@
-import {useState, useEffect} from 'react'
-import {useParams, useNavigate, useOutletContext, Link} from "react-router-dom"
-import {api_get} from 'azlib/api.mjs'
+import {useParams, useNavigate, useOutletContext} from "react-router-dom"
 import ReactMarkdown from 'react-markdown'
 import {DEFAULT_ICON} from 'web/cmn/icons.jsx'
+import VictorianButton from 'web/cmn/button.jsx'
 
 export default function GameCard() {
 	const {id} = useParams()
 	const navigate = useNavigate()
-	const {ukey} = useOutletContext()
-	const [game, setGame] = useState()
-	const [err, setErr] = useState()
+	const {games} = useOutletContext()
 
-	useEffect(()=>{
-		api_get('/ext/initiator/aviable-games~list', {})
-		.then(games => {
-			const found = Object.entries(games || {}).find(([key]) => key === id)
-			if (found) {
-				setGame({key: found[0], ...found[1]})
-			} else {
-				setErr('Игра не найдена')
-			}
-		})
-		.catch(e=>setErr(String(e)))
-	}, [id, ukey])
+	const game = games?.find(g => g.key === id)
 
 	const handlePlay = () => {
 		alert('Играть: ' + (game?.title || id))
 	}
 
-	if (err) return <div style={{color:"red"}}>{err}</div>
 	if (!game) return <div>--- wait ---</div>
 
 	return (
-		<main>
-			<button onClick={() => navigate('/init/aviable')} style={{marginBottom:16}}>
-				← Назад
-			</button>
-			
-			<div style={{display:'flex', gap:16, marginBottom:24}}>
-				<img 
-					src={game.icon || DEFAULT_ICON} 
-					alt="" 
-					style={{width:80, height:80, objectFit:'cover'}} 
+	<main>
+		<VictorianButton onClick={() => navigate('/aviable')} variant="green" style={{marginBottom:16}}>
+			← К списку игр
+		</VictorianButton>
+
+			<div style={{
+				display:'flex', gap:16, marginBottom:0,
+				padding:12,
+				background:'rgba(30,30,30,0.95)',
+				color:'#f0f0f0',
+				borderRadius:'8px 8px 0 0'
+			}}>
+				<img
+					src={game.icon || DEFAULT_ICON}
+					alt=""
+					style={{width:80, height:80, objectFit:'cover'}}
 				/>
 				<div>
 					<div style={{fontSize:22, fontWeight:"bold"}}>{game.title}</div>
-					<div style={{fontSize:16, fontStyle:'italic', color:'gray'}}>{game.info}</div>
+					<div style={{fontSize:16, fontStyle:'italic', color:'#aaa'}}>{game.info}</div>
 				</div>
 			</div>
 
-			<div style={{marginBottom:24}}>
+			<div style={{
+				marginBottom:24,
+				padding:16,
+				border:'1px solid rgba(120,90,60,0.3)',
+				background:'linear-gradient(135deg, rgba(255,248,235,0.95) 0%, rgba(245,230,195,0.95) 30%, rgba(250,240,215,0.95) 60%, rgba(240,225,190,0.95) 100%)',
+				position:'relative',
+				overflow:'hidden',
+				color:'#2a1a0a',
+				borderRadius:'0 0 8px 8px'
+			}}>
+				<svg style={{position:'absolute', inset:0, width:'100%', height:'100%', pointerEvents:'none', opacity:0.15}}>
+					<filter id="paperCrumple">
+						<feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="4" result="noise"/>
+						<feComponentTransfer in="noise">
+							<feFuncA type="linear" slope="0.08"/>
+						</feComponentTransfer>
+					</filter>
+					<rect width="100%" height="100%" filter="url(#paperCrumple)"/>
+				</svg>
 				<ReactMarkdown>{game.description || ''}</ReactMarkdown>
 			</div>
 
-			<button 
-				onClick={handlePlay}
-				style={{
-					padding: '12px 24px',
-					fontSize: 18,
-					fontWeight: 'bold',
-					cursor: 'pointer'
-				}}
-			>
-				Играть
-			</button>
+			<div style={{display:'flex', justifyContent:'center', marginTop:24}}>
+				<VictorianButton onClick={handlePlay}>
+					Играть
+				</VictorianButton>
+			</div>
 		</main>
 	)
 }
