@@ -1,6 +1,6 @@
 # каждый включаемый файл соответствует одному физическому серверу
 # web-app-docker-compose - в prod - двум  идентичным серверам ext/int app
-# 
+#
 include:
    - path: ./dev/compile/app-builder/app-builder-compose.yml
      project_directory: .
@@ -22,8 +22,10 @@ services:
       - S_GID=${S_GID}
       - S_PWD=${PWD}
     user: ${S_UID}:${S_GID}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
-      - .:/top 
+      - .:/top
     command: /bin/sh
 
   bun:
@@ -39,3 +41,16 @@ services:
     depends_on:
        - web
 
+  # ngrok:
+  #   image: ngrok/ngrok:latest
+  #   network_mode: host
+  #   command:
+  #     - "http"
+  #     - "http://${HOST_LOOPBACK_IP}:3000" # https://detest-remold-daily.ngrok-free.dev
+  #   user: ${S_UID}:${S_GID}
+  #   environment:
+  #     - NGROK_AUTHTOKEN=3EOyfUvoRbH9d9hEORvPRyLq6VR_5HorNptgFP8Fyhw65rwa1 # Вставьте сюда ваш токен
+  #     - HTTP_PROXY=http://127.0.0.1:10808
+  #     - HTTPS_PROXY=http://127.0.0.1:10808
+  #   depends_on:
+  #     - bun

@@ -39,7 +39,7 @@ function InitLayout() {
 	useEffect(() => subscribe('auth', setAuth), [setAuth])
 
 	useEffect(() => {
-		api_get('/ext/initiator/aviable-games~list', {})
+		api_get('/ext/user/aviable-games~list', {})
 			.then(g => setGames(Object.entries(g || {}).toSorted(([a], [b]) => a.localeCompare(b)).map(([key, val]) => ({key, ...val}))))
 	}, [])
 
@@ -48,7 +48,7 @@ function InitLayout() {
 			setMyGames()
 			return
 		}
-		api_get('/ext/initiator/aviable-games~my', {})
+		api_get('/ext/user/aviable-games~my', {})
 			.then(m => setMyGames(m || {}))
 	}, [auth?.uinfo?.ukey])
 

@@ -16,7 +16,8 @@ const ADMIN_SERVER = '0.0.0.0:9582';
 const MAX_CONCURRENCY = 1_000_000;
 const WORKER_MAX_CONCURRENCY = 10_000;
 
-const AUTHENTICATED_URLS = 'user|semistaff|staff|sysop|admin';
+// const AUTHENTICATED_URLS = 'user|semistaff|staff|sysop|admin';
+const AUTHENTICATED_URLS = 'semistaff|staff|sysop|admin';
 const AUTH_TTL = 5*60; // 5m
 const COOKIE_KEY = 'D2fq9No9pzsEb12rRX';
 const INTERNAL_KEY = '54875171951097516717367186245764756247651367528976';
