@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0f0c12"/>
+      <stop offset="30%" stop-color="#1a1428"/>
+      <stop offset="60%" stop-color="#2d1f2e"/>
+      <stop offset="85%" stop-color="#3d2830"/>
+      <stop offset="100%" stop-color="#4a3028"/>
+    </linearGradient>
+    <radialGradient id="fogGlow" cx="40%" cy="55%" r="50%">
+      <stop offset="0%" stop-color="rgba(200,175,150,0.12)"/>
+      <stop offset="50%" stop-color="rgba(180,160,140,0.06)"/>
+      <stop offset="100%" stop-color="rgba(180,160,140,0)"/>
+    </radialGradient>
+    <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="rgba(240,200,100,0.4)"/>
+      <stop offset="100%" stop-color="rgba(240,200,100,0)"/>
+    </radialGradient>
+  </defs>
+
+  <!-- sky -->
+  <rect width="1400" height="900" fill="url(#sky)"/>
+  <rect width="1400" height="900" fill="url(#fogGlow)"/>
+
+  <!-- buildings - back row -->
+  <path d="M0 480 L0 220 L40 220 L40 180 L90 180 L90 140 L140 140 L140 200 L190 200 L190 160 L250 160 L250 240 L310 240 L310 120 L370 120 L370 200 L430 200 L430 260 L490 260 L490 180 L550 180 L550 150 L610 150 L610 230 L670 230 L670 280 L730 280 L730 170 L790 170 L790 210 L850 210 L850 250 L910 250 L910 140 L970 140 L970 190 L1030 190 L1030 260 L1090 260 L1090 200 L1150 200 L1150 160 L1210 160 L1210 240 L1270 240 L1270 280 L1330 280 L1330 220 L1400 220 L1400 480 Z" fill="#0d0910"/>
+  <!-- building windows back row -->
+  <g fill="#f0d060" opacity="0.15">
+    <rect x="50" y="190" width="6" height="10"/>
+    <rect x="100" y="165" width="6" height="10"/>
+    <rect x="160" y="220" width="6" height="10"/>
+    <rect x="200" y="180" width="6" height="10"/>
+    <rect x="320" y="145" width="6" height="10"/>
+    <rect x="380" y="220" width="6" height="10"/>
+    <rect x="560" y="175" width="6" height="10"/>
+    <rect x="620" y="250" width="6" height="10"/>
+    <rect x="800" y="230" width="6" height="10"/>
+    <rect x="920" y="165" width="6" height="10"/>
+    <rect x="980" y="210" width="6" height="10"/>
+    <rect x="1100" y="220" width="6" height="10"/>
+    <rect x="1160" y="180" width="6" height="10"/>
+    <rect x="1280" y="260" width="6" height="10"/>
+  </g>
+
+  <!-- buildings - middle row -->
+  <path d="M0 560 L0 280 L50 280 L50 240 L110 240 L110 190 L170 190 L170 260 L230 260 L230 210 L290 210 L290 300 L350 300 L350 180 L420 180 L420 250 L490 250 L490 290 L560 290 L560 230 L630 230 L630 200 L700 200 L700 270 L770 270 L770 310 L840 310 L840 220 L910 220 L910 280 L980 280 L980 240 L1050 240 L1050 300 L1120 300 L1120 260 L1190 260 L1190 210 L1260 210 L1260 280 L1330 280 L1330 320 L1400 320 L1400 560 Z" fill="#120e16"/>
+  <!-- windows middle row -->
+  <g fill="#f0d060" opacity="0.2">
+    <rect x="60" y="260" width="8" height="14"/>
+    <rect x="120" y="210" width="8" height="14"/>
+    <rect x="180" y="280" width="8" height="14"/>
+    <rect x="360" y="205" width="8" height="14"/>
+    <rect x="500" y="270" width="8" height="14"/>
+    <rect x="640" y="225" width="8" height="14"/>
+    <rect x="710" y="290" width="8" height="14"/>
+    <rect x="780" y="330" width="8" height="14"/>
+    <rect x="850" y="240" width="8" height="14"/>
+    <rect x="1060" y="260" width="8" height="14"/>
+    <rect x="1130" y="280" width="8" height="14"/>
+    <rect x="1270" y="230" width="8" height="14"/>
+  </g>
+
+  <!-- buildings - front row -->
+  <path d="M0 620 L0 340 L60 340 L60 290 L130 290 L130 360 L200 360 L200 310 L270 310 L270 270 L340 270 L340 330 L410 330 L410 380 L480 380 L480 320 L550 320 L550 280 L620 280 L620 350 L690 350 L690 390 L760 390 L760 340 L830 340 L830 300 L900 300 L900 360 L970 360 L970 400 L1040 400 L1040 350 L1110 350 L1110 310 L1180 310 L1180 370 L1250 370 L1250 330 L1320 330 L1320 390 L1400 390 L1400 620 Z" fill="#16121b"/>
+  <!-- windows front row -->
+  <g fill="#f0d060" opacity="0.25">
+    <rect x="70" y="320" width="10" height="16"/>
+    <rect x="210" y="330" width="10" height="16"/>
+    <rect x="280" y="290" width="10" height="16"/>
+    <rect x="420" y="400" width="10" height="16"/>
+    <rect x="560" y="300" width="10" height="16"/>
+    <rect x="700" y="370" width="10" height="16"/>
+    <rect x="990" y="380" width="10" height="16"/>
+    <rect x="1190" y="330" width="10" height="16"/>
+    <rect x="1260" y="350" width="10" height="16"/>
+  </g>
+
+  <!-- ground -->
+  <rect x="0" y="620" width="1400" height="280" fill="#0a070d"/>
+  <!-- cobblestone hints -->
+  <g stroke="#151118" stroke-width="1" opacity="0.3">
+    <line x1="0" y1="650" x2="1400" y2="650"/>
+    <line x1="0" y1="680" x2="1400" y2="680"/>
+    <line x1="0" y1="710" x2="1400" y2="710"/>
+  </g>
+
+  <!-- street lamp left -->
+  <rect x="280" y="520" width="6" height="100" fill="#0d0910"/>
+  <line x1="283" y1="490" x2="260" y2="520" stroke="#0d0910" stroke-width="4"/>
+  <circle cx="260" cy="520" r="18" fill="url(#lampGlow)"/>
+  <ellipse cx="260" cy="520" rx="6" ry="8" fill="#f0d060" opacity="0.6"/>
+  <ellipse cx="260" cy="520" rx="3" ry="5" fill="#f8e888" opacity="0.9"/>
+
+  <!-- street lamp right -->
+  <rect x="1100" y="530" width="6" height="90" fill="#0d0910"/>
+  <line x1="1103" y1="500" x2="1125" y2="530" stroke="#0d0910" stroke-width="4"/>
+  <circle cx="1125" cy="530" r="18" fill="url(#lampGlow)"/>
+  <ellipse cx="1125" cy="530" rx="6" ry="8" fill="#f0d060" opacity="0.6"/>
+  <ellipse cx="1125" cy="530" rx="3" ry="5" fill="#f8e888" opacity="0.9"/>
+
+  <!-- street lamp center -->
+  <rect x="690" y="540" width="6" height="80" fill="#0d0910"/>
+  <line x1="693" y1="510" x2="675" y2="540" stroke="#0d0910" stroke-width="4"/>
+  <circle cx="675" cy="540" r="18" fill="url(#lampGlow)"/>
+  <ellipse cx="675" cy="540" rx="6" ry="8" fill="#f0d060" opacity="0.5"/>
+  <ellipse cx="675" cy="540" rx="3" ry="5" fill="#f8e888" opacity="0.7"/>
+
+  <!-- lamplight on ground -->
+  <ellipse cx="260" cy="620" rx="60" ry="15" fill="rgba(240,200,100,0.06)"/>
+  <ellipse cx="1125" cy="620" rx="60" ry="15" fill="rgba(240,200,100,0.05)"/>
+  <ellipse cx="675" cy="620" rx="50" ry="12" fill="rgba(240,200,100,0.04)"/>
+
+  <!-- moon -->
+  <circle cx="1000" cy="80" r="35" fill="#c8b89a" opacity="0.12"/>
+  <circle cx="1000" cy="80" r="30" fill="#c8b89a" opacity="0.08"/>
+</svg>

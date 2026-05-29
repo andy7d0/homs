@@ -93,25 +93,31 @@ function InitLayout() {
 function InitIndex() {
 	const navigate = useNavigate()
 	return (
-		<>
-			<center><Baby color="black" style={{fill:"transparent"}} size={48}/></center>
-			<center><h1>НОМС — детективчики</h1></center>
-			<center><i>Добро пожаловать!</i></center>
-			<br/><br/><br/><br/>
-			<center>
-				<div style={{display:'flex', flexDirection:'column', gap: 16, alignItems:'center', minWidth: 200}}>
-					<VictorianButton onClick={() => navigate('/aviable')} variant="wood" style={{width: '100%'}}>
-						Игры
-					</VictorianButton>
-					<VictorianButton onClick={() => navigate('/login')} variant="wood" style={{width: '100%'}}>
-						Вход
-					</VictorianButton>
-					<VictorianButton onClick={() => navigate('/register')} variant="wood" style={{width: '100%'}}>
-						Создать профиль
-					</VictorianButton>
-				</div>
-			</center>
-		</>
+		<div style={{
+			minHeight: '100vh',
+			display: 'flex',
+			flexDirection: 'column',
+			alignItems: 'center',
+			justifyContent: 'center',
+			background: 'linear-gradient(rgba(0,0,0,0.75), rgba(0,0,0,0.85)), center/cover no-repeat fixed url(/assets/london.svg)',
+			color: '#e8dcc8',
+			textShadow: '0 2px 8px rgba(0,0,0,0.8)'
+		}}>
+			<Baby color="#e8dcc8" style={{fill:"transparent"}} size={64}/>
+			<h1 style={{fontFamily: 'Cinzel, serif', fontSize: 36, margin: '8px 0'}}>ХОМС</h1>
+			<p style={{fontSize: 18, fontStyle: 'italic', margin: '0 0 32px 0', color: '#b8a88a'}}>детективчики</p>
+			<div style={{display:'flex', flexDirection:'column', gap: 16, alignItems:'center', minWidth: 220}}>
+				<VictorianButton onClick={() => navigate('/aviable')} variant="wood" style={{width: '100%'}}>
+					Игры
+				</VictorianButton>
+				<VictorianButton onClick={() => navigate('/login')} variant="wood" style={{width: '100%'}}>
+					Вход
+				</VictorianButton>
+				<VictorianButton onClick={() => navigate('/register')} variant="wood" style={{width: '100%'}}>
+					Создать профиль
+				</VictorianButton>
+			</div>
+		</div>
 	)
 }
 
