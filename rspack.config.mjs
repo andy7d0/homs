@@ -94,7 +94,12 @@ export default defineConfig({
       {
         test: /\.svg$/,
         issuer: /\.[jt]sx?$/,
+        resourceQuery: { not: /url/ },
         use: [{loader: '@svgr/webpack', options: { icon: true }}],
+      },
+      {
+        test: /\.(jpg|jpeg|png|gif|webp)$/,
+        type: 'asset',
       },
       {
         test: /\.woff2$/,
