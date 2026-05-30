@@ -45,3 +45,32 @@ function read_game_state(string $game_id): ?\stdClass {
 
     return json_decode(file_get_contents($state_file));
 }
+
+function create_game(string $game_type): \stdClass {
+    $games_dir = \az\settings\STORAGE . '/games';
+
+    if (!is_dir($games_dir)) {
+        mkdir($games_dir, 0777, true);
+    }
+
+    $game_id = $game_type . '_' . bin2hex(\random_bytes(16));
+    $access_token = bin2hex(\random_bytes(32));
+
+    $game_file = $games_dir . '/' . \az\settings\normFileName($game_id) . '.json';
+    $game_data = (object)[
+        'game_type' => $game_type,
+        'access_token' => $access_token,
+    ];
+    file_put_contents($game_file, json_encode($game_data, \JSON_PRETTY_PRINT));
+
+    $initial_state = (object)[
+        'version' => 1,
+        'state' => 'waiting',
+    ];
+    $created_state = save_game_state($game_id, $access_token, $initial_state);
+
+    return (object)[
+        'access_token' => $access_token,
+        'state' => $created_state,
+    ];
+}

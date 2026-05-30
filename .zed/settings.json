@@ -34,6 +34,7 @@
               "pdo_mysql",
               "Phar",
               "posix",
+              "random",
               "Reflection",
               "session",
               "SimpleXML",

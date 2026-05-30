@@ -1,3 +1,4 @@
+// oxlint-disable-next-line import/no-unassigned-import
 import './case.css'
 
 import { useState } from "react";
