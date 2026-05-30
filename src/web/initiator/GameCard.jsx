@@ -16,8 +16,9 @@ export default function GameCard() {
 	const handlePlay = async () => {
 		const result = await api_post('/ext/user/game~start', {game_type: id})
 		const store = await customStore()
-		await setKV(id, {access_token: result.access_token, game_type: id, state: result.state}, store)
-		navigate(`/g/${id}`)
+		await setKV(result.game_id
+			, { access_token: result.access_token, state: result.state }, store)
+		navigate(`/g/${result.game_id}`)
 	}
 
 	if (!game) return <div>--- wait ---</div>

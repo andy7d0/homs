@@ -64,13 +64,13 @@ function create_game(string $game_type): \stdClass {
     file_put_contents($game_file, json_encode($game_data, \JSON_PRETTY_PRINT));
 
     $initial_state = (object)[
-        'version' => 1,
         'state' => 'waiting',
     ];
     $created_state = save_game_state($game_id, $access_token, $initial_state);
 
     return (object)[
         'access_token' => $access_token,
+        'game_id' => $game_id,
         'state' => $created_state,
     ];
 }
