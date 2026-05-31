@@ -43,7 +43,7 @@ export default function Game() {
 
   const tableRef = useRef(null);
 
-  const myIdSafe = getPeerCode() || "1";
+  const myIdSafe = getPeerCode();
 
   useEffect(() => {
     if (!gameId) return;
