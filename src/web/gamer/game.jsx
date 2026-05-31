@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { api_get } from 'azlib/api.mjs';
+import { getPeerCode } from 'azlib/common.mjs';
 
 import useSwipe from 'web/cmn/useSwipe.js';
 
@@ -42,7 +43,7 @@ export default function Game() {
 
   const tableRef = useRef(null);
 
-  const myIdSafe = "1";
+  const myIdSafe = getPeerCode() || "1";
 
   useEffect(() => {
     if (!gameId) return;
