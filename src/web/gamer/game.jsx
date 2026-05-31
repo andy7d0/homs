@@ -1,8 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useParams } from "react-router-dom";
-import { get as getKV } from 'idb-keyval';
 import { api_get } from 'azlib/api.mjs';
-import { customStore } from 'azlib/common.mjs';
 
 import CardModal from "./CardModal";
 import PlayersPopup from "./playersPopup.jsx";
@@ -113,7 +111,6 @@ export default function Game() {
 
   const [loading, setLoading] = useState(true);
   const [gameData, setGameData] = useState(null);
-  const [accessToken, setAccessToken] = useState(null);
 
   const [selectedCard, setSelectedCard] = useState(null);
   const [selectedFrom, setSelectedFrom] = useState(null); // "hand" | "table"
@@ -128,6 +125,8 @@ export default function Game() {
 
   const tableRef = useRef(null);
 
+  const myIdSafe = "1";
+
   useEffect(() => {
     if (!gameId) return;
 
@@ -135,10 +134,6 @@ export default function Game() {
 
     const load = async () => {
       try {
-        const store = await customStore();
-        const tokenData = await getKV(gameId, store);
-        if (!cancelled) setAccessToken(tokenData?.access_token);
-
         const state = await api_get('/ext/gamer/game-op~read', { game_id: gameId });
         if (cancelled) return;
         setGameData(state);
@@ -146,7 +141,6 @@ export default function Game() {
         if (state?.players) setGamePlayers(state.players);
         if (state?.table) setGameTable(state.table);
         if (state?.trash) setGameTrash(state.trash);
-        if (state?.deck) /* deck state used inline */;
 
         setLoading(false);
       } catch (err) {
@@ -158,9 +152,6 @@ export default function Game() {
     load();
     return () => { cancelled = true; };
   }, [gameId]);
-
-  const myId = accessToken ? gamePlayers.find(p => p.ukey)?.id : "1";
-  const myIdSafe = myId || "1";
 
   const me = gamePlayers.find(
     (p) => String(p.id) === String(myIdSafe)
