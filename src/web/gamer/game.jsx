@@ -1,4 +1,8 @@
 import { useState, useRef, useEffect } from "react";
+import { useParams } from "react-router-dom";
+import { get as getKV } from 'idb-keyval';
+import { api_get } from 'azlib/api.mjs';
+import { customStore } from 'azlib/common.mjs';
 
 import CardModal from "./CardModal";
 import PlayersPopup from "./playersPopup.jsx";
@@ -104,31 +108,59 @@ const pseudoRandom = (seed) => {
   return x - Math.floor(x);
 };
 
-export default function Game({
-  players = [],
-  currentTurn = 0,
-  myId,
-  deck = [],
-  tableCards = [],
-}) {
+export default function Game() {
+  const { b: gameId } = useParams();
+
+  const [loading, setLoading] = useState(true);
+  const [gameData, setGameData] = useState(null);
+  const [accessToken, setAccessToken] = useState(null);
+
   const [selectedCard, setSelectedCard] = useState(null);
   const [selectedFrom, setSelectedFrom] = useState(null); // "hand" | "table"
   const [selectedCardMeta, setSelectedCardMeta] = useState(null);
   const [flyingCard, setFlyingCard] = useState(null);
 
-
-  const playersSafe = players.length ? players : mockPlayers;
-  const tableSafe = tableCards.length ? tableCards : mockTable;
-  const deckSafe = deck.length ? deck : mockDeck;
-  const myIdSafe = myId || "1";
-
-  const [gamePlayers, setGamePlayers] = useState(playersSafe);
-  const [gameTable, setGameTable] = useState(tableSafe);
+  const [gamePlayers, setGamePlayers] = useState(mockPlayers);
+  const [gameTable, setGameTable] = useState(mockTable);
   const [gameTrash, setGameTrash] = useState([
     { color: "red", value: "3" },
   ]);
 
   const tableRef = useRef(null);
+
+  useEffect(() => {
+    if (!gameId) return;
+
+    let cancelled = false;
+
+    const load = async () => {
+      try {
+        const store = await customStore();
+        const tokenData = await getKV(gameId, store);
+        if (!cancelled) setAccessToken(tokenData?.access_token);
+
+        const state = await api_get('/ext/gamer/game-op~read', { game_id: gameId });
+        if (cancelled) return;
+        setGameData(state);
+
+        if (state?.players) setGamePlayers(state.players);
+        if (state?.table) setGameTable(state.table);
+        if (state?.trash) setGameTrash(state.trash);
+        if (state?.deck) /* deck state used inline */;
+
+        setLoading(false);
+      } catch (err) {
+        console.error('Failed to load game:', err);
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    load();
+    return () => { cancelled = true; };
+  }, [gameId]);
+
+  const myId = accessToken ? gamePlayers.find(p => p.ukey)?.id : "1";
+  const myIdSafe = myId || "1";
 
   const me = gamePlayers.find(
     (p) => String(p.id) === String(myIdSafe)
@@ -271,6 +303,8 @@ const onTouchEnd = (e) => {
     setFadeIn(true)
   },[])
 
+  if (loading) return <div className="game-root"><div className="loading">Loading game...</div></div>;
+
   return (
     <div className="game-root"
       style={{
@@ -289,7 +323,7 @@ const onTouchEnd = (e) => {
 		  </div>
 
         <div className="deck">
-          {Array.from({ length: Math.min(deckSafe.length, 5) }).map((_, i) => (
+          {Array.from({ length: Math.min((gameData?.deck || mockDeck).length, 5) }).map((_, i) => (
             <div
               key={i}
               className="deck-card-layer card-back"
@@ -298,14 +332,14 @@ const onTouchEnd = (e) => {
               }}
             ><CardBack/></div>
           ))}
-          <div className="deck-count">{deckSafe.length}</div>
+          <div className="deck-count">{(gameData?.deck || mockDeck).length}</div>
         </div>
       </div>
 
       <div className="players-panel">
         <PlayersPopup
-          players={playersSafe}
-          currentPlayerId={playersSafe[currentTurn]?.id}
+          players={gamePlayers}
+          currentPlayerId={gamePlayers[gameData?.currentTurn || 0]?.id}
           myPlayerId={myIdSafe}
         />
 
