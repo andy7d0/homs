@@ -65,8 +65,15 @@ function create_game(string $game_type): \stdClass {
     $game_data->access_token = $access_token;
     file_put_contents($game_file, json_encode($game_data, \JSON_PRETTY_PRINT));
 
+    $ctx = \getRequestContext();
+    $peer = $ctx['request']->header['x-peer'] ?? null;
+    if (!$peer) {
+        throw new \MalformedRequest('Missing x-peer header');
+    }
+
     $initial_state = (object)[
         'state' => 'waiting',
+        'players' => [(object)['id' => $peer, 'hand' => []]],
     ];
     $created_state = save_game_state($game_id, $access_token, $initial_state);
 

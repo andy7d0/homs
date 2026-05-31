@@ -18,89 +18,6 @@ import "./game.css";
 import HomsSvg from  'web/assets/homs.svg'
 
 
-  /* ==== MOCK ДАННЫЕ ==== */
-  const mockPlayers = [
-    {
-      id: "1",
-      nickname: "Я",
-      color: 1,
-      hand: [
-        { color: "red", value: "5"
-, body: `
-# Атака
-
-Сделайте одно из действий:
-
-- Нанесите **2 урона**
-- Или пропустите ход соперника
-
-\`Спец-эффект\`: если подряд 2 атаки — +1 урон
-`
-        },
-        { color: "blue", value: "2" },
-        { color: "green", value: "+2" },
-        { color: "green", value: "+2" },
-        { color: "green", value: "+2" },
-        { color: "green", value: "+2" },
-        { color: "green", value: "+2" },
-        { color: "green", value: "+2" },
-        { color: "green", value: "+2" },
-        { color: "green", value: "+2" },
-        { color: "green", value: "+2" },
-      ],
-    },
-    {
-      id: "2",
-      nickname: "Рита",
-      color: 8,
-      hand: Array.from({ length: 5 }).fill({}),
-    },
-    {
-      id: "3",
-      nickname: "Оля",
-      color: 5,
-      hand: Array.from({ length: 7 }).fill({}),
-    },
-
-    {
-      id: "4",
-      nickname: "Бот",
-      color: 11,
-      hand: Array.from({ length: 7 }).fill({}),
-    },
-
-    {
-      id: "5",
-      nickname: "Бот",
-      color: 3,
-      hand: Array.from({ length: 7 }).fill({}),
-    },
-  ];
-
-  const mockTable = [
-    { color: "yellow", value: "9" },
-    { color: "red", value: "3" },
-    { color: "red", value: "3" },
-    { color: "red", value: "3" },
-    { color: "red", value: "3" },
-    { color: "red", value: "3" },
-    { color: "red", value: "3" },
-    { color: "red", value: "3" },
-    { color: "red", value: "3" },
-    { color: "red", value: "3" },
-    { color: "red", value: "3" },
-    { color: "red", value: "3" },
-    { color: "red", value: "3" },
-    { color: "red", value: "3" },
-    { color: "red", value: "3" },
-    { color: "red", value: "3" },
-    { color: "red", value: "3" },
-    { color: "red", value: "3" },
-    { color: "red", value: "3" },
-  ];
-
-  const mockDeck = Array.from({ length: 24 }).fill({ color: 'red', value: 'x'});
-
 const SESSION_SEED = Math.floor(Math.random() * 1000000);
 
 const pseudoRandom = (seed) => {
@@ -119,11 +36,9 @@ export default function Game() {
   const [selectedCardMeta, setSelectedCardMeta] = useState(null);
   const [flyingCard, setFlyingCard] = useState(null);
 
-  const [gamePlayers, setGamePlayers] = useState(mockPlayers);
-  const [gameTable, setGameTable] = useState(mockTable);
-  const [gameTrash, setGameTrash] = useState([
-    { color: "red", value: "3" },
-  ]);
+  const [gamePlayers, setGamePlayers] = useState([]);
+  const [gameTable, setGameTable] = useState([]);
+  const [gameTrash, setGameTrash] = useState([]);
 
   const tableRef = useRef(null);
 
@@ -287,7 +202,7 @@ const { onTouchStart, onTouchEnd } = useSwipe({
 		  </div>
 
         <div className="deck">
-          {Array.from({ length: Math.min((gameData?.deck || mockDeck).length, 5) }).map((_, i) => (
+          {Array.from({ length: Math.min((gameData?.deck || []).length, 5) }).map((_, i) => (
             <div
               key={i}
               className="deck-card-layer card-back"
@@ -296,7 +211,7 @@ const { onTouchStart, onTouchEnd } = useSwipe({
               }}
             ><CardBack/></div>
           ))}
-          <div className="deck-count">{(gameData?.deck || mockDeck).length}</div>
+          <div className="deck-count">{(gameData?.deck || []).length}</div>
         </div>
       </div>
 
