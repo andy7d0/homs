@@ -4,6 +4,7 @@ import { api_get, api_post } from 'azlib/api.mjs';
 import { getPeerCode } from 'azlib/common.mjs';
 
 import useSwipe from 'web/cmn/useSwipe.js';
+import { confirm } from 'azlib/components/controls.jsx';
 
 import CardModal from "./CardModal";
 import PlayersPopup from "./playersPopup.jsx";
@@ -189,6 +190,7 @@ const { onTouchStart, onTouchEnd } = useSwipe({
 
   const startInvestigation = async () => {
     if (!gameData) return;
+    if (!await confirm('Все игроки в сборе? Начать расследование?')) return;
     try {
       const newState = { ...gameData, state: 'investigation' };
       const result = await api_post('/ext/gamer/game-op~save', {
