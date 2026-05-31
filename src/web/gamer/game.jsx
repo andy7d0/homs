@@ -33,8 +33,9 @@ export default function Game() {
 
 
   const tableRef = useRef(null);
-
   const myIdSafe = getPeerCode();
+  const pollIntervalRef = useRef(null);
+  const versionRef = useRef('');
 
   const mutateWithCAS = useCallback(async (route, buildNewState, startFrom) => {
     let current = startFrom;
@@ -51,6 +52,7 @@ export default function Game() {
       });
 
       if (result.version === newVersion) {
+        versionRef.current = result.version;
         setGameData(result);
         return result;
       }
@@ -103,6 +105,40 @@ export default function Game() {
     load();
     return () => { cancelled = true; };
   }, [gameId, mutateWithCAS]);
+
+  // — periodic pool from server —
+  useEffect(() => {
+    if (!gameId || loading || late) return;
+
+    const poll = async () => {
+      try {
+        const state = await api_get('/ext/gamer/game-op~read', { game_id: gameId });
+        if (!state || state.version === versionRef.current) return;
+
+        // перепроверим, не стали ли мы опоздавшими
+        const myId = getPeerCode();
+        const inPlayers = state?.players?.some(p => String(p.id) === String(myId));
+        if (state?.state !== 'waiting' && !inPlayers) {
+          setLate(true);
+          return;
+        }
+
+        versionRef.current = state.version;
+        setGameData(state);
+      } catch (err) {
+        // тихий сбой — повторим в следующем тике
+        console.debug('poll failed', err);
+      }
+    };
+
+    pollIntervalRef.current = setInterval(poll, 2000);
+    return () => { clearInterval(pollIntervalRef.current); };
+  }, [gameId, loading, late, mutateWithCAS]);
+
+  // обновляем versionRef при ручных мутациях (CAS уже вернул свежий state)
+  useEffect(() => {
+    if (gameData?.version) versionRef.current = gameData.version;
+  }, [gameData?.version]);
 
   const me = gameData?.players?.find(
     (p) => String(p.id) === String(myIdSafe)
