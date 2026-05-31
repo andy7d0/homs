@@ -57,10 +57,12 @@ function create_game(string $game_type): \stdClass {
     $access_token = bin2hex(\random_bytes(32));
 
     $game_file = $games_dir . '/' . \az\settings\normFileName($game_id) . '.json';
-    $game_data = (object)[
-        'game_type' => $game_type,
-        'access_token' => $access_token,
-    ];
+    $game_file_path = __DIR__ . '/../user/games-defaults/' . $game_type . '.php';
+    $game_defaults = file_exists($game_file_path) ? include $game_file_path : (object)[];
+
+    $game_data = clone $game_defaults;
+    $game_data->game_type = $game_type;
+    $game_data->access_token = $access_token;
     file_put_contents($game_file, json_encode($game_data, \JSON_PRETTY_PRINT));
 
     $initial_state = (object)[
