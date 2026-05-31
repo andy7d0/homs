@@ -6,18 +6,20 @@ require_once __DIR__ . '/../storage/storage.php';
 }
 ,__FILE__ . "~read");
 
-\define_api_route(function($game_id, $new_state){
-	return \az\storage\save_game_state($game_id, $new_state);
-}
-,__FILE__ . "~save");
-
-\define_api_route(function($game_id){
+\define_api_route(function($game_id, $new_state, $old_version){
 	$state = \az\storage\read_game_state($game_id);
 	if (!$state) {
 		throw new \ResourceNotFound('game not found');
 	}
-	if ($state->state !== 'waiting') {
-		throw new \ResourceForbidden('game already started');
+
+	return \az\storage\save_game_state_with_cas($game_id, $new_state, $old_version, true);
+}
+,__FILE__ . "~save");
+
+\define_api_route(function($game_id, $new_state, $old_version){
+	$state = \az\storage\read_game_state($game_id);
+	if (!$state) {
+		throw new \ResourceNotFound('game not found');
 	}
 
 	$ctx = \getRequestContext();
@@ -26,20 +28,18 @@ require_once __DIR__ . '/../storage/storage.php';
 		throw new \MalformedRequest('Missing x-peer header');
 	}
 
-	// already in?
+	// если игрок уже есть — возвращаем текущее состояние, CAS считается успешным
 	foreach ($state->players as $p) {
 		if ($p->id === $peer) {
-			return $state; // already joined
+			return $state;
 		}
 	}
 
-	$state->players[] = (object)['id' => $peer, 'hand' => []];
-	$state->version = ($state->version ?? 0) + 1;
+	// проверка, что игра ещё в ожидании
+	if ($state->state !== 'waiting') {
+		throw new \ResourceForbidden('game already started');
+	}
 
-	$state_dir = \az\settings\STORAGE . '/state';
-	$state_file = $state_dir . '/' . \az\settings\normFileName($game_id) . '.json';
-	file_put_contents($state_file, json_encode($state, \JSON_PRETTY_PRINT));
-
-	return $state;
+	return \az\storage\save_game_state_with_cas($game_id, $new_state, $old_version, false);
 }
 ,__FILE__ . "~join");

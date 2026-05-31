@@ -1,7 +1,7 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { useParams } from "react-router-dom";
 import { api_get, api_post } from 'azlib/api.mjs';
-import { getPeerCode } from 'azlib/common.mjs';
+import { getPeerCode, getGlobalUniqueCode } from 'azlib/common.mjs';
 
 import useSwipe from 'web/cmn/useSwipe.js';
 import { confirm } from 'azlib/components/controls.jsx';
@@ -36,6 +36,29 @@ export default function Game() {
 
   const myIdSafe = getPeerCode();
 
+  const mutateWithCAS = useCallback(async (route, buildNewState, startFrom) => {
+    let current = startFrom;
+    while (true) {
+      const oldVersion = current?.version ?? "";
+      const newVersion = getGlobalUniqueCode();
+      const newState = buildNewState(current);
+      newState.version = newVersion;
+
+      const result = await api_post(route, {
+        game_id: gameId,
+        new_state: newState,
+        old_version: oldVersion,
+      });
+
+      if (result.version === newVersion) {
+        setGameData(result);
+        return result;
+      }
+      // conflict — rebase on server's state and retry
+      current = result;
+    }
+  }, [gameId]);
+
   useEffect(() => {
     if (!gameId) return;
 
@@ -50,11 +73,13 @@ export default function Game() {
         const alreadyIn = state?.players?.some(p => String(p.id) === String(myId));
 
         if (state?.state === 'waiting' && !alreadyIn && String(state?.master) !== String(myId)) {
-          // попробуем присоединиться
+          // попробуем присоединиться через CAS
           try {
-            const joined = await api_post('/ext/gamer/game-op~join', { game_id: gameId });
+            await mutateWithCAS('/ext/gamer/game-op~join', s => ({
+              ...s,
+              players: [...(s.players ?? []), { id: myId, hand: [] }]
+            }), state);
             if (cancelled) return;
-            setGameData(joined);
             setLoading(false);
             return;
           } catch (joinErr) {
@@ -77,7 +102,7 @@ export default function Game() {
 
     load();
     return () => { cancelled = true; };
-  }, [gameId]);
+  }, [gameId, mutateWithCAS]);
 
   const me = gameData?.players?.find(
     (p) => String(p.id) === String(myIdSafe)
@@ -217,12 +242,10 @@ const { onTouchStart, onTouchEnd } = useSwipe({
     if (!gameData) return;
     if (!await confirm('Все игроки в сборе? Начать расследование?')) return;
     try {
-      const newState = { ...gameData, state: 'investigation' };
-      const result = await api_post('/ext/gamer/game-op~save', {
-        game_id: gameId,
-        new_state: newState,
-      });
-      setGameData(result);
+      await mutateWithCAS('/ext/gamer/game-op~save', s => ({
+        ...s,
+        state: 'investigation'
+      }), gameData);
     } catch (err) {
       console.error('Failed to start investigation:', err);
     }

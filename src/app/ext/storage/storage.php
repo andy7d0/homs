@@ -1,32 +1,32 @@
 <?php namespace az\storage;
 
-function save_game_state(string $game_id, \stdClass $new_state): \stdClass {
+function save_game_state_with_cas(
+    string $game_id,
+    \stdClass $new_state,
+    string|int|null $old_version,
+    bool $master_check = true
+): \stdClass {
     $state_dir = \az\settings\STORAGE . '/state';
     $state_file = $state_dir . '/' . \az\settings\normFileName($game_id) . '.json';
 
-    if (!file_exists($state_file)) {
-        throw new \ResourceNotFound('game state not found');
-    }
-
-    $current_state = json_decode(file_get_contents($state_file));
-
-    // Only master can change game state
-    $ctx = \getRequestContext();
-    $peer = $ctx['request']->header['x-peer'] ?? null;
-    if (!$peer || $peer !== ($current_state->master ?? null)) {
-        throw new \ResourceForbidden('only master can change game state');
-    }
-
+    $is_new = !file_exists($state_file);
+    $current_state = $is_new ? null : json_decode(file_get_contents($state_file));
     $current_version = $current_state->version ?? 0;
-    $new_version = $new_state->version ?? 0;
 
-    if ($new_version === $current_version) {
-        $new_state->version = $current_version + 1;
-        file_put_contents($state_file, json_encode($new_state, \JSON_PRETTY_PRINT));
-        return $new_state;
+    if (!$is_new && $master_check) {
+        $ctx = \getRequestContext();
+        $peer = $ctx['request']->header['x-peer'] ?? null;
+        if (!$peer || $peer !== ($current_state->master ?? null)) {
+            throw new \ResourceForbidden('only master can change game state');
+        }
     }
 
-    return $current_state;
+    // CAS: если версия не совпала — возвращаем текущее состояние без сохранения
+    if (!$is_new && (string)$old_version !== (string)$current_version) {
+        return $current_state;
+    }
+    file_put_contents($state_file, json_encode($new_state, \JSON_PRETTY_PRINT));
+    return $new_state;
 }
 
 function read_game_state(string $game_id): ?\stdClass {
@@ -67,8 +67,9 @@ function create_game(string $game_type): \stdClass {
         'state' => 'waiting',
         'master' => $peer,
         'players' => [(object)['id' => $peer, 'hand' => []]],
+        'version' => '',
     ];
-    $created_state = save_game_state($game_id, $initial_state);
+    $created_state = save_game_state_with_cas($game_id, $initial_state, null, false);
 
     return (object)[
         'game_id' => $game_id,
