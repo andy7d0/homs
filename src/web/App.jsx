@@ -3,7 +3,7 @@ import {useState, useEffect, useMemo} from 'react'
 
 import GamePage from './gamer/game.jsx'
 import SpashPage from './gamer/splash.jsx'
-import InitPage from './initiator/create.jsx'
+import InitPage from './initiator/user-page.jsx'
 import {getLoggedState, subscribe, setAuthToken} from 'azlib/common.mjs'
 import {api_get} from 'azlib/api.mjs'
 import {DEFAULT_ICON} from './cmn/icons.jsx'
