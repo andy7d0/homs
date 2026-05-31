@@ -3,8 +3,6 @@ import ReactMarkdown from 'react-markdown'
 import {DEFAULT_ICON} from 'web/cmn/icons.jsx'
 import VictorianButton from 'web/cmn/button.jsx'
 import {api_post} from 'azlib/api.mjs'
-import {set as setKV} from 'idb-keyval'
-import {customStore} from 'azlib/common.mjs'
 
 export default function GameCard() {
 	const {id} = useParams()
@@ -15,9 +13,6 @@ export default function GameCard() {
 
 	const handlePlay = async () => {
 		const result = await api_post('/ext/user/game~start', {game_type: id})
-		const store = await customStore()
-		await setKV(result.game_id
-			, { access_token: result.access_token, state: result.state }, store)
 		navigate(`/g/${result.game_id}`)
 	}
 

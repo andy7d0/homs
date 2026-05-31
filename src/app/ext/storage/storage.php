@@ -1,19 +1,7 @@
 <?php namespace az\storage;
 
-function save_game_state(string $game_id, string $access_token, \stdClass $new_state): \stdClass {
-    $games_dir = \az\settings\STORAGE . '/games';
+function save_game_state(string $game_id, \stdClass $new_state): \stdClass {
     $state_dir = \az\settings\STORAGE . '/state';
-
-    $game_file = $games_dir . '/' . \az\settings\normFileName($game_id) . '.json';
-    if (!file_exists($game_file)) {
-        throw new \ResourceNotFound('Game not found');
-    }
-
-    $game_data = json_decode(file_get_contents($game_file));
-    if ($game_data->access_token !== $access_token) {
-        throw new \ResourceForbidden('Invalid access token');
-    }
-
     $state_file = $state_dir . '/' . \az\settings\normFileName($game_id) . '.json';
 
     if (file_exists($state_file)) {
@@ -54,7 +42,6 @@ function create_game(string $game_type): \stdClass {
     }
 
     $game_id = $game_type . '_' . bin2hex(\random_bytes(16));
-    $access_token = bin2hex(\random_bytes(32));
 
     $game_file = $games_dir . '/' . \az\settings\normFileName($game_id) . '.json';
     $game_file_path = __DIR__ . '/../user/games-defaults/' . $game_type . '.php';
@@ -62,7 +49,6 @@ function create_game(string $game_type): \stdClass {
 
     $game_data = clone $game_defaults;
     $game_data->game_type = $game_type;
-    $game_data->access_token = $access_token;
     file_put_contents($game_file, json_encode($game_data, \JSON_PRETTY_PRINT));
 
     $ctx = \getRequestContext();
@@ -75,10 +61,9 @@ function create_game(string $game_type): \stdClass {
         'state' => 'waiting',
         'players' => [(object)['id' => $peer, 'hand' => []]],
     ];
-    $created_state = save_game_state($game_id, $access_token, $initial_state);
+    $created_state = save_game_state($game_id, $initial_state);
 
     return (object)[
-        'access_token' => $access_token,
         'game_id' => $game_id,
         'state' => $created_state,
     ];
