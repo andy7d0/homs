@@ -59,7 +59,7 @@ export default function PlayersPopup({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="players-popup-header">
-              Игроки
+              Детективы <span className="players-count" key={players.length}>{players.length}</span>
             </div>
 
             <PlayerList

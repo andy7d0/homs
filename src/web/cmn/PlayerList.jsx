@@ -9,7 +9,7 @@ const colors = [
 export default function PlayerList({ players, currentPlayerId, myPlayerId, masterId }) {
   return (
     <div className="players-popup-list">
-      {players.map((player) => (
+      {players.map((player, i) => (
         <div
           key={player.id}
           className={[
@@ -17,6 +17,7 @@ export default function PlayerList({ players, currentPlayerId, myPlayerId, maste
             player.id === myPlayerId ? "me" : "",
             player.id === currentPlayerId ? "current-turn" : ""
           ].filter(Boolean).join(" ")}
+          style={{ animationDelay: `${0.03 + i * 0.04}s` }}
         >
           <span className="rounded-icon player-avatar"
             style={{
