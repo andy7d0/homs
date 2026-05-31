@@ -218,7 +218,7 @@ const { onTouchStart, onTouchEnd } = useSwipe({
           </div>
         </div>
         <div className="waiting-players">
-          <div className="players-popup-header">Ожидание игроков</div>
+          <div className="players-popup-header">Ожидание детективов</div>
           <PlayerList
             players={gamePlayers}
             currentPlayerId={gameData?.currentTurn}
