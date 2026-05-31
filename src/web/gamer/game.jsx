@@ -78,6 +78,8 @@ export default function Game() {
     (p) => String(p.id) === String(myIdSafe)
   );
 
+  const isMaster = String(gameData?.master) === String(myIdSafe);
+
   function noCard() {
         setSelectedCard(null);
         setSelectedFrom(null);
@@ -223,10 +225,13 @@ const { onTouchStart, onTouchEnd } = useSwipe({
             players={gamePlayers}
             currentPlayerId={gameData?.currentTurn}
             myPlayerId={myIdSafe}
+            masterId={gameData?.master}
           />
-          <Button onClick={startInvestigation}>
-            Все в сборе
-          </Button>
+          {isMaster && (
+            <Button onClick={startInvestigation}>
+              Все в сборе
+            </Button>
+          )}
         </div>
       </div>
     );
@@ -268,17 +273,18 @@ const { onTouchStart, onTouchEnd } = useSwipe({
           players={gamePlayers}
           currentPlayerId={gamePlayers[gameData?.currentTurn || 0]?.id}
           myPlayerId={myIdSafe}
+          masterId={gameData?.master}
         />
 
         <CaseFileButton />
 
-        {!!gameTrash.length && <Button variant="green"
+        {!!gameTrash.length && isMaster && <Button variant="green"
           onClick={()=>{
             SelectCard('trash', gameTrash[0], 0)
           }}
         ><TrashBinIcon size={18} /></Button>}
 
-        <RulesPopup nickname={me.nickname} />
+        <RulesPopup nickname={me?.nickname} />
       </div>
 
       {/* СТОЛ */}
@@ -364,6 +370,7 @@ const { onTouchStart, onTouchEnd } = useSwipe({
 
       hasPrev={hasPrev}
       hasNext={hasNext}
+      isMaster={isMaster}
 
       onClose={noCard}
       onPrev={goPrev}

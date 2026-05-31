@@ -796,6 +796,22 @@
     will-change: transform;
 }
 
+.master-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+    background: #c6a44a;
+    border: 1px solid #a08030;
+    border-radius: 3px;
+    margin-left: 6px;
+    vertical-align: middle;
+}
+
 .rounded-icon {
     border-radius: 50%; /* Makes the icon rounded */
     overflow: hidden;

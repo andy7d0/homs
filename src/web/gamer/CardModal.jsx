@@ -11,6 +11,7 @@ export default function CardModal({
 
   hasPrev,
   hasNext,
+  isMaster,
 
   onClose,
   onPrev,
@@ -121,7 +122,7 @@ export default function CardModal({
             <IconArrowLeft />
           </Button>
 
-          {selectedFrom === "hand" && (
+          {selectedFrom === "hand" && isMaster && (
             <Button variant="wood"
               className="play-button"
               onClick={onPlay}

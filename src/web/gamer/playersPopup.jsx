@@ -8,7 +8,8 @@ import PlayerList from 'web/cmn/PlayerList.jsx';
 export default function PlayersPopup({
   players,
   currentPlayerId,
-  myPlayerId
+  myPlayerId,
+  masterId
 }) {
   const [open, setOpen] = useState(false);
 
@@ -17,6 +18,8 @@ export default function PlayersPopup({
   const currentPlayer = players.find(
     (p) => p.id === currentPlayerId
   );
+
+  const isMaster = String(currentPlayerId) === String(masterId);
 
   return (
     <>
@@ -32,6 +35,12 @@ export default function PlayersPopup({
         <span className="players-toggle-name">
           {currentPlayer?.nickname ?? "—"}
         </span>
+
+        {isMaster && (
+          <span className="master-badge">
+            M
+          </span>
+        )}
 
         <span className="corner tl" />
         <span className="corner tr" />
@@ -54,10 +63,11 @@ export default function PlayersPopup({
             </div>
 
             <PlayerList
-              players={players}
-              currentPlayerId={currentPlayerId}
-              myPlayerId={myPlayerId}
-            />
+                players={players}
+                currentPlayerId={currentPlayerId}
+                myPlayerId={myPlayerId}
+                masterId={masterId}
+              />
           </div>
         </div>
       )}

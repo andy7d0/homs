@@ -4,23 +4,29 @@ function save_game_state(string $game_id, \stdClass $new_state): \stdClass {
     $state_dir = \az\settings\STORAGE . '/state';
     $state_file = $state_dir . '/' . \az\settings\normFileName($game_id) . '.json';
 
-    if (file_exists($state_file)) {
-        $current_state = json_decode(file_get_contents($state_file));
-        $current_version = $current_state->version ?? 0;
-        $new_version = $new_state->version ?? 0;
-
-        if ($new_version === $current_version) {
-            $new_state->version = $current_version + 1;
-            file_put_contents($state_file, json_encode($new_state, \JSON_PRETTY_PRINT));
-            return $new_state;
-        }
-
-        return $current_state;
+    if (!file_exists($state_file)) {
+        throw new \ResourceNotFound('game state not found');
     }
 
-    $new_state->version = 1;
-    file_put_contents($state_file, json_encode($new_state, \JSON_PRETTY_PRINT));
-    return $new_state;
+    $current_state = json_decode(file_get_contents($state_file));
+
+    // Only master can change game state
+    $ctx = \getRequestContext();
+    $peer = $ctx['request']->header['x-peer'] ?? null;
+    if (!$peer || $peer !== ($current_state->master ?? null)) {
+        throw new \ResourceForbidden('only master can change game state');
+    }
+
+    $current_version = $current_state->version ?? 0;
+    $new_version = $new_state->version ?? 0;
+
+    if ($new_version === $current_version) {
+        $new_state->version = $current_version + 1;
+        file_put_contents($state_file, json_encode($new_state, \JSON_PRETTY_PRINT));
+        return $new_state;
+    }
+
+    return $current_state;
 }
 
 function read_game_state(string $game_id): ?\stdClass {
@@ -59,6 +65,7 @@ function create_game(string $game_type): \stdClass {
 
     $initial_state = (object)[
         'state' => 'waiting',
+        'master' => $peer,
         'players' => [(object)['id' => $peer, 'hand' => []]],
     ];
     $created_state = save_game_state($game_id, $initial_state);

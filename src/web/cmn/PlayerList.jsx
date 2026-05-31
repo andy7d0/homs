@@ -6,7 +6,7 @@ const colors = [
   "#FFBFBF", "#FFBFE6", "#D9BFFF", "#CFCBFF"
 ];
 
-export default function PlayerList({ players, currentPlayerId, myPlayerId }) {
+export default function PlayerList({ players, currentPlayerId, myPlayerId, masterId }) {
   return (
     <div className="players-popup-list">
       {players.map((player) => (
@@ -27,7 +27,12 @@ export default function PlayerList({ players, currentPlayerId, myPlayerId }) {
           ><Ava width="50" height="50" /></span>
 
           <div className="player-info">
-            <div className="player-name">{player.nickname}</div>
+            <div className="player-name">
+              {player.nickname}
+              {String(player.id) === String(masterId) && (
+                <span className="master-badge">M</span>
+              )}
+            </div>
           </div>
 
           {player.id === currentPlayerId && (
