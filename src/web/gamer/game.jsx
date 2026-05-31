@@ -2,6 +2,8 @@ import { useState, useRef, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { api_get } from 'azlib/api.mjs';
 
+import useSwipe from 'web/cmn/useSwipe.js';
+
 import CardModal from "./CardModal";
 import PlayersPopup from "./playersPopup.jsx";
 import RulesPopup from './rules.jsx'
@@ -254,39 +256,10 @@ const index = selectedCardMeta?.index ?? -1;
 const hasPrev = index > 0;
 const hasNext = index < list.length - 1;
 
-const swipeRef = useRef({
-  startX: 0,
-  startY: 0,
-  isSwiping: false,
+const { onTouchStart, onTouchEnd } = useSwipe({
+  onSwipeLeft: goNext,
+  onSwipeRight: goPrev,
 });
-
-const onTouchStart = (e) => {
-  const touch = e.touches ? e.touches[0] : e;
-
-  swipeRef.current.startX = touch.clientX;
-  swipeRef.current.startY = touch.clientY;
-  swipeRef.current.isSwiping = true;
-};
-
-const onTouchEnd = (e) => {
-  if (!swipeRef.current.isSwiping) return;
-
-  const touch = e.changedTouches ? e.changedTouches[0] : e;
-
-  const dx = touch.clientX - swipeRef.current.startX;
-  const dy = touch.clientY - swipeRef.current.startY;
-
-  swipeRef.current.isSwiping = false;
-
-  // игнорируем вертикальный свайп
-  if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
-
-  if (dx > 0) {
-    goPrev(); // 👉 свайп вправо
-  } else {
-    goNext(); // 👉 свайп влево
-  }
-};
 
 
   const [fadeIn, setFadeIn] = useState(false);
