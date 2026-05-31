@@ -1,4 +1,4 @@
-import round from 'locutus/php/math/round.js'
+import { round } from 'locutus/php/math/round'
 import {produce} from 'immer';
 
 Function.isFunction = obj => typeof obj === "function"

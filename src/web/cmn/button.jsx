@@ -1,4 +1,5 @@
 import { forwardRef } from "react";
+// oxlint-disable-next-line import/no-unassigned-import
 import "./button.css";
 
 const VictorianButton = forwardRef(

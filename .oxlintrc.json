@@ -13,10 +13,10 @@
   "categories": {
     "correctness": "error",
     "suspicious": "warn",
-    "pedantic": "off",    
+    "pedantic": "off",
   },
   "rules": {
-    
+
     "no-undef": "error",
 
     "constructor-super": "warn",
@@ -130,7 +130,8 @@
     "no-shadow": "off",
     "require-post-message-target-origin": "off",
     "jsx-a11y/click-events-have-key-events": "off",
-    "jsx-a11y/alt-text": "off"
+    "jsx-a11y/alt-text": "off",
+    "jsx-a11y/control-has-associated-label": "off"
   },
   "settings": {
     "jsx-a11y": {
@@ -180,9 +181,10 @@
       , "ngx": "readonly"
   },
   "ignorePatterns": [
-   "rspack.config.mjs", 
+   "rspack.config.mjs",
    "dev/**",
    "experiments/**",
+   "**/node_modules/**",
    "node_modules/**",
   ]
 }

@@ -26,7 +26,7 @@ pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/l
 
 /**
  * fool React and send change which set's controlled value
- * 
+ *
  */
 export function fakeEvent(name, value){ return {target:{type:'', name, value}} }
 
@@ -48,13 +48,13 @@ export function useLocalEditValue(value, transform) {
 /*
 	контролируемые компонены
 	получают состояние извне (могут не быть в дереве, т.е. поддерживают окна)
-	
+
 	невалидные значение надо где-то хранить локально
 	(т.е. есть локальное состояние)
 
-	регистрация возможна в процессе рендеринга, 
+	регистрация возможна в процессе рендеринга,
 	но для простой работы есть просто  get/set (и перерендеринг сверху вниз)
-	
+
 	тут проблема с компонентам, где ЛОКАЛЬНОЕ состояние может быть неполным
 	(например, дата)
 
@@ -83,13 +83,13 @@ export function useLocalEditValue(value, transform) {
 	валидаторы
 	в целом, неплохо, если валидатор возможен в самом контроле
 	это эквивалетното регистрации валидатора в контексте
-	т.е. примерно равно, по сути, 
+	т.е. примерно равно, по сути,
 	setValue + setValidator
 	но для простых случаев не нужно!
 
 	также, при записи в состояние контрол может выполнять преобразования
 	value -> text & text -> value
-	при этом если text не валидный, цикл не замкнут 
+	при этом если text не валидный, цикл не замкнут
 	и надо или выставлять Unchecked(text) и не нужно локальное состояние
 	или таки локальное
 
@@ -112,7 +112,7 @@ const NUMBER = window.Number;
  * ctrl+backspace ===> clear control (set to null)
  */
 function nullableSetKbd(event, props) {
-	if( 
+	if(
 		!props.readyOnly && !props.notnull
 		//event.which === 191  // event.which deprecated, event.code === 'Slash'
 		&& event.which === 8 // event.code === 'Backspace'
@@ -132,12 +132,12 @@ function nullableSetKbd(event, props) {
 	special rect 20x20 at top-right connet
 */
 function mouseInSpecRect(event) {
-	const p = mousePos(event) 
+	const p = mousePos(event)
 	const r = getXY(event.target)
-	return p.x < r.w && p.y>=0 && p.x >= r.w - 20 && p.y < 20; 
+	return p.x < r.w && p.y>=0 && p.x >= r.w - 20 && p.y < 20;
 }
 function nullableClick(event,props) {
-	if( 
+	if(
 		!props.readyOnly && !props.notnull
 		&& mouseInSpecRect(event)
 	) {
@@ -145,7 +145,7 @@ function nullableClick(event,props) {
 		event.preventDefault()
 		return false;
 	}
-	return true	
+	return true
 }
 
 function nullableProps(props) {
@@ -167,7 +167,7 @@ export function htmlProps({required, notnull, error, wide, ...props}
   if(props.width) style = {...style, width: props.width}
   if(style) style = {style}
 	const ret = {...props, ...style, ref: ref
-    , wide: wide?'':undefined 
+    , wide: wide?'':undefined
     , required:required?'':undefined
     , notnull:notnull?'':undefined
   }
@@ -212,13 +212,13 @@ export function Str ({ref, min,max,pattern,password,...props}) {
 		return props.onChange?.(fakeEvent(e.target.name, NUMBER.POSITIVE_INFINITY))
 	//valid
 	return props.onChange?.(fakeEvent(e.target.name, v))
-  }} 
+  }}
 />
 }
 
 export function StrHrefSubstitute({ref, template,ifEmpty,...props}) {
     if(props.readOnly)
-      return props.value? 
+      return props.value?
           <a {...htmlProps(props, ref, 'input')} href={template.replace('$$',props.value)} target="_blank">{props.value}</a>
           : (ifEmpty ?? '---')
     return <Str ref={ref} {...props} />
@@ -236,11 +236,11 @@ export function Text ({ref, resize,min,max,...props}) {
 	  //valid
 	  return props.onChange?.(fakeEvent(e.target.name, v))
   }
-  return props.readOnly? <pre {...htmlProps(props, ref, 'textarea')}>{localValue}</pre> 
+  return props.readOnly? <pre {...htmlProps(props, ref, 'textarea')}>{localValue}</pre>
       : (resize ?? true) ?
         <AutosizeTextarea {...htmlProps(props, ref)} {...nullableProps(props)} onChange={onChange}
         value={localValue} />
-      : <textarea {...htmlProps(props, ref)} {...nullableProps(props)} onChange={onChange} 
+      : <textarea {...htmlProps(props, ref)} {...nullableProps(props)} onChange={onChange}
         value={localValue}
         />
 }
@@ -272,7 +272,7 @@ export function Int ({ref, min,max,...props}) {
   	if(max !== undefined && +max < v)
   		return props.onChange?.(fakeEvent(e.target.name, NUMBER.POSITIVE_INFINITY))
       props.onChange?.(fakeEvent(e.target.name, v)) // set TYPED value
-  }} 
+  }}
 />}
 
 export function Year (ref, ...props) {
@@ -308,7 +308,7 @@ export function Number({ref, min,max,...props}) {
   		return props.onChange?.(fakeEvent(e.target.name, NUMBER.POSITIVE_INFINITY))
   	//valid
   	return props.onChange?.(fakeEvent(e.target.name, v))
-  }} 
+  }}
 />}
 
 
@@ -317,7 +317,7 @@ export function Date({ref, value, button, reserved, onClick, onChange, onBlur, m
 
   let myRef = useRef(null)
   let dlgRef = useRef(null)
- 
+
   min = relativeDate(min) // DATE!
   max = relativeDate(max) // DATE!
 
@@ -326,8 +326,8 @@ export function Date({ref, value, button, reserved, onClick, onChange, onBlur, m
   if(ref) ref.current = myRef.current
 
   return props.readOnly? <span input=''>{localValue}</span>
-      : <input-ext {...htmlProps(props, myRef)} 
-          value={localValue} 
+      : <input-ext {...htmlProps(props, myRef)}
+          value={localValue}
           reserved={reserved ?? (button?'2em':'')}
           onKeyDown={()=>dlgRef.current?.close()}
           onChange={(e)=>{
@@ -365,9 +365,9 @@ export function Date({ref, value, button, reserved, onClick, onChange, onBlur, m
         {/* eslint-disable-next-line click-events-have-key-events no-static-element-interactions */}
         {button && <span slot="buttons"
           onClick={()=>{
-            if(!props.readOnly && dlgRef.current) 
+            if(!props.readOnly && dlgRef.current)
               if(dlgRef.current.open) dlgRef.current.close();
-              else dlgRef.current.show(); 
+              else dlgRef.current.show();
           }}
         >C</span>}
         <dialog ref={dlgRef} style={{border: "none", padding: 0}}>
@@ -389,11 +389,11 @@ export function EndlessDate({ref, ...props}) {
     const endless_label = 'бессрочно'
     if(ref) ref.current = refC.current
     return <>
-      {!props.readOnly && <input type="checkbox" ref={refC} checked={endless} 
+      {!props.readOnly && <input type="checkbox" ref={refC} checked={endless}
         onChange={e=>{
           if(e.target.checked)
             props.onChange?.(fakeEvent(props.name, '3000-01-01'))
-          else 
+          else
             props.onChange?.(fakeEvent(props.name, ''))
         }}
       />}
@@ -407,14 +407,14 @@ export function Prompt({ref, name, value, onChange, onBlur
     , children, ...props}) {
   const trigger = children? applyEx(children,value,name)
         : applyPlaceholder(value, placeholder)
-  
+
   return props.readOnly? <span button='' ref={ref}>{trigger}</span>: <aligned-button ref={ref}
     onClick={async ()=>{
         if(readOnly) return;
         let n = await (multilne?prompt:promptBig)(caption, value, required)
         onChange?.(fakeEvent(name,n))
         onBlur?.(fakeEvent(name))
-    }} 
+    }}
     {...htmlProps(props)}>{trigger}</aligned-button>
 }
 
@@ -433,7 +433,7 @@ export function Popup ({ref, name, value, onChange, onBlur
   let decoded_value = applyEx(decode,value)
   return <PopupModal ref={ref}
             trigger={ trigger
-            	?? <aligned-button 
+            	?? <aligned-button
                           className="select"
                           readOnly={props.readOnly}
                           title={title}
@@ -458,14 +458,14 @@ export function Check ({ref, data, name, value, onChange, onBlur
   , readOnly, ...props}) {
   const options = data ?? [null,true];
   return <input {...htmlProps(props, ref)} type="checkbox" className="checkbox" name={name} disabled={readOnly}
-      checked={value!==options[0] && value!==null} 
+      checked={value!==options[0] && value!==null}
       onChange={(e) => { if(readOnly) return;
           onChange?.(fakeEvent(e.target.name,
               e.target.checked?
                 options[1] : options[0]
             ))
           onBlur?.(e)
-      }} 
+      }}
     />
 }
 
@@ -475,28 +475,28 @@ export function InlineSelect ({ref, data, name, value, onChange, onBlur
       {
         Object.entries(data)
         .filter(([k])=>k!=='') // skip empty val
-        .map( ([k,v]) => 
+        .map( ([k,v]) =>
             <aligned-button name={name} key={k} value={k}
-                  className={value === k? 'selected' : null} 
+                  className={value === k? 'selected' : null}
                   onClick={(e) => {
                     if(readOnly) return;
                     onChange?.(fakeEvent(e.target.name,
                         value===e.target.value?'':e.target.value
                       ))
                     onBlur?.(e)
-                  }} 
-            >{v}</aligned-button> 
+                  }}
+            >{v}</aligned-button>
         )
       }
     </span>
 }
 
-export function SelectButton ({ref, value, children, ...props}) { 
+export function SelectButton ({ref, value, children, ...props}) {
   return props.readOnly ? <span {...htmlProps(props, ref, 'input')} >{find_in_options(value, children)}</span>
   :
     //replace null <-> ''
    <select {...htmlProps(props, ref)}  className={classes('button', props.className)}
-    value={value??''}  
+    value={value??''}
     onChange={e=>{
       if(e.target.value === '')
             return props.onChange?.(fakeEvent(e.target.name, null))
@@ -506,12 +506,12 @@ export function SelectButton ({ref, value, children, ...props}) {
     >{children}</select>
 }
 
-export function Select({ref, value, children, ...props}) { 
+export function Select({ref, value, children, ...props}) {
   return props.readOnly ? <span {...htmlProps(props, ref, 'input')} >{find_in_options(value, children)}</span>
   :
   	//replace null <-> ''
-   <select {...htmlProps(props, ref)} 
-   	value={value??''}  
+   <select {...htmlProps(props, ref)}
+   	value={value??''}
    	onChange={e=>{
    		if(e.target.value === '')
             return props.onChange?.(fakeEvent(e.target.name, null))
@@ -521,8 +521,8 @@ export function Select({ref, value, children, ...props}) {
     >{children}</select>
 }
 
-export function SelectInt({ref, onChange, ...props}) { 
-  return <Select ref={ref} {...props} 
+export function SelectInt({ref, onChange, ...props}) {
+  return <Select ref={ref} {...props}
   onChange={(e)=>{
     onChange?.(fakeEvent(e.target.name, +e.target.value))
   }} />
@@ -560,7 +560,7 @@ export function SelectYesNoRU({ref, onChange, value
                onClick={(e) => {
                    onChange?.(fakeEvent(props.name,
                        e.target.dataset.value !== undefined ?
-                          Boolean(e.target.dataset.value) 
+                          Boolean(e.target.dataset.value)
                       : null
                    ))
                }}
@@ -579,7 +579,7 @@ export function SelectYesNoRU({ref, onChange, value
 
 /*
   how inlineSelect, Select etc deals with nulls?
-  they tooks their data form oject ({key: value}) 
+  they tooks their data form oject ({key: value})
   as this is for our enums only
   null is much more important than empty string
   so, convert
@@ -590,10 +590,10 @@ function find_in_options(value, options) {
   for(const c of options)
     if(Array.isArray(c)) {
       for(const ca of c)
-        if(ca.props.value === value) 
+        if(ca.props.value === value)
           return ca.props.children
     } else if(c.props !== undefined && c.props !== null &&
-        c.props.value === value) 
+        c.props.value === value)
       return c.props.children
   return ''
 }
@@ -620,7 +620,7 @@ function hex(arrayBuffer)
 export function readFileAsTypeHex(value) {
   return new Promise((resolve, reject)=>{
     const reader = new FileReader()
-    reader.onload = async () => { 
+    reader.onload = async () => {
         const ab = reader.result;
         const mtype = await fileTypeFromBuffer(ab)
         resolve([hex(ab),mtype?.mime])
@@ -634,7 +634,7 @@ export function readFileAsTypeHex(value) {
 function readFileAsTypeB64(value) {
   return new Promise((resolve, reject)=>{
     const reader = new FileReader()
-    reader.onload = async () => { 
+    reader.onload = async () => {
         const ab = reader.result;
         const mtype = await fileTypeFromBuffer(ab)
         resolve([await base64ArrayBuffer(ab),mtype?.mime])
@@ -657,7 +657,7 @@ export async function fileToJSON(value) {
 
 /**
  * value is a struct {
-  * filename, 
+  * filename,
   * filemime,
   * storage,
   * id (value or array)
@@ -669,8 +669,8 @@ export async function fileToJSON(value) {
  * new.files.usage point to files array (with own id) (how is it sorted?)
  * so, name is
  * files.<Usage> or files.<usage>.<id>
- * 
- * and url is 
+ *
+ * and url is
  * blob/<docid>/name
  * or
  * file/<storage>/<dataKey>/name
@@ -745,6 +745,7 @@ export function Pdf({value, name, readOnly, onChange, onBlur
                                    }
                                    const pdfDoc = pdfjs.getDocument(reader.result);
                                    const pdf = await pdfDoc.promise;
+                                   // oxlint-disable-next-line no-underscore-dangle
                                    const pages = pdf?._pdfInfo?.numPages;
                                    if(maxPages && pages > maxPages) {
                                        await alert(`Сформированный файл имеет более ${maxPages} страниц.
@@ -777,7 +778,7 @@ function FileLink() {
     и там иметь ссылку вида
       /blob/doc-key/unique-ref
 
-  отличаются они по наличию 
+  отличаются они по наличию
 
 */
 
@@ -792,7 +793,7 @@ function FileLink() {
 
 // export function FileLink({value, name, placeholder, fileName='file', children, ...props}) {
 //   const subsystem = useSubsystemApi().subsystem ?? '---'
-//   const url = !!value && 
+//   const url = !!value &&
 //     (storageID?
 //     `/blob/${subsystem}/${storageID}/${value.fileID}/${fileName}.${decodeType(value.fileType)}`
 //     :
@@ -829,16 +830,16 @@ export function ArrayCtl({ref, name, value, onChange, filter, sort, when, readOn
                 typeof filter === 'string'? ([_,v]) => !!getValueByPath(v,filter)
                 : filter ? ([_,v])=> !!filter(v)
                 : null
-  const fsort = sort === true? ([k])=>k : 
+  const fsort = sort === true? ([k])=>k :
               typeof sort === 'string'? ([_,v]) => getValueByPath(v,sort)
-              : sort? ([_,v])=> sort(v) 
+              : sort? ([_,v])=> sort(v)
               : null;
 
   let array = Object.entries(value??{});
 
   array = ffilter ? array.filter(ffilter) : array;
   array = fsort? array.toSorted(
-        (a,b)=>{a = fsort(a); b = fsort(b); return cmp(a,b); } 
+        (a,b)=>{a = fsort(a); b = fsort(b); return cmp(a,b); }
       )
       : array;
 
@@ -861,10 +862,10 @@ ArrayCtl.Item = ({children}) => {
 }
 
 /**
- * 
+ *
  *  element - control-like element, which returns data in onChange event as event.target.value
  *  prompt - modal function returns inserted data
- *  
+ *
  *  iserted data can be:
  *  { key: keyData } ==> inserts keyData as a key and true as a value
  *  { key: keyData, value: valueData} ==> inserts keyData as a key and valueData as a value
@@ -873,7 +874,7 @@ ArrayCtl.Item = ({children}) => {
  */
 ArrayCtl.Add = function({element, prompt, unique, uniqueMessage, small
       , max
-      , hookAdd // (defaultDoAdd, value_to_add) => void 
+      , hookAdd // (defaultDoAdd, value_to_add) => void
     , ...props}) {
   const actx = use(ArrayContext);
   const doAdd = useCallback(async (item)=>{
@@ -885,7 +886,7 @@ ArrayCtl.Add = function({element, prompt, unique, uniqueMessage, small
             if(uniqueMessage===true) await alert('Уже есть')
             else await uniqueMessage?.(item)
             return;
-          }         
+          }
         } else {
           const uf = Function.isFunction(unique)? ([k,v])=>unique(k,v)
                     : ([_,v])=>getValueByPath(v,unique)
@@ -904,23 +905,23 @@ ArrayCtl.Add = function({element, prompt, unique, uniqueMessage, small
           const val = item.value !== undefined? item.value : true; // true for map {key:true} i.e. emulated set
           actx.onChange(fakeEvent(actx.name, setter.object[item.key](val)(actx.value)))
         } else {
-          const val = item; 
+          const val = item;
           actx.onChange(fakeEvent(actx.name, setter.array.append(val)(actx.value)))
         }
       }
       await (hookAdd??((def,...a)=>def(...a))) (defaultDoAdd, item, actx)
   }, [actx, unique, uniqueMessage, hookAdd])
 
-  return !actx.readyOnly 
+  return !actx.readyOnly
     && (max === undefined || Object.keys(actx.value??[]).length < max)
     && (
       element?.({
           trigger: <aligned-button className={css.arrayAdd} small={htmlBool(small)} {...props} />
           , required: true
           , onChange: e=>{ doAdd(e.target.value) }
-        }) 
+        })
       ||
-      prompt && <aligned-button className={css.arrayAdd} small={htmlBool(small)} {...props} 
+      prompt && <aligned-button className={css.arrayAdd} small={htmlBool(small)} {...props}
         onClick={async ()=>{
           try{
             const item = await applyEx(prompt, actx)
@@ -973,7 +974,7 @@ ArrayCtl.Swap = function({small}) {
 
 ArrayCtl.Fallback = function({children}) {
   const actx = use(ArrayContext);
-  const length = actx.when? 
+  const length = actx.when?
         actx.value.filter(([k,v])=>actx.when(k,v))?.length
         : Object.keys(actx.value??{}).length
   return !length && children;
@@ -981,7 +982,7 @@ ArrayCtl.Fallback = function({children}) {
 
 ArrayCtl.NotEmpty = function({children}) {
   const actx = use(ArrayContext);
-  const length = actx.when? 
+  const length = actx.when?
         actx.value.filter(([k,v])=>actx.when(k,v))?.length
         : Object.keys(actx.value??{}).length
   return !!length && children;
@@ -995,7 +996,7 @@ ArrayCtl.Index = function({offset = 1, children}){
 }
 
 /*
-  чтобы разместить кнопки отдельно, надо вызвать 
+  чтобы разместить кнопки отдельно, надо вызвать
   <WithField name={array-name}>...</WithField>
 */
 
@@ -1015,7 +1016,7 @@ const taStyles = {
 export function AutosizeTextarea({ref, ...props}) {
   return <div style={{display: "grid", width:"100%"}} className="textarea">
           <textarea ref={ref} {...props} className=""
-            style={{...props.style, ...taStyles}} 
+            style={{...props.style, ...taStyles}}
           />
           <pre style={{...props.style, visibility: 'hidden', ...taStyles}}
           >{`${props.value??''} `}</pre>
@@ -1065,11 +1066,11 @@ function PromptDialog({caption, initial, props}) {
   return <>
       <header>{caption}</header>
       <input value={text}
-      onChange={e=>setText(e.target.value)} 
+      onChange={e=>setText(e.target.value)}
       onKeyDown={e=>{
-          if(e.keyCode === 13) 
+          if(e.keyCode === 13)
             later(0,text).then(close) //NOTE: defer resolves too early! so, wait in timer
-          }} 
+          }}
       autoComplete="off"
       {...props.inputProps}
       />
@@ -1109,13 +1110,13 @@ function PromptBigDialog({caption, initial, props}) {
   const [text,setText] = useState(initial||'')
   return <>
       <header>{caption}</header>
-      <AutosizeTextarea value={text} 
+      <AutosizeTextarea value={text}
       style={{width:"30em", maxWidth: "90vw"}}
-      onChange={e=>setText(e.target.value)} 
+      onChange={e=>setText(e.target.value)}
       onKeyDown={e=>{
-          if(e.keyCode === 13 && e.shiftKey) 
+          if(e.keyCode === 13 && e.shiftKey)
             later(0,text).then(close) //NOTE: defer resolves too early! so, wait in timer
-          }} 
+          }}
        {...props.inputProps}
       />
       <footer>
@@ -1130,7 +1131,7 @@ export function promptBig(caption, initial, props = {}) {
     props = { required: props }
   return globalShowModal(
     <div className={modalsCss.promptBox}>
-      <PromptBigDialog caption={caption} initial={initial} props={props} /> 
+      <PromptBigDialog caption={caption} initial={initial} props={props} />
     </div>
   )
   .catch(()=>null)

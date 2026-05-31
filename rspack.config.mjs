@@ -109,6 +109,10 @@ export default defineConfig({
         }
       },
       {
+        test: /\.css$/,
+        type: 'css/auto'
+      },
+      {
         test: /\.(jsx?|tsx?)$/,
         //exclude: /node_modules[\\/]core-js/,
         include: path.resolve(__dirname,'src/'),
@@ -191,6 +195,10 @@ export default defineConfig({
       , isPlainObject: [path.resolve(path.join(__dirname, 'src/azlib/helpers.mjs')), 'isPlainObject']
     }),
   ].filter(Boolean),
+
+  ignoreWarnings: [
+    { module: /node_modules[\\/]file-type/ }
+  ],
 
   optimization: {
     minimizer: [

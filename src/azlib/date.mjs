@@ -1,6 +1,6 @@
 
-export { default as date } from "locutus/php/datetime/date.js";
-export { default as strtotime} from 'locutus/php/datetime/strtotime.js';
+export { date } from "locutus/php/datetime/date";
+export { strtotime } from 'locutus/php/datetime/strtotime';
 
 
 //eslint-disable-next-line no-unused-vars

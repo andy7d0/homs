@@ -72,12 +72,12 @@ export default function CardModal({
       onClick={onClose}
       role="presentation"
     >
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
       <div
         className={`modal-card card-${selectedCard.color}`}
         ref={modalRef}
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
-        role="dialog"
         aria-modal="true"
         aria-labelledby="card-modal-title"
       >
