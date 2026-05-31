@@ -30,9 +30,7 @@ export default function Game() {
   const [selectedCardMeta, setSelectedCardMeta] = useState(null);
   const [flyingCard, setFlyingCard] = useState(null);
 
-  const [gamePlayers, setGamePlayers] = useState([]);
-  const [gameTable, setGameTable] = useState([]);
-  const [gameTrash, setGameTrash] = useState([]);
+
 
   const tableRef = useRef(null);
 
@@ -57,9 +55,6 @@ export default function Game() {
             const joined = await api_post('/ext/gamer/game-op~join', { game_id: gameId });
             if (cancelled) return;
             setGameData(joined);
-            if (joined?.players) setGamePlayers(joined.players);
-            if (joined?.table) setGameTable(joined.table);
-            if (joined?.trash) setGameTrash(joined.trash);
             setLoading(false);
             return;
           } catch (joinErr) {
@@ -73,9 +68,6 @@ export default function Game() {
         }
 
         setGameData(state);
-        if (state?.players) setGamePlayers(state.players);
-        if (state?.table) setGameTable(state.table);
-        if (state?.trash) setGameTrash(state.trash);
         setLoading(false);
       } catch (err) {
         console.error('Failed to load game:', err);
@@ -87,7 +79,7 @@ export default function Game() {
     return () => { cancelled = true; };
   }, [gameId]);
 
-  const me = gamePlayers.find(
+  const me = gameData?.players?.find(
     (p) => String(p.id) === String(myIdSafe)
   );
 
@@ -142,18 +134,14 @@ const handleFlyEnd = () => {
 
   const { card, index, ownerId } = flyingCard;
 
-  setGamePlayers(prev =>
-    prev.map(player => {
-      if (String(player.id) !== String(ownerId)) return player;
-
-      const newHand = [...player.hand];
-      newHand.splice(index, 1);
-
-      return { ...player, hand: newHand };
-    })
-  );
-
-  setGameTable(prev => [...prev, card]);
+  setGameData(prev => ({
+    ...prev,
+    players: prev.players?.map(p =>
+      String(p.id) !== String(ownerId) ? p
+        : { ...p, hand: p.hand?.toSpliced(index, 1) ?? [] }
+    ),
+    table: [...(prev.table ?? []), card]
+  }));
 
   setFlyingCard(null);
   noCard();
@@ -161,11 +149,11 @@ const handleFlyEnd = () => {
 
 const getCurrentList = () => {
   if (selectedFrom === "hand") {
-    const me = gamePlayers.find(p => String(p.id) === String(myIdSafe));
+    const me = gameData?.players?.find(p => String(p.id) === String(myIdSafe));
     return me?.hand || [];
   }
-  if (selectedFrom === "table") return gameTable;
-  if(selectedFrom === "trash") return gameTrash;
+  if (selectedFrom === "table") return gameData?.table ?? [];
+  if(selectedFrom === "trash") return gameData?.trash ?? [];
   return [];
 };
 
@@ -235,9 +223,6 @@ const { onTouchStart, onTouchEnd } = useSwipe({
         new_state: newState,
       });
       setGameData(result);
-      if (result?.players) setGamePlayers(result.players);
-      if (result?.table) setGameTable(result.table);
-      if (result?.trash) setGameTrash(result.trash);
     } catch (err) {
       console.error('Failed to start investigation:', err);
     }
@@ -255,7 +240,7 @@ const { onTouchStart, onTouchEnd } = useSwipe({
           </div>
         </div>
         <WaitingRoom
-          players={gamePlayers}
+          players={gameData?.players ?? []}
           currentPlayerId={gameData?.currentTurn}
           myPlayerId={myIdSafe}
           masterId={gameData?.master}
@@ -271,9 +256,9 @@ const { onTouchStart, onTouchEnd } = useSwipe({
   return (
     <GamePlay
       gameData={gameData}
-      gamePlayers={gamePlayers}
-      gameTable={gameTable}
-      gameTrash={gameTrash}
+      gamePlayers={gameData?.players ?? []}
+      gameTable={gameData?.table ?? []}
+      gameTrash={gameData?.trash ?? []}
       myIdSafe={myIdSafe}
       isMaster={isMaster}
       me={me}
