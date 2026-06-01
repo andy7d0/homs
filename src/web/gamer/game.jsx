@@ -69,7 +69,7 @@ export default function Game() {
           try {
             await mutateWithCAS('/ext/gamer/game-op~join', s => ({
               ...s,
-              players: [...(s.players ?? []), { id: myId, hand: [] }]
+              players: [...(s.players ?? []), { id: myId }]
             }), state);
             if (cancelled) return;
             setLoading(false);
@@ -132,13 +132,10 @@ export default function Game() {
 
   const isMaster = String(gameData?.master) === String(myIdSafe);
 
-const commitPlay = (card, index, ownerId) => {
+const commitPlay = (card, index, _ownerId) => {
   setGameData(prev => ({
     ...prev,
-    players: prev.players?.map(p =>
-      String(p.id) !== String(ownerId) ? p
-        : { ...p, hand: p.hand?.toSpliced(index, 1) ?? [] }
-    ),
+    line: prev.line?.toSpliced(index, 1) ?? [],
     table: [...(prev.table ?? []), card]
   }));
 };
@@ -163,14 +160,22 @@ const commitPlay = (card, index, ownerId) => {
     );
   }
 
+const LINE_SIZE = 5;
+
   const startInvestigation = async () => {
     if (!gameData) return;
     if (!await confirm('Все игроки в сборе? Начать расследование?')) return;
     try {
-      await mutateWithCAS('/ext/gamer/game-op~save', s => ({
-        ...s,
-        state: 'investigation'
-      }), gameData);
+      await mutateWithCAS('/ext/gamer/game-op~save', s => {
+        const dealt = (s.deck ?? []).slice(0, LINE_SIZE);
+        const rest = (s.deck ?? []).slice(LINE_SIZE);
+        return {
+          ...s,
+          state: 'investigation',
+          deck: rest,
+          line: dealt,
+        };
+      }, gameData);
     } catch (err) {
       console.error('Failed to start investigation:', err);
     }

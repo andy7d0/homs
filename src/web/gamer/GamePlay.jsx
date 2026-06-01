@@ -40,10 +40,7 @@ export default function GamePlay({
   }
 
   const getCurrentList = () => {
-    if (selectedFrom === "hand") {
-      const p = gameData?.players?.find(q => String(q.id) === String(myIdSafe));
-      return p?.hand || [];
-    }
+    if (selectedFrom === "line") return gameData?.line ?? [];
     if (selectedFrom === "table") return gameData?.table ?? [];
     if (selectedFrom === "trash") return gameData?.trash ?? [];
     return [];
@@ -71,7 +68,7 @@ export default function GamePlay({
   });
 
   const handlePlay = () => {
-    if (selectedFrom !== "hand" || !selectedCard || !selectedCardMeta) return;
+    if (selectedFrom !== "line" || !selectedCard || !selectedCardMeta) return;
 
     const { x, y, width, height, index } = selectedCardMeta;
     const tableRect = tableRef.current.getBoundingClientRect();
@@ -177,7 +174,7 @@ export default function GamePlay({
 
       {flyingCard && (
         <div
-          className={`flying-card card hand-card card-${flyingCard.card.color}`}
+          className={`flying-card card line-card card-${flyingCard.card.color}`}
           style={{
             left: flyingCard.x,
             top: flyingCard.y,
@@ -200,22 +197,22 @@ export default function GamePlay({
         </div>
       )}
 
-      {/* РУКА */}
-      <div className="hand-wrapper">
+      {/* ЛИНИЯ */}
+      <div className="line-wrapper">
         <WoodTexture />
-        <div className="hand-area">
-          {me?.hand?.length ? (
-            me.hand.map((card, i) => (
+        <div className="line-area">
+          {(gameData?.line ?? []).length ? (
+            gameData.line.map((card, i) => (
               <div
                 key={i}
-                className={`card hand-card card-${card.color}`}
+                className={`card line-card card-${card.color}`}
                 style={{
                   transform: `rotate(${(pseudoRandom(i) - 0.5) * 2 * 2}deg)
                     translate(${(pseudoRandom(i) - 0.5) * 2 * 3}px, ${(pseudoRandom(i) - 0.5) * 2 * 3}px)`
                 }}
                 onClick={(e) => {
                   const rect = e.currentTarget.getBoundingClientRect();
-                  SelectCard("hand", card, i, {
+                  SelectCard("line", card, i, {
                     x: rect.left,
                     y: rect.top,
                     width: rect.width,
@@ -227,7 +224,7 @@ export default function GamePlay({
               </div>
             ))
           ) : (
-            <div className="empty-hand">Нет карт</div>
+            <div className="empty-line">Нет карт</div>
           )}
         </div>
       </div>
