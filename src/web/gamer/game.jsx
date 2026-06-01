@@ -315,9 +315,6 @@ const { onTouchStart, onTouchEnd } = useSwipe({
   return (
     <GamePlay
       gameData={gameData}
-      gamePlayers={gameData?.players ?? []}
-      gameTable={gameData?.table ?? []}
-      gameTrash={gameData?.trash ?? []}
       myIdSafe={myIdSafe}
       isMaster={isMaster}
       me={me}

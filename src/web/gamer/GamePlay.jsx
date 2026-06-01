@@ -9,9 +9,6 @@ import HomsSvg from 'web/assets/homs.svg';
 
 export default function GamePlay({
   gameData,
-  gamePlayers,
-  gameTable,
-  gameTrash,
   myIdSafe,
   isMaster,
   me,
@@ -66,17 +63,17 @@ export default function GamePlay({
 
       <div className="players-panel">
         <PlayersPopup
-          players={gamePlayers}
-          currentPlayerId={gamePlayers[gameData?.currentTurn || 0]?.id}
+          players={gameData?.players ?? []}
+          currentPlayerId={(gameData?.players ?? [])[gameData?.currentTurn || 0]?.id}
           myPlayerId={myIdSafe}
           masterId={gameData?.master}
         />
 
         <CaseFileButton />
 
-        {!!gameTrash.length && isMaster && (
+        {!!(gameData?.trash ?? []).length && isMaster && (
           <Button variant="green"
-            onClick={() => onSelectCard('trash', gameTrash[0], 0)}
+            onClick={() => onSelectCard('trash', (gameData?.trash ?? [])[0], 0)}
           >
             <TrashBinIcon size={18} />
           </Button>
@@ -88,7 +85,7 @@ export default function GamePlay({
       {/* СТОЛ */}
       <div className="game-area">
         <div className="table-area" ref={tableRef}>
-          {gameTable.map((card, i) => (
+          {(gameData?.table ?? []).map((card, i) => (
             <div
               key={i}
               className={`card table-card card-${card.color}`}
