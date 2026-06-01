@@ -3,6 +3,7 @@
 return (object)[
   'title' => 'Отравление в ресторане',
   'info' => 'Кто отравил гостей?',
+  'difficulty' => 3,
   'description' => <<<'DESC'
 ## Инцидент
 

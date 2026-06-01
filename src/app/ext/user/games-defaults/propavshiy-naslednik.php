@@ -3,6 +3,7 @@
 return (object)[
   'title' => 'Пропавший наследник',
   'info' => 'Найдите пропавшего члена семьи',
+  'difficulty' => 4,
   'description' => <<<'DESC'
 ## Исчезновение
 

@@ -1,6 +1,7 @@
 import {useOutletContext, Link} from "react-router-dom"
 import {DEFAULT_ICON} from 'web/cmn/icons.jsx'
 import {Check, Paperclip} from 'lucide-react'
+import {Stars} from 'web/cmn/Stars.jsx'
 
 function hash(s) {
   let h = 0
@@ -152,8 +153,7 @@ export default function AviablePage() {
 						textTransform:'uppercase',
 						letterSpacing:'0.5px',
 					}}>
-						<Paperclip size={10} />
-						{g.key}
+						<Stars count={g.difficulty} size={10} />
 					</div>
 					<Link
 						to={`/aviable/${g.key}`}

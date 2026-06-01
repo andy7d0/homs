@@ -3,6 +3,7 @@
 return (object)[
   'title' => 'Сокровище пиратов',
   'info' => 'Карта сокровищ и предательство',
+  'difficulty' => 3,
   'description' => <<<'DESC'
 ## Карта найдена
 

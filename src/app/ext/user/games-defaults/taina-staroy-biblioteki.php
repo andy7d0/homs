@@ -3,6 +3,7 @@
 return (object)[
   'title' => 'Тайна старой библиотеки',
   'info' => 'Загадочное исчезновение книг',
+  'difficulty' => 4,
   'description' => <<<'DESC'
 ## Библиотека
 

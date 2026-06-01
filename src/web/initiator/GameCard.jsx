@@ -3,6 +3,7 @@ import ReactMarkdown from 'react-markdown'
 import {DEFAULT_ICON} from 'web/cmn/icons.jsx'
 import VictorianButton from 'web/cmn/button.jsx'
 import {api_post} from 'azlib/api.mjs'
+import {Stars} from 'web/cmn/Stars.jsx'
 
 export default function GameCard() {
 	const {id} = useParams()
@@ -43,6 +44,7 @@ export default function GameCard() {
 				/>
 				<div>
 					<div style={{fontSize:22, fontWeight:"bold"}}>{game.title}</div>
+					<Stars count={game.difficulty} size={14} />
 					<div style={{fontSize:16, fontStyle:'italic', color:'#aaa'}}>{game.info}</div>
 				</div>
 			</div>

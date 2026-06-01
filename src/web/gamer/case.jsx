@@ -3,6 +3,7 @@ import './case.css'
 
 import { useState } from "react";
 import ReactMarkdown from 'react-markdown';
+import {Stars} from 'web/cmn/Stars.jsx';
 
 export default function CaseFileButton({ gameData }) {
   const [open, setOpen] = useState(false);
@@ -33,6 +34,7 @@ export default function CaseFileButton({ gameData }) {
         title={title}
         info={info}
         description={description}
+        difficulty={gameData?.difficulty}
       />
     </>
   );
@@ -44,6 +46,7 @@ function CaseFilePopup({
   title = "CASE FILE",
   info = "",
   description = "",
+  difficulty,
 }) {
   if (!open) return null;
 
@@ -77,6 +80,7 @@ function CaseFilePopup({
           <h1>
             {title}
           </h1>
+          {difficulty && <Stars count={difficulty} size={16} />}
 
         </div>
 

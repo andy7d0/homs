@@ -3,6 +3,7 @@
 return (object)[
   'title' => 'Убийство в театре',
   'info' => 'Загадка сцены',
+  'difficulty' => 5,
   'description' => <<<'DESC'
 ## Трагедия на сцене
 

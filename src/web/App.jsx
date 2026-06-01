@@ -27,6 +27,7 @@ import "@fontsource/libre-baskerville/400.css";
 import "@fontsource/libre-baskerville/700.css";
 
 import VictorianButton from './cmn/button.jsx';
+import {Stars} from './cmn/Stars.jsx';
 
 import londonBg from 'web/assets/london.jpg';
 import homsGem from 'web/assets/homs-gem.svg?url';
@@ -128,8 +129,9 @@ function InitGameLink({ game }) {
 			<div style={{display:'flex', alignItems:'center', gap:12}} data-url={game.key}>
 				<img src={DEFAULT_ICON} alt="" style={{width:48, height:48, objectFit:'cover'}} />
 				<div>
-					<div style={{fontSize:18, fontWeight:"bold"}}>{game.key}</div>
-				</div>
+					<div style={{fontSize:18, fontWeight:"bold"}}>{game.title}</div>
+						<Stars count={game.difficulty} />
+					</div>
 			</div>
 		</div>
 	)

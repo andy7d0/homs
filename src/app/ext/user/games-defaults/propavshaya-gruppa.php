@@ -3,6 +3,7 @@
 return (object)[
   'title' => 'Пропавшая группа',
   'info' => 'Музыканты исчезли',
+  'difficulty' => 5,
   'description' => <<<'DESC'
 ## Исчезновение
 
