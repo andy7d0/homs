@@ -4,7 +4,6 @@ import { pseudoRandom, Logo, CardBack, WoodTexture, TrashBinIcon } from './gameA
 import CardModal from "./CardModal";
 import PlayersPopup from "./playersPopup.jsx";
 import RulesPopup from './rules.jsx';
-import Button from 'web/cmn/button.jsx';
 import VictorianButton from 'web/cmn/button.jsx';
 import CaseFileButton from './case.jsx';
 import HomsSvg from 'web/assets/homs.svg';
@@ -180,11 +179,16 @@ export default function GamePlay({
         <CaseFileButton gameData={gameData} />
 
         {!!(gameData?.trash ?? []).length && isMaster && (
-          <Button variant="green"
+          <button
+            className="players-toggle"
             onClick={() => SelectCard('trash', (gameData?.trash ?? [])[0], 0)}
           >
-            <TrashBinIcon size={18} />
-          </Button>
+            Сброс
+            <span className="corner tl" />
+            <span className="corner tr" />
+            <span className="corner bl" />
+            <span className="corner br" />
+          </button>
         )}
 
         <RulesPopup nickname={me?.nickname} />

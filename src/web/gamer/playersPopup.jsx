@@ -28,19 +28,7 @@ export default function PlayersPopup({
         className="players-toggle"
         onClick={() => setOpen((v) => !v)}
       >
-        <span className="players-toggle-label">
-          Ход:
-        </span>
-
-        <span className="players-toggle-name">
-          {currentPlayer?.nickname ?? "—"}
-        </span>
-
-        {isMaster && (
-          <span className="master-badge">
-            M
-          </span>
-        )}
+        Команда
 
         <span className="corner tl" />
         <span className="corner tr" />
