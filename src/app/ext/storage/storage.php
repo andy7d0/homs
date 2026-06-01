@@ -44,6 +44,14 @@ function read_game_state(string $game_id): ?\stdClass {
     return json_decode(file_get_contents($state_file));
 }
 
+function strip_correct_answers(array $questions): array {
+    return array_map(function($q) {
+        $q = clone $q;
+        unset($q->correct);
+        return $q;
+    }, $questions);
+}
+
 function create_game(string $game_type): \stdClass {
     $games_dir = \az\settings\STORAGE . '/games';
 
@@ -59,6 +67,7 @@ function create_game(string $game_type): \stdClass {
 
     $game_data = clone $game_defaults;
     $game_data->game_type = $game_type;
+    $game_data->questions = strip_correct_answers($game_data->questions ?? []);
     file_put_contents($game_file, json_encode($game_data, \JSON_PRETTY_PRINT));
 
     $ctx = \getRequestContext();
@@ -87,7 +96,7 @@ function create_game(string $game_type): \stdClass {
         'title' => $game_defaults->title ?? null,
         'info' => $game_defaults->info ?? null,
         'description' => $game_defaults->description ?? null,
-        'questions' => isset($game_defaults->questions) ? $game_defaults->questions : [],
+        'questions' => strip_correct_answers($game_defaults->questions ?? []),
     ];
     $created_state = save_game_state_with_cas($game_id, $initial_state, null, false);
 
