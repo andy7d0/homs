@@ -48,12 +48,44 @@ window.customElements.define("aligned-button", class extends HTMLElement {
         const shadow = this.attachShadow({ mode: "closed", delegatesFocus: true, cloneable: true  });
         const va = this.getAttribute('vertical-align') || 'center'; 
         const ha = this.getAttribute('align') || 'center';
-        shadow.innerHTML = `<button style="
-                        display: inline-flex;
-                        width: 100%;
-                        justify-content: ${ha};
-                        align-content: ${va};
-                    "><span><slot/></span></button>`
+        shadow.innerHTML = `<style>
+          button {
+            all: unset;
+            display: inline-flex;
+            width: 100%;
+            align-items: ${va};
+            justify-content: ${ha};
+            box-sizing: border-box;
+            font-family: var(--ab-font, inherit);
+            font-size: var(--ab-font-size, inherit);
+            font-weight: var(--ab-weight, inherit);
+            letter-spacing: var(--ab-letter, inherit);
+            color: var(--ab-color, inherit);
+            background: var(--ab-bg, transparent);
+            border: var(--ab-border, none);
+            border-radius: var(--ab-radius, 0);
+            padding: var(--ab-padding, 0);
+            box-shadow: var(--ab-shadow, none);
+            text-shadow: var(--ab-text-shadow, none);
+            cursor: var(--ab-cursor, pointer);
+            transition: var(--ab-transition, none);
+            user-select: none;
+            white-space: nowrap;
+            min-height: var(--ab-min-h, auto);
+            line-height: var(--ab-line-h, normal);
+          }
+          button:hover {
+            background: var(--ab-bg-hover, var(--ab-bg, transparent));
+            box-shadow: var(--ab-shadow-hover, var(--ab-shadow, none));
+            filter: var(--ab-filter-hover, none);
+            transform: var(--ab-transform-hover, none);
+          }
+          button:active {
+            transform: var(--ab-transform-active, none);
+            box-shadow: var(--ab-shadow-active, var(--ab-shadow, none));
+          }
+        </style>
+        <button><span><slot/></span></button>`
         this.input = shadow.querySelector('button');
     }
     get form() { return this.internals.form; }

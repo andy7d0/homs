@@ -148,15 +148,17 @@ export function useModals() {
 	    element = applyEx(element, close)
 
 		setOpen(<dialog style={popupStyle} 
-				className={className} 
+				className={classes(className, framed && css.PopupFrame)} 
 				ref={modalRefChanged}
 				closedby={closeBy}
 				onCancel={()=>close()}
 				>
 				{closeBox && <div className={css.closeBox} onClick={ ()=>close() }/>}
+				<div className={framed ? css.PopupFrameInner : undefined}>
 				<PopupFrameContext value={framed}>
 					<ModalContext value={close} children={element} />
 				</PopupFrameContext>
+				</div>
 			</dialog>			
 		)
 
