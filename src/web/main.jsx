@@ -16,16 +16,16 @@ import "azlib/date.mjs";
 import { Workbox } from 'workbox-window';
 
 // eslint-disable-next-line no-unassigned-import
-// import "@fontsource-variable/open-sans"; 
+// import "@fontsource-variable/open-sans";
 
 // eslint-disable-next-line no-unassigned-import
-// import "@fontsource-variable/montserrat"; 
+// import "@fontsource-variable/montserrat";
 
 // eslint-disable-next-line no-unassigned-import
 import './index.css';
 
 
-import {initPeerAndID} from 'azlib/common.mjs' 
+import {initPeerAndID} from 'azlib/common.mjs'
 import {GlobalModals} from 'azlib/components/modals'
 
 
@@ -36,6 +36,8 @@ import * as gitVersion from 'git-version';
 
 // eslint-disable-next-line no-unused-expressions
 //_R;
+
+console.log('before SW')
 
 if ('serviceWorker' in navigator) {
   const wb = new Workbox('/sw.js');
@@ -57,8 +59,8 @@ console.log(gitVersion)
 window.initialHash = window.location.hash
 
 if(window.location.pathname === '/' && window.location.search) {
-  console.log('need redirect', window.location)  
-  window.history.replaceState(null,'', 
+  console.log('need redirect', window.location)
+  window.history.replaceState(null,'',
         window.location.search.substr(1)
   );
 }
@@ -78,4 +80,3 @@ initPeerAndID()
     </StrictMode>
   );
 });
-

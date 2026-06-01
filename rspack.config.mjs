@@ -1,5 +1,6 @@
 // @ts-nocheck
 import path from 'node:path';
+import URL from 'node:url';
 import { execaSync } from 'execa';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from '@rspack/cli';
@@ -51,10 +52,12 @@ export default defineConfig({
         // `path` is optional
         path: '/',
         middleware: (req, res, next) => {
-          if(req.path === '/') return next();
-          if(req.path.startsWith('/app')) return next();
-          if(req.path.match(/[.]/)) return next();
-          let redir = `/?${req.originalUrl}` //`/?${req.path}`;
+          const parsedUrl = URL.parse(req.url);
+          const path = parsedUrl.pathname;
+          if(path === '/') return next();
+          if(path.startsWith('/app/')) return next();
+          if(path.match(/[.]/)) return next();
+          let redir = `/?${req.url}` //`/?${req.path}`;
           res.redirect(302, redir);
         },
       });

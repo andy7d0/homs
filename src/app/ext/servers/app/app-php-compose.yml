@@ -1,12 +1,12 @@
 services:
-  ext_app: 
-    build: 
+  ext_app:
+    build:
       context: ./src/app/ext/servers/app/php
       network: host
       args:
          S_UID: ${S_UID}
          S_GID: ${S_GID}
-    image: denver-ext_app
+    image: homs-ext_app
     user: ${S_UID}:${S_GID}
     restart: ${RESTART_MODE}
     # network_mode: "service:web"
@@ -17,5 +17,5 @@ services:
     volumes:
       - ${DIST}/app:/dist/app
       - /etc/timezone:/etc/timezone:ro
-      - ${WORKAREA}/data/denver:/var/denver
+      - ${WORKAREA}/data:/var/homs
     init: true

@@ -1,11 +1,11 @@
 #!/bin/sh
 
-echo '<<<<<<<<<<< install >>>>>>>>>>>' 
+echo '<<<<<<<<<<< install >>>>>>>>>>>'
 
 ./compose.sh down
 
-mkdir -p ../workarea/data/denver
-mkdir -p ../workarea/data/denver_ps
+mkdir -p ../workarea/data/homs
+mkdir -p ../workarea/data/homs_ps
 
 
 if [ -f ./docker-images/all.tar ]

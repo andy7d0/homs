@@ -50,7 +50,7 @@ export const API = {
 
 
 function JsonToParams(obj) {
-	if(obj !== undefined || obj === null) return '';
+	if(obj === undefined || obj === null) return '';
 	const ret = []
 	for(const i in obj) {
 		const n = encodeURIComponent(i)
@@ -101,11 +101,11 @@ function encodeValue(v) {
 	// escape all(!) special chars in prop name
 	// and convert them to pair start espaced-prop
 	// "prop": ==> escapedProp~
-	v = v.repace(/"":/g,"-~");
-	v = v.repace(/"((?:\\.|[^"\\])*)":/g,
-		(m,p)=>`${escapeGetStr(p).repace(/-/g,'%2D').repace(/[.]/g,'%2D')}~`)
+	v = v.replace(/"":/g,"-~");
+	v = v.replace(/"((?:\\.|[^"\\])*)":/g,
+		(m,p)=>`${escapeGetStr(p).replace(/-/g,'%2D').replace(/[.]/g,'%2D')}~`)
 	// convert strings to dot-prefixed seq "xxx" ==>  .xxx
-	v = v.repace(/"([^"]*)"/g,'.$1')
+	v = v.replace(/"([^"]*)"/g,'.$1')
 	return v
 		.replace(/{/g,'~')
 		.replace(/}/g,'.~')

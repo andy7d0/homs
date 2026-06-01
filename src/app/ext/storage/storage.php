@@ -7,6 +7,10 @@ function save_game_state_with_cas(
     bool $master_check = true
 ): \stdClass {
     $state_dir = \az\settings\STORAGE . '/state';
+    if (!is_dir($state_dir)) {
+        mkdir($state_dir, 0777, true);
+    }
+
     $state_file = $state_dir . '/' . \az\settings\normFileName($game_id) . '.json';
 
     $is_new = !file_exists($state_file);
@@ -67,7 +71,7 @@ function create_game(string $game_type): \stdClass {
         'state' => 'waiting',
         'master' => $peer,
         'players' => [(object)['id' => $peer, 'hand' => []]],
-        'version' => '',
+        'version' => '.',
     ];
     $created_state = save_game_state_with_cas($game_id, $initial_state, null, false);
 

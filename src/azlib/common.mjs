@@ -153,7 +153,7 @@ export function isLocalServer() {
 }
 
 export function isProdDomain() {
-  return hostname === 'denver.teramibit.fun'; // hardcoded, KISS
+  return hostname === 'homs.teramibit.fun'; // hardcoded, KISS
 }
 
 function isProdServer() {

@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "denver tables",
+      "name": "detective homs",
       "dependencies": {
         "@fontsource/cinzel": "^5.2.8",
         "@fontsource/cormorant-garamond": "^5.2.11",

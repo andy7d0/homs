@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import videoFile from "web/assets/splash-homs-c.mp4";
 import videoFileOut from "web/assets/splash-homs-out.mp4";
 
-const SplashVideo = ({ src, onClick, autoPlay = true, loop = true, muted = true, playsInline = true, controls = false }) => (
+const SplashVideo = ({ src, onClick, autoPlay = true, loop = true, muted = true, playsInline = true, controls = false, onEnded }) => (
   // oxlint-disable-next-line jsx_a11y/media-has-caption
   <video
     src={src}
@@ -13,6 +13,7 @@ const SplashVideo = ({ src, onClick, autoPlay = true, loop = true, muted = true,
     playsInline={playsInline}
     controls={controls}
     onClick={onClick}
+    onEnded={onEnded}
   />
 );
 
@@ -58,6 +59,7 @@ export default function SpashPage() {
   const handleOutroEnded = () => {
     setFadeOut(true);
     setTimeout(() => {
+      console.log('GO!')
       navigate(`/g/${b}/go`);
     }, 1200);
   };
