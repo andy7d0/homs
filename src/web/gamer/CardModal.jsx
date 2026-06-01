@@ -16,7 +16,7 @@ export default function CardModal({
   onClose,
   onPrev,
   onNext,
-  onPlay,
+  onTrash,
 
   onTouchStart,
   onTouchEnd
@@ -125,9 +125,9 @@ export default function CardModal({
           {selectedFrom === "line" && isMaster && (
             <Button variant="wood"
               className="play-button"
-              onClick={onPlay}
+              onClick={onTrash}
             >
-              Сделать ход
+              Сбросить эту
             </Button>
           )}
 

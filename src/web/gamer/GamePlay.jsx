@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { pseudoRandom, Logo, CardBack, WoodTexture, TrashBinIcon } from './gameAssets.jsx';
 
 import CardModal from "./CardModal";
@@ -13,16 +13,15 @@ export default function GamePlay({
   gameData,
   myIdSafe,
   isMaster,
-  onCommitPlay,
+  onCommitTrash,
 }) {
   const me = gameData?.players?.find(p => String(p.id) === String(myIdSafe));
 
   const [fadeIn, setFadeIn] = useState(false);
   useEffect(() => { setFadeIn(true); }, []);
 
-  const tableRef = useRef(null);
 
-  const [flyingCard, setFlyingCard] = useState(null);
+
   const [selectedCard, setSelectedCard] = useState(null);
   const [selectedFrom, setSelectedFrom] = useState(null);
   const [selectedCardMeta, setSelectedCardMeta] = useState(null);
@@ -67,36 +66,10 @@ export default function GamePlay({
     onSwipeRight: goPrev,
   });
 
-  const handlePlay = () => {
+  const handleTrash = () => {
     if (selectedFrom !== "line" || !selectedCard || !selectedCardMeta) return;
-
-    const { x, y, width, height, index } = selectedCardMeta;
-    const tableRect = tableRef.current.getBoundingClientRect();
-    const last = {
-      x: tableRect.left + tableRect.width / 2 - width / 2,
-      y: tableRect.top + tableRect.height / 2 - height / 2,
-    };
-
-    noCard();
-
-    setFlyingCard({
-      card: selectedCard,
-      x: last.x,
-      y: last.y,
-      width,
-      height,
-      deltaX: x - last.x,
-      deltaY: y - last.y,
-      index,
-      ownerId: myIdSafe,
-    });
-  };
-
-  const handleFlyEnd = () => {
-    if (!flyingCard) return;
-    const { card, index, ownerId } = flyingCard;
-    onCommitPlay(card, index, ownerId);
-    setFlyingCard(null);
+    const { index } = selectedCardMeta;
+    onCommitTrash(index);
     noCard();
   };
 
@@ -159,7 +132,7 @@ export default function GamePlay({
 
       {/* СТОЛ */}
       <div className="game-area">
-        <div className="table-area" ref={tableRef}>
+        <div className="table-area">
           {(gameData?.table ?? []).map((card, i) => (
             <div
               key={i}
@@ -175,31 +148,6 @@ export default function GamePlay({
           ))}
         </div>
       </div>
-
-      {flyingCard && (
-        <div
-          className={`flying-card card line-card card-${flyingCard.card.color}`}
-          style={{
-            left: flyingCard.x,
-            top: flyingCard.y,
-            width: flyingCard.width,
-            height: flyingCard.height,
-            transform: `translate(${flyingCard.deltaX}px, ${flyingCard.deltaY}px)`
-          }}
-          ref={(el) => {
-            if (!el) return;
-            requestAnimationFrame(() => {
-              el.style.transform = "translate(0, 0)";
-            });
-          }}
-          onTransitionEnd={(e) => {
-            if (e.propertyName !== "transform") return;
-            handleFlyEnd();
-          }}
-        >
-          {flyingCard.card.value}
-        </div>
-      )}
 
       {/* ЛИНИЯ */}
       <div className="line-wrapper">
@@ -244,7 +192,7 @@ export default function GamePlay({
         onClose={noCard}
         onPrev={goPrev}
         onNext={goNext}
-        onPlay={handlePlay}
+        onTrash={handleTrash}
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
       />
