@@ -18,19 +18,11 @@ import { Logo } from './gameAssets.jsx';
 
 export default function Game() {
   const { b: gameId } = useParams();
-  const [copied, setCopied] = useState(false);
   const [late, setLate] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [gameData, setGameData] = useState(null);
 
-  const [selectedCard, setSelectedCard] = useState(null);
-  const [selectedFrom, setSelectedFrom] = useState(null); // "hand" | "table"
-  const [selectedCardMeta, setSelectedCardMeta] = useState(null);
-
-
-
-  const tableRef = useRef(null);
   const myIdSafe = getPeerCode();
   const pollIntervalRef = useRef(null);
   const versionRef = useRef('');
@@ -144,18 +136,6 @@ export default function Game() {
 
   const isMaster = String(gameData?.master) === String(myIdSafe);
 
-  function noCard() {
-        setSelectedCard(null);
-        setSelectedFrom(null);
-        setSelectedCardMeta(null);
-  }
-
-  function SelectCard(list, card, index, props){
-          setSelectedCard(card);
-          setSelectedFrom(list);
-          setSelectedCardMeta({index, ...props});
-  }
-
 const commitPlay = (card, index, ownerId) => {
   setGameData(prev => ({
     ...prev,
@@ -167,50 +147,7 @@ const commitPlay = (card, index, ownerId) => {
   }));
 };
 
-const getCurrentList = () => {
-  if (selectedFrom === "hand") {
-    const me = gameData?.players?.find(p => String(p.id) === String(myIdSafe));
-    return me?.hand || [];
-  }
-  if (selectedFrom === "table") return gameData?.table ?? [];
-  if(selectedFrom === "trash") return gameData?.trash ?? [];
-  return [];
-};
 
-const go = (newIndex) => {
-  if (!selectedCardMeta) return;
-  const list = getCurrentList();
-  if (newIndex < 0) return;
-  if (newIndex >= list.length) return;
-  setSelectedCard(list[newIndex]);
-  setSelectedCardMeta(prev => ({
-    ...prev,
-    index: newIndex,
-  }));
-}
-
-const goPrev = () => go(selectedCardMeta.index - 1)
-const goNext = () => go(selectedCardMeta.index + 1)
-
-const list = getCurrentList();
-const index = selectedCardMeta?.index ?? -1;
-
-const hasPrev = index > 0;
-const hasNext = index < list.length - 1;
-
-
-
-
-  const handleCopyLink = () => {
-    navigator.clipboard.writeText(window.location.href);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const [fadeIn, setFadeIn] = useState(false);
-  useEffect(()=>{
-    setFadeIn(true)
-  },[])
 
   if (loading) return <div className="game-root"><div className="loading">Loading game...</div></div>;
 
@@ -256,12 +193,9 @@ const hasNext = index < list.length - 1;
         </div>
         <WaitingRoom
           players={gameData?.players ?? []}
-          currentPlayerId={gameData?.currentTurn}
           myPlayerId={myIdSafe}
           masterId={gameData?.master}
           isMaster={isMaster}
-          copied={copied}
-          onCopyLink={handleCopyLink}
           onStartInvestigation={startInvestigation}
         />
       </div>
@@ -274,18 +208,7 @@ const hasNext = index < list.length - 1;
       myIdSafe={myIdSafe}
       isMaster={isMaster}
       me={me}
-      selectedCard={selectedCard}
-      selectedFrom={selectedFrom}
-      selectedCardMeta={selectedCardMeta}
-      hasPrev={hasPrev}
-      hasNext={hasNext}
-      fadeIn={fadeIn}
-      onSelectCard={SelectCard}
-      onNoCard={noCard}
-      onGoPrev={goPrev}
-      onGoNext={goNext}
       onCommitPlay={commitPlay}
-      tableRef={tableRef}
     />
   );
 }

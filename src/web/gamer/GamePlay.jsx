@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { pseudoRandom, Logo, CardBack, WoodTexture, TrashBinIcon } from './gameAssets.jsx';
 
 import CardModal from "./CardModal";
@@ -14,25 +14,60 @@ export default function GamePlay({
   myIdSafe,
   isMaster,
   me,
-  selectedCard,
-  selectedFrom,
-  selectedCardMeta,
-  hasPrev,
-  hasNext,
-  fadeIn,
-  onSelectCard,
-  onNoCard,
-  onGoPrev,
-  onGoNext,
   onCommitPlay,
-  tableRef,
 }) {
-  const { onTouchStart, onTouchEnd } = useSwipe({
-    onSwipeLeft: onGoNext,
-    onSwipeRight: onGoPrev,
-  });
+  const [fadeIn, setFadeIn] = useState(false);
+  useEffect(() => { setFadeIn(true); }, []);
+
+  const tableRef = useRef(null);
 
   const [flyingCard, setFlyingCard] = useState(null);
+  const [selectedCard, setSelectedCard] = useState(null);
+  const [selectedFrom, setSelectedFrom] = useState(null);
+  const [selectedCardMeta, setSelectedCardMeta] = useState(null);
+
+  function noCard() {
+    setSelectedCard(null);
+    setSelectedFrom(null);
+    setSelectedCardMeta(null);
+  }
+
+  function SelectCard(list, card, index, props) {
+    setSelectedCard(card);
+    setSelectedFrom(list);
+    setSelectedCardMeta({ index, ...props });
+  }
+
+  const getCurrentList = () => {
+    if (selectedFrom === "hand") {
+      const p = gameData?.players?.find(q => String(q.id) === String(myIdSafe));
+      return p?.hand || [];
+    }
+    if (selectedFrom === "table") return gameData?.table ?? [];
+    if (selectedFrom === "trash") return gameData?.trash ?? [];
+    return [];
+  };
+
+  const go = (newIndex) => {
+    if (!selectedCardMeta) return;
+    const list = getCurrentList();
+    if (newIndex < 0 || newIndex >= list.length) return;
+    setSelectedCard(list[newIndex]);
+    setSelectedCardMeta(prev => ({ ...prev, index: newIndex }));
+  };
+
+  function goPrev() { go((selectedCardMeta?.index ?? -1) - 1); }
+  function goNext() { go((selectedCardMeta?.index ?? -1) + 1); }
+
+  const list = getCurrentList();
+  const index = selectedCardMeta?.index ?? -1;
+  const hasPrev = index > 0;
+  const hasNext = index < list.length - 1;
+
+  const { onTouchStart, onTouchEnd } = useSwipe({
+    onSwipeLeft: goNext,
+    onSwipeRight: goPrev,
+  });
 
   const handlePlay = () => {
     if (selectedFrom !== "hand" || !selectedCard || !selectedCardMeta) return;
@@ -44,7 +79,7 @@ export default function GamePlay({
       y: tableRect.top + tableRect.height / 2 - height / 2,
     };
 
-    onNoCard();
+    noCard();
 
     setFlyingCard({
       card: selectedCard,
@@ -64,7 +99,7 @@ export default function GamePlay({
     const { card, index, ownerId } = flyingCard;
     onCommitPlay(card, index, ownerId);
     setFlyingCard(null);
-    onNoCard();
+    noCard();
   };
 
   return (
@@ -111,7 +146,7 @@ export default function GamePlay({
 
         {!!(gameData?.trash ?? []).length && isMaster && (
           <Button variant="green"
-            onClick={() => onSelectCard('trash', (gameData?.trash ?? [])[0], 0)}
+            onClick={() => SelectCard('trash', (gameData?.trash ?? [])[0], 0)}
           >
             <TrashBinIcon size={18} />
           </Button>
@@ -131,7 +166,7 @@ export default function GamePlay({
                 transform: `rotate(${(pseudoRandom(i) - 0.5) * 2 * 5}deg)
                   translate(${(pseudoRandom(i) - 0.5) * 2 * 3}px, ${(pseudoRandom(i) - 0.5) * 2 * 3}px)`
               }}
-              onClick={() => onSelectCard("table", card, i)}
+              onClick={() => SelectCard("table", card, i)}
             >
               <div className="card-stamp">№{card.value}</div>
             </div>
@@ -179,7 +214,7 @@ export default function GamePlay({
                 }}
                 onClick={(e) => {
                   const rect = e.currentTarget.getBoundingClientRect();
-                  onSelectCard("hand", card, i, {
+                  SelectCard("hand", card, i, {
                     x: rect.left,
                     y: rect.top,
                     width: rect.width,
@@ -204,9 +239,9 @@ export default function GamePlay({
         hasPrev={hasPrev}
         hasNext={hasNext}
         isMaster={isMaster}
-        onClose={onNoCard}
-        onPrev={onGoPrev}
-        onNext={onGoNext}
+        onClose={noCard}
+        onPrev={goPrev}
+        onNext={goNext}
         onPlay={handlePlay}
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}

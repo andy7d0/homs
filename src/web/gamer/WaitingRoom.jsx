@@ -1,16 +1,21 @@
+import { useState } from "react";
 import PlayerList from 'web/cmn/PlayerList.jsx';
 import Button from 'web/cmn/button.jsx';
 
 export default function WaitingRoom({
   players,
-  currentPlayerId,
   myPlayerId,
   masterId,
   isMaster,
-  copied,
-  onCopyLink,
   onStartInvestigation,
 }) {
+  const [copied, setCopied] = useState(false);
+  const handleCopyLink = () => {
+    navigator.clipboard.writeText(window.location.href);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
   return (
     <>
       <div className="waiting-players">
@@ -18,14 +23,13 @@ export default function WaitingRoom({
 
         <PlayerList
           players={players}
-          currentPlayerId={currentPlayerId}
           myPlayerId={myPlayerId}
           masterId={masterId}
         />
 
         {isMaster && (
           <div className="master-actions">
-            <Button variant="gold" onClick={onCopyLink}>
+            <Button variant="gold" onClick={handleCopyLink}>
               {copied ? 'Скопировано!' : 'Копировать ссылку'}
             </Button>
             <Button onClick={onStartInvestigation}>
