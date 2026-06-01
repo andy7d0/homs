@@ -16,7 +16,7 @@ export default function AviablePage() {
 
 	if (!games) return <div>--- wait ---</div>
 
-	return <main style={{maxWidth:320, minWidth:320, width:'100vw', minHeight:'100vh', padding:'1em 0.5em 2em 0.5em', position:'relative', boxSizing:'border-box', margin:'0 auto', marginTop:'-1.5em',
+	return <main style={{maxWidth:320, minWidth:320, width:'100vw', minHeight:'100vh', padding:'1em 0.5em 2em 0.5em', position:'relative', boxSizing:'border-box', margin:'0 auto', 
 		background:`
 			repeating-linear-gradient(90deg, transparent 0px, transparent 1px, rgba(0,0,0,0.03) 1px, rgba(0,0,0,0.03) 2px),
 			repeating-linear-gradient(90deg, transparent 0px, transparent 5px, rgba(0,0,0,0.02) 5px, rgba(0,0,0,0.02) 7px, transparent 7px, transparent 12px, rgba(60,30,10,0.04) 12px, rgba(60,30,10,0.04) 13px),

@@ -61,7 +61,7 @@ function InitLayout() {
 		const myGamesArr = myGames ? Object.entries(myGames).map(([key, token]) => ({key, token})) : null
 		return (
 			<div style={appStyle}>
-				<br/><br/><br/>
+				<div style={{height:8}}/>
 				<div><center><h2>{auth.uinfo.login} — ваши игры</h2></center></div>
 				<br/>
 				<div style={{padding: '0 2em'}}>
@@ -84,9 +84,7 @@ function InitLayout() {
 	}
 
 	return (
-		<div style={appStyle}>
-			<br/><br/><br/>
-			<div/>
+		<div style={{...appStyle, paddingTop:8}}>
 			<Outlet context={context} />
 		</div>
 	);

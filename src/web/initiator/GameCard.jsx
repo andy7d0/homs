@@ -19,10 +19,15 @@ export default function GameCard() {
 	if (!game) return <div>--- wait ---</div>
 
 	return (
-	<main style={{maxWidth:500, minWidth:350, width:'100vw', minHeight:'100vh', padding:'1ex', position:'relative', boxSizing:'border-box'}}>
-		<VictorianButton onClick={() => navigate('/aviable')} variant="green" style={{marginBottom:16}}>
-			← К списку игр
-		</VictorianButton>
+	<main style={{maxWidth:500, minWidth:350, width:'100vw', minHeight:'100vh', padding:'0 4px 1ex', position:'relative', boxSizing:'border-box'}}>
+		<div style={{display:'flex', gap:8, marginBottom:8}}>
+			<VictorianButton onClick={() => navigate('/aviable')} variant="green" style={{flex:1, textAlign:'center'}}>
+				← К списку игр
+			</VictorianButton>
+			<VictorianButton onClick={handlePlay} style={{flex:1, textAlign:'center'}}>
+				Играть
+			</VictorianButton>
+		</div>
 
 			<div style={{
 				display:'flex', gap:16, marginBottom:0,
@@ -64,11 +69,6 @@ export default function GameCard() {
 				<ReactMarkdown>{game.description || ''}</ReactMarkdown>
 			</div>
 
-			<div style={{display:'flex', justifyContent:'center', marginTop:24}}>
-				<VictorianButton onClick={handlePlay}>
-					Играть
-				</VictorianButton>
-			</div>
 		</main>
 	)
 }
