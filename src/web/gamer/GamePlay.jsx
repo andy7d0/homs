@@ -1,10 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import { pseudoRandom, Logo, CardBack, WoodTexture, TrashBinIcon } from './gameAssets.jsx';
 
 import CardModal from "./CardModal";
 import PlayersPopup from "./playersPopup.jsx";
 import RulesPopup from './rules.jsx';
 import Button from 'web/cmn/button.jsx';
+import VictorianButton from 'web/cmn/button.jsx';
 import CaseFileButton from './case.jsx';
 import HomsSvg from 'web/assets/homs.svg';
 import useSwipe from 'web/cmn/useSwipe.js';
@@ -14,14 +15,18 @@ export default function GamePlay({
   myIdSafe,
   isMaster,
   onCommitTrash,
+  onAnswerQuestions,
 }) {
   const me = gameData?.players?.find(p => String(p.id) === String(myIdSafe));
 
   const [fadeIn, setFadeIn] = useState(false);
   useEffect(() => { setFadeIn(true); }, []);
 
+  const lineRef = useRef(null);
+  const tableRef = useRef(null);
 
-
+  const [flyingCards, setFlyingCards] = useState(null);
+  const flyDoneRef = useRef(false);
   const [selectedCard, setSelectedCard] = useState(null);
   const [selectedFrom, setSelectedFrom] = useState(null);
   const [selectedCardMeta, setSelectedCardMeta] = useState(null);
@@ -68,9 +73,62 @@ export default function GamePlay({
 
   const handleTrash = () => {
     if (selectedFrom !== "line" || !selectedCard || !selectedCardMeta) return;
-    const { index } = selectedCardMeta;
-    onCommitTrash(index);
+    const trashIndex = selectedCardMeta.index;
+    const line = gameData?.line ?? [];
+    const lineEl = lineRef.current;
+    const tableEl = tableRef.current;
+    if (!lineEl || !tableEl) return;
+
+    const cardEls = lineEl.querySelectorAll('.line-card');
+    const tableRect = tableEl.getBoundingClientRect();
+
+    const flights = [];
+    line.forEach((card, i) => {
+      const el = cardEls[i];
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const destKey = i === trashIndex ? 'trash' : 'table';
+      flights.push({
+        card,
+        key: i,
+        destKey,
+        x: rect.left,
+        y: rect.top,
+        width: rect.width,
+        height: rect.height,
+        deltaX: 0,
+        deltaY: 0,
+      });
+    });
+
+    // Calculate destinations
+    const tableCX = tableRect.left + tableRect.width / 2;
+    const tableCY = tableRect.top + tableRect.height / 2;
+    flights.forEach((f, i) => {
+      if (f.destKey === 'table') {
+        const dx = tableCX - f.width / 2 + (pseudoRandom(i) - 0.5) * 20;
+        const dy = tableCY - f.height / 2 + (pseudoRandom(i + 100) - 0.5) * 20;
+        f.deltaX = dx - f.x;
+        f.deltaY = dy - f.y;
+      } else {
+        // trash: fly up-right corner
+        f.deltaX = window.innerWidth - f.x - f.width;
+        f.deltaY = -f.y - 80;
+      }
+    });
+
     noCard();
+    flyDoneRef.current = false;
+    setFlyingCards(flights);
+  };
+
+  const handleFlyEnd = () => {
+    if (flyDoneRef.current) return;
+    flyDoneRef.current = true;
+    if (!flyingCards) return;
+    const trashIndex = flyingCards.find(f => f.destKey === 'trash')?.key;
+    setFlyingCards(null);
+    if (trashIndex != null) onCommitTrash(trashIndex);
   };
 
   return (
@@ -101,7 +159,9 @@ export default function GamePlay({
               }}
             ><CardBack /></div>
           ))}
-          <div className="deck-count">{(gameData?.deck || []).length}</div>
+          {(gameData?.deck || []).length > 0 && (
+            <div className="deck-count">{(gameData?.deck || []).length}</div>
+          )}
         </div>
       </div>
 
@@ -132,7 +192,7 @@ export default function GamePlay({
 
       {/* СТОЛ */}
       <div className="game-area">
-        <div className="table-area">
+        <div className="table-area" ref={tableRef}>
           {(gameData?.table ?? []).map((card, i) => (
             <div
               key={i}
@@ -149,10 +209,41 @@ export default function GamePlay({
         </div>
       </div>
 
+      {flyingCards && (
+        <>
+          {flyingCards.map((f) => (
+            <div
+              key={f.key}
+              className={`flying-card card line-card card-${f.card.color}`}
+              style={{
+                left: f.x,
+                top: f.y,
+                width: f.width,
+                height: f.height,
+                transform: `translate(${f.deltaX}px, ${f.deltaY}px)`,
+                transitionDelay: `${f.key * 50}ms`,
+              }}
+              ref={(el) => {
+                if (!el) return;
+                requestAnimationFrame(() => {
+                  el.style.transform = "translate(0, 0)";
+                });
+              }}
+              onTransitionEnd={(e) => {
+                if (e.propertyName !== "transform") return;
+                handleFlyEnd();
+              }}
+            >
+              <div className="card-stamp">№{f.card.value}</div>
+            </div>
+          ))}
+        </>
+      )}
+
       {/* ЛИНИЯ */}
       <div className="line-wrapper">
         <WoodTexture />
-        <div className="line-area">
+        <div className="line-area" ref={lineRef} style={flyingCards ? { visibility: 'hidden' } : undefined}>
           {(gameData?.line ?? []).length ? (
             gameData.line.map((card, i) => (
               <div
@@ -175,6 +266,12 @@ export default function GamePlay({
                 <div className="card-stamp">№{card.value}</div>
               </div>
             ))
+          ) : !(gameData?.deck ?? []).length && onAnswerQuestions ? (
+            <div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
+              <VictorianButton variant="green" onClick={onAnswerQuestions}>
+                Ответить на вопросы
+              </VictorianButton>
+            </div>
           ) : (
             <div className="empty-line">Нет карт</div>
           )}

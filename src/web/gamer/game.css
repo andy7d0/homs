@@ -335,6 +335,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
+    margin-top: 4px;
 }
 
 .table-area {
@@ -343,13 +344,14 @@
     width: 100%;
     max-width: 400px;
 
-    height: 400px;
+    height: 420px;
     max-height: 100%;
 
     display: grid;
-    grid-template-columns: repeat(auto-fill, 60px);
+    grid-template-columns: repeat(4, 60px);
     gap: 6px;
     justify-content: center;
+    align-content: start;
 
     padding: 8px;
     border-radius: 24px;

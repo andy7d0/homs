@@ -13,7 +13,9 @@
 
   gap: 0;
 
-  border-radius: 16px;
+  padding: 4px 8px;
+
+  border-radius: 10px;
 
   border:
     1px solid rgba(120,80,40,0.35);
@@ -108,10 +110,9 @@
     "Cinzel",
     serif;
 
-  font-size: 9px;
-  letter-spacing: 1.8px;
+  font-size: 10px;
+  letter-spacing: 1px;
 
-  font-size: 14px;
   font-weight: 600;
 
   color:

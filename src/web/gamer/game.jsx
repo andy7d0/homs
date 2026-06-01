@@ -192,6 +192,18 @@ const commitTrash = (index) => {
     }
   };
 
+  const answerQuestions = async () => {
+    if (!gameData) return;
+    try {
+      await mutateWithCAS('/ext/gamer/game-op~save', s => ({
+        ...s,
+        state: 'answering',
+      }), gameData);
+    } catch (err) {
+      console.error('Failed to start answering:', err);
+    }
+  };
+
   if (gameData?.state === 'waiting') {
     return (
       <div className="game-root">
@@ -220,6 +232,7 @@ const commitTrash = (index) => {
       myIdSafe={myIdSafe}
       isMaster={isMaster}
       onCommitTrash={commitTrash}
+      onAnswerQuestions={answerQuestions}
     />
   );
 }
