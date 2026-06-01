@@ -23,10 +23,6 @@ export default function CaseFileButton({ gameData }) {
           CASE FILE
         </span>
 
-        <span className="case-trigger-number">
-          {title}
-        </span>
-
       </button>
 
       {/* POPUP */}
@@ -81,12 +77,6 @@ function CaseFilePopup({
           <h1>
             {title}
           </h1>
-
-          {info && (
-            <div className="case-meta">
-              {info}
-            </div>
-          )}
 
         </div>
 

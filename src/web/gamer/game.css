@@ -203,8 +203,20 @@
 /* 👥 ПАНЕЛЬ ИГРОКОВ */
 /* ===================== */
 
+.game-case-title {
+    width: 100%;
+    text-align: left;
+    padding: 20px 16px 0;
+    font-family: "Cormorant Garamond", serif;
+    font-size: 24px;
+    font-weight: 600;
+    color: #F5E7D0;
+    text-shadow: 0 1px 6px rgba(0,0,0,0.3);
+    line-height: 1.2;
+}
+
 .players-panel {
-    margin-top: 54px;
+    margin-top: 12px;
 
     display: flex;
     flex-wrap: wrap; /* 👈 перенос строк */

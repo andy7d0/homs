@@ -132,6 +132,10 @@ export default function GamePlay({
         </div>
       </div>
 
+      <div className="game-case-title">
+        {gameData?.title}
+      </div>
+
       <div className="players-panel">
         <PlayersPopup
           players={gameData?.players ?? []}
