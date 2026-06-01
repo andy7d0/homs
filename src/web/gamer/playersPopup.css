@@ -52,6 +52,21 @@
     filter 0.18s ease;
 }
 
+.players-toggle.wine {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255,255,255,0.16),
+      rgba(255,255,255,0.04)
+    ),
+    linear-gradient(
+      180deg,
+      #8E4B4B,
+      #7A3E3E 60%,
+      #612E2E
+    );
+}
+
 /* внутренняя рамка */
 .players-toggle::before {
   content: "";

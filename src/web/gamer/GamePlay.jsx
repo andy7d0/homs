@@ -178,9 +178,9 @@ export default function GamePlay({
 
         <CaseFileButton gameData={gameData} />
 
-        {!!(gameData?.trash ?? []).length && isMaster && (
+        {!!(gameData?.trash ?? []).length  && (
           <button
-            className="players-toggle"
+            className="players-toggle wine"
             onClick={() => SelectCard('trash', (gameData?.trash ?? [])[0], 0)}
           >
             Сброс

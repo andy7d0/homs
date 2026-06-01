@@ -134,23 +134,25 @@ export default function Game() {
 
 const LINE_SIZE = 5;
 
-const commitTrash = (index) => {
-  setGameData(prev => {
-    const line = prev.line ?? [];
-    const card = line[index];
-    const rest = line.filter((_, i) => i !== index);
-
-    const dealt = (prev.deck ?? []).slice(0, LINE_SIZE);
-    const deck = (prev.deck ?? []).slice(LINE_SIZE);
-
-    return {
-      ...prev,
-      deck,
-      trash: [...(prev.trash ?? []), card],
-      table: [...(prev.table ?? []), ...rest],
-      line: dealt,
-    };
-  });
+const commitTrash = async (index) => {
+  try {
+    await mutateWithCAS('/ext/gamer/game-op~save', s => {
+      const line = s.line ?? [];
+      const card = line[index];
+      const rest = line.filter((_, i) => i !== index);
+      const dealt = (s.deck ?? []).slice(0, LINE_SIZE);
+      const deck = (s.deck ?? []).slice(LINE_SIZE);
+      return {
+        ...s,
+        deck,
+        trash: [...(s.trash ?? []), card],
+        table: [...(s.table ?? []), ...rest],
+        line: dealt,
+      };
+    }, gameData);
+  } catch (err) {
+    console.error('Failed to commit trash:', err);
+  }
 };
 
 
