@@ -1,0 +1,285 @@
+/* ========================= */
+/* 🎩 QUESTIONS OVERLAY     */
+/* ========================= */
+
+.questions-root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  padding: 24px 16px;
+  box-sizing: border-box;
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(0,0,0,0.75) 0%,
+      rgba(30,15,5,0.85) 100%
+    );
+
+  color: #f7f1e7;
+  font-family: "Libre Baskerville", serif;
+
+  animation: fadeIn 0.3s ease;
+}
+
+/* ========================= */
+/* HEADER                    */
+/* ========================= */
+
+.questions-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 560px;
+  margin-bottom: 12px;
+}
+
+.questions-label {
+  font-family: "Cinzel", serif;
+  font-size: 14px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #c4a56e;
+}
+
+.questions-counter {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 18px;
+  color: #a08960;
+}
+
+/* ========================= */
+/* PROGRESS DOTS              */
+/* ========================= */
+
+.questions-progress {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.questions-progress-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+  transition: background 0.2s, transform 0.2s;
+}
+
+.questions-progress-dot.active {
+  background: #c4a56e;
+  transform: scale(1.3);
+}
+
+.questions-progress-dot.done {
+  background: #6a8f6a;
+}
+
+/* ========================= */
+/* QUESTION CARD              */
+/* ========================= */
+
+.questions-card {
+  width: 100%;
+  max-width: 560px;
+  padding: 28px 24px;
+  border-radius: 16px;
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255,255,255,0.1),
+      rgba(255,255,255,0.03)
+    ),
+    #ECE1C8;
+
+  border: 1px solid rgba(90,60,30,0.35);
+  box-shadow:
+    0 16px 48px rgba(0,0,0,0.4),
+    inset 0 1px 0 rgba(255,255,255,0.2);
+}
+
+.questions-text {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #2A1A0A;
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+/* ========================= */
+/* OPTIONS                    */
+/* ========================= */
+
+.questions-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.questions-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(90,60,30,0.2);
+  background: rgba(255,255,255,0.05);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: left;
+  color: #3d2a16;
+  font-family: "Libre Baskerville", serif;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.questions-option:hover {
+  background: rgba(255,255,255,0.15);
+  border-color: rgba(90,60,30,0.4);
+  transform: translateY(-1px);
+}
+
+.questions-option.selected {
+  background: rgba(139,90,43,0.25);
+  border-color: rgba(139,90,43,0.6);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.15),
+    0 2px 8px rgba(0,0,0,0.1);
+}
+
+.questions-option-letter {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(90,60,30,0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Cinzel", serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: #5a3d1e;
+}
+
+.questions-option.selected .questions-option-letter {
+  background: #8B5A2B;
+  color: #f7f1e7;
+}
+
+/* ========================= */
+/* NAVIGATION                 */
+/* ========================= */
+
+.questions-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: 560px;
+  margin-top: 24px;
+  gap: 12px;
+}
+
+/* ========================= */
+/* RESULTS                    */
+/* ========================= */
+
+.questions-score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 16px 0 28px;
+}
+
+.questions-score-number {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 72px;
+  font-weight: 600;
+  line-height: 1;
+  color: #c4a56e;
+  text-shadow: 0 2px 12px rgba(0,0,0,0.3);
+}
+
+.questions-score-label {
+  font-family: "Cinzel", serif;
+  font-size: 16px;
+  letter-spacing: 2px;
+  color: #a08960;
+}
+
+.questions-results-list {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.questions-result-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(196,165,110,0.15);
+  background: rgba(255,255,255,0.04);
+}
+
+.questions-result-item.correct {
+  background: rgba(100,160,100,0.12);
+  border-color: rgba(100,160,100,0.25);
+}
+
+.questions-result-item.wrong {
+  background: rgba(180,80,80,0.12);
+  border-color: rgba(180,80,80,0.25);
+}
+
+.questions-result-number {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(196,165,110,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Cinzel", serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: #c4a56e;
+}
+
+.questions-result-number.correct {
+  background: rgba(80,160,80,0.2);
+  color: #6fcf6f;
+}
+
+.questions-result-number.wrong {
+  background: rgba(180,60,60,0.2);
+  color: #e06060;
+}
+
+.questions-result-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.questions-result-text {
+  font-size: 14px;
+  color: #ccc;
+  margin-bottom: 4px;
+  line-height: 1.3;
+}
+
+.questions-result-answer {
+  font-size: 15px;
+  color: #f7f1e7;
+  font-weight: 600;
+}

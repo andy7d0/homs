@@ -6,6 +6,7 @@ import PlayersPopup from "./playersPopup.jsx";
 import RulesPopup from './rules.jsx';
 import VictorianButton from 'web/cmn/button.jsx';
 import CaseFileButton from './case.jsx';
+import Questions from './Questions.jsx';
 import HomsSvg from 'web/assets/homs.svg';
 import useSwipe from 'web/cmn/useSwipe.js';
 
@@ -15,6 +16,10 @@ export default function GamePlay({
   isMaster,
   onCommitTrash,
   onAnswerQuestions,
+  onAnswerQuestion,
+  onGoToQuestion,
+  onFinishQuestions,
+  onNavigate,
 }) {
   const me = gameData?.players?.find(p => String(p.id) === String(myIdSafe));
 
@@ -29,6 +34,9 @@ export default function GamePlay({
   const [selectedCard, setSelectedCard] = useState(null);
   const [selectedFrom, setSelectedFrom] = useState(null);
   const [selectedCardMeta, setSelectedCardMeta] = useState(null);
+
+  const isAnswering = gameData?.state === 'answering';
+  const isDone = gameData?.state === 'done';
 
   function noCard() {
     setSelectedCard(null);
@@ -69,6 +77,62 @@ export default function GamePlay({
     onSwipeLeft: goNext,
     onSwipeRight: goPrev,
   });
+
+  // Early returns AFTER all hooks — must not be before any hook call
+  if (isAnswering) {
+    const questions = gameData?.questions ?? [];
+    if (questions.length === 0) return <div className="game-root"><div className="loading">Нет вопросов</div></div>;
+    return <Questions questions={questions} initialQuestion={gameData.currentQuestion ?? 0} initialAnswers={gameData.answers ?? []} onAnswer={onAnswerQuestion} onGoToQuestion={onGoToQuestion} onFinish={onFinishQuestions} />;
+  }
+
+  if (isDone) {
+    const questions = gameData?.questions ?? [];
+    const checkResults = gameData?.checkResults;
+    const correctCount = gameData?.correctCount;
+
+    return (
+      <div className="game-root" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', padding: '24px 16px', boxSizing: 'border-box' }}>
+        <div style={{ fontFamily: '"Cormorant Garamond", serif', fontSize: 28, color: '#f7f1e7', textAlign: 'center', marginBottom: 16 }}>
+          Расследование завершено
+        </div>
+
+        {checkResults && (
+          <div style={{ marginBottom: 24, textAlign: 'center' }}>
+            <div style={{ fontFamily: '"Cormorant Garamond", serif', fontSize: 64, fontWeight: 600, color: '#c4a56e', lineHeight: 1 }}>
+              {correctCount}
+            </div>
+            <div style={{ fontFamily: '"Cinzel", serif', fontSize: 16, letterSpacing: 2, color: '#a08960' }}>
+              из {questions.length}
+            </div>
+          </div>
+        )}
+
+        {checkResults && questions.length > 0 && (
+          <div style={{ width: '100%', maxWidth: 560, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {questions.map((q, i) => {
+              const isCorrect = checkResults[i]?.correct;
+              return (
+                <div key={i} className={`questions-result-item ${isCorrect ? 'correct' : 'wrong'}`}>
+                  <div className={`questions-result-number ${isCorrect ? 'correct' : 'wrong'}`}>
+                    {isCorrect ? '✓' : '✗'}
+                  </div>
+                  <div className="questions-result-content">
+                    <div className="questions-result-text">{q.text}</div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        <div style={{ marginTop: 24 }}>
+          <VictorianButton variant="gold" onClick={() => onNavigate('/')}>
+            Начать заново
+          </VictorianButton>
+        </div>
+      </div>
+    );
+  }
 
   const handleTrash = () => {
     if (selectedFrom !== "line" || !selectedCard || !selectedCardMeta) return;

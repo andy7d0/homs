@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { api_get, api_post } from 'azlib/api.mjs';
 import { getPeerCode, getGlobalUniqueCode } from 'azlib/common.mjs';
 
@@ -18,6 +18,7 @@ import { Logo } from './gameAssets.jsx';
 
 export default function Game() {
   const { b: gameId } = useParams();
+  const navigate = useNavigate();
   const [late, setLate] = useState(false);
 
   const [loading, setLoading] = useState(true);
@@ -200,9 +201,65 @@ const commitTrash = async (index) => {
       await mutateWithCAS('/ext/gamer/game-op~save', s => ({
         ...s,
         state: 'answering',
+        currentQuestion: 0,
+        answers: [],
       }), gameData);
     } catch (err) {
       console.error('Failed to start answering:', err);
+    }
+  };
+
+  const answerQuestion = async (questionIndex, optionIndex) => {
+    if (!gameData) return;
+    try {
+      await mutateWithCAS('/ext/gamer/game-op~save', s => {
+        const answers = [...(s.answers ?? [])];
+        answers[questionIndex] = optionIndex;
+        return { ...s, answers };
+      }, gameData);
+    } catch (err) {
+      console.error('Failed to save answer:', err);
+    }
+  };
+
+  const goToQuestion = async (questionIndex) => {
+    if (!gameData) return;
+    try {
+      await mutateWithCAS('/ext/gamer/game-op~save', s => ({
+        ...s,
+        currentQuestion: questionIndex,
+      }), gameData);
+    } catch (err) {
+      console.error('Failed to go to question:', err);
+    }
+  };
+
+  const checkAnswers = async (answers) => {
+    if (!gameId || !answers) return null;
+    try {
+      const result = await api_post('/ext/gamer/game-check~check', {
+        game_id: gameId,
+        answers: answers,
+      });
+      return result;
+    } catch (err) {
+      console.error('Failed to check answers:', err);
+      return null;
+    }
+  };
+
+  const finishQuestions = async (answers) => {
+    if (!gameData) return;
+    const checkResult = await checkAnswers(answers);
+    try {
+      await mutateWithCAS('/ext/gamer/game-op~save', s => ({
+        ...s,
+        state: 'done',
+        checkResults: checkResult?.results ?? null,
+        correctCount: checkResult?.correct_count ?? null,
+      }), gameData);
+    } catch (err) {
+      console.error('Failed to finish questions:', err);
     }
   };
 
@@ -235,6 +292,10 @@ const commitTrash = async (index) => {
       isMaster={isMaster}
       onCommitTrash={commitTrash}
       onAnswerQuestions={answerQuestions}
+      onAnswerQuestion={answerQuestion}
+      onGoToQuestion={goToQuestion}
+      onFinishQuestions={finishQuestions}
+      onNavigate={navigate}
     />
   );
 }
