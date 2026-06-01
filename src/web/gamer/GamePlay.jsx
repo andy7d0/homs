@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { pseudoRandom, Logo, CardBack, WoodTexture, TrashBinIcon } from './gameAssets.jsx';
 
 import CardModal from "./CardModal";
@@ -6,6 +7,7 @@ import RulesPopup from './rules.jsx';
 import Button from 'web/cmn/button.jsx';
 import CaseFileButton from './case.jsx';
 import HomsSvg from 'web/assets/homs.svg';
+import useSwipe from 'web/cmn/useSwipe.js';
 
 export default function GamePlay({
   gameData,
@@ -18,17 +20,53 @@ export default function GamePlay({
   hasPrev,
   hasNext,
   fadeIn,
-  flyingCard,
   onSelectCard,
   onNoCard,
-  onPlayCard,
   onGoPrev,
   onGoNext,
-  onTouchStart,
-  onTouchEnd,
-  onFlyEnd,
+  onCommitPlay,
   tableRef,
 }) {
+  const { onTouchStart, onTouchEnd } = useSwipe({
+    onSwipeLeft: onGoNext,
+    onSwipeRight: onGoPrev,
+  });
+
+  const [flyingCard, setFlyingCard] = useState(null);
+
+  const handlePlay = () => {
+    if (selectedFrom !== "hand" || !selectedCard || !selectedCardMeta) return;
+
+    const { x, y, width, height, index } = selectedCardMeta;
+    const tableRect = tableRef.current.getBoundingClientRect();
+    const last = {
+      x: tableRect.left + tableRect.width / 2 - width / 2,
+      y: tableRect.top + tableRect.height / 2 - height / 2,
+    };
+
+    onNoCard();
+
+    setFlyingCard({
+      card: selectedCard,
+      x: last.x,
+      y: last.y,
+      width,
+      height,
+      deltaX: x - last.x,
+      deltaY: y - last.y,
+      index,
+      ownerId: myIdSafe,
+    });
+  };
+
+  const handleFlyEnd = () => {
+    if (!flyingCard) return;
+    const { card, index, ownerId } = flyingCard;
+    onCommitPlay(card, index, ownerId);
+    setFlyingCard(null);
+    onNoCard();
+  };
+
   return (
     <div className="game-root"
       style={{
@@ -119,7 +157,7 @@ export default function GamePlay({
           }}
           onTransitionEnd={(e) => {
             if (e.propertyName !== "transform") return;
-            onFlyEnd();
+            handleFlyEnd();
           }}
         >
           {flyingCard.card.value}
@@ -169,7 +207,7 @@ export default function GamePlay({
         onClose={onNoCard}
         onPrev={onGoPrev}
         onNext={onGoNext}
-        onPlay={onPlayCard}
+        onPlay={handlePlay}
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
       />

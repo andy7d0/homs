@@ -3,7 +3,6 @@ import { useParams } from "react-router-dom";
 import { api_get, api_post } from 'azlib/api.mjs';
 import { getPeerCode, getGlobalUniqueCode } from 'azlib/common.mjs';
 
-import useSwipe from 'web/cmn/useSwipe.js';
 import { confirm } from 'azlib/components/controls.jsx';
 
 import WaitingRoom from './WaitingRoom.jsx';
@@ -28,7 +27,6 @@ export default function Game() {
   const [selectedCard, setSelectedCard] = useState(null);
   const [selectedFrom, setSelectedFrom] = useState(null); // "hand" | "table"
   const [selectedCardMeta, setSelectedCardMeta] = useState(null);
-  const [flyingCard, setFlyingCard] = useState(null);
 
 
 
@@ -158,43 +156,7 @@ export default function Game() {
           setSelectedCardMeta({index, ...props});
   }
 
-const playCard = () => {
-  if (selectedFrom !== "hand" || !selectedCard || !selectedCardMeta) return;
-
-  const cardToPlay = selectedCard;
-  const { x, y, width, height, index } = selectedCardMeta;
-
-  const tableRect = tableRef.current.getBoundingClientRect();
-
-  const last = {
-    x: tableRect.left + tableRect.width / 2 - width / 2,
-    y: tableRect.top + tableRect.height / 2 - height / 2,
-  };
-
-  // 👉 INVERT (разница)
-  const deltaX = x - last.x;
-  const deltaY = y - last.y;
-
-  noCard();
-
-  setFlyingCard({
-    card: cardToPlay,
-    x: last.x,
-    y: last.y,
-    width,
-    height,
-    deltaX,
-    deltaY,
-    index,
-    ownerId: myIdSafe
-  });
-};
-
-const handleFlyEnd = () => {
-  if (!flyingCard) return;
-
-  const { card, index, ownerId } = flyingCard;
-
+const commitPlay = (card, index, ownerId) => {
   setGameData(prev => ({
     ...prev,
     players: prev.players?.map(p =>
@@ -203,9 +165,6 @@ const handleFlyEnd = () => {
     ),
     table: [...(prev.table ?? []), card]
   }));
-
-  setFlyingCard(null);
-  noCard();
 };
 
 const getCurrentList = () => {
@@ -239,10 +198,7 @@ const index = selectedCardMeta?.index ?? -1;
 const hasPrev = index > 0;
 const hasNext = index < list.length - 1;
 
-const { onTouchStart, onTouchEnd } = useSwipe({
-  onSwipeLeft: goNext,
-  onSwipeRight: goPrev,
-});
+
 
 
   const handleCopyLink = () => {
@@ -324,15 +280,11 @@ const { onTouchStart, onTouchEnd } = useSwipe({
       hasPrev={hasPrev}
       hasNext={hasNext}
       fadeIn={fadeIn}
-      flyingCard={flyingCard}
       onSelectCard={SelectCard}
       onNoCard={noCard}
-      onPlayCard={playCard}
       onGoPrev={goPrev}
       onGoNext={goNext}
-      onTouchStart={onTouchStart}
-      onTouchEnd={onTouchEnd}
-      onFlyEnd={handleFlyEnd}
+      onCommitPlay={commitPlay}
       tableRef={tableRef}
     />
   );
