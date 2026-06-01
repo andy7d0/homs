@@ -140,7 +140,7 @@ export default function GamePlay({
           masterId={gameData?.master}
         />
 
-        <CaseFileButton />
+        <CaseFileButton gameData={gameData} />
 
         {!!(gameData?.trash ?? []).length && isMaster && (
           <Button variant="green"

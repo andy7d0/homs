@@ -2,9 +2,14 @@
 import './case.css'
 
 import { useState } from "react";
+import ReactMarkdown from 'react-markdown';
 
-export default function CaseFileButton() {
+export default function CaseFileButton({ gameData }) {
   const [open, setOpen] = useState(false);
+
+  const title = gameData?.title ?? "CASE FILE";
+  const description = gameData?.description ?? "";
+  const info = gameData?.info ?? "";
 
   return (
     <>
@@ -19,7 +24,7 @@ export default function CaseFileButton() {
         </span>
 
         <span className="case-trigger-number">
-          № 047
+          {title}
         </span>
 
       </button>
@@ -29,19 +34,10 @@ export default function CaseFileButton() {
       <CaseFilePopup
         open={open}
         onClose={() => setOpen(false)}
-        caseNumber="047"
-        title="The Missing Sapphire"
-      >
-        <p>
-          Inspector notes indicate that the suspect
-          was last seen near Baker Street shortly
-          before midnight.
-        </p>
-
-        <p>
-          Further investigation is required.
-        </p>
-      </CaseFilePopup>
+        title={title}
+        info={info}
+        description={description}
+      />
     </>
   );
 }
@@ -49,9 +45,9 @@ export default function CaseFileButton() {
 function CaseFilePopup({
   open,
   onClose,
-  caseNumber = "047",
-  title = "The Missing Sapphire",
-  children
+  title = "CASE FILE",
+  info = "",
+  description = "",
 }) {
   if (!open) return null;
 
@@ -79,27 +75,29 @@ function CaseFilePopup({
         <div className="case-header">
 
           <div className="case-label">
-            CASE FILE №
-          </div>
-
-          <div className="case-number">
-            {caseNumber}
+            CASE FILE
           </div>
 
           <h1>
             {title}
           </h1>
 
-          <div className="case-meta">
-            Scotland Yard Archives
-          </div>
+          {info && (
+            <div className="case-meta">
+              {info}
+            </div>
+          )}
 
         </div>
 
         {/* CONTENT */}
 
         <div className="case-content">
-          {children}
+          {description ? (
+            <ReactMarkdown>{description}</ReactMarkdown>
+          ) : (
+            <p>No description available.</p>
+          )}
         </div>
 
         {/* FOOTER */}
