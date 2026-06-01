@@ -14,7 +14,7 @@ export default function Questions({ questions, initialQuestion, initialAnswers, 
     }
     return base;
   });
-  const [showResult, setShowResult] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const question = questions[current];
   const isLast = current === questions.length - 1;
@@ -43,18 +43,10 @@ export default function Questions({ questions, initialQuestion, initialAnswers, 
     onGoToQuestion(prev);
   }
 
-  function handleSubmit() {
-    setShowResult(true);
-  }
-
-  if (showResult) {
-    return (
-      <Results
-        questions={questions}
-        answers={answers}
-        onFinish={() => onFinish(answers)}
-      />
-    );
+  async function handleSubmit() {
+    if (submitting) return;
+    setSubmitting(true);
+    await onFinish(answers);
   }
 
   return (
@@ -106,9 +98,9 @@ export default function Questions({ questions, initialQuestion, initialAnswers, 
           <VictorianButton
             variant="gold"
             onClick={handleSubmit}
-            disabled={!allAnswered}
+            disabled={!allAnswered || submitting}
           >
-            Завершить
+            {submitting ? 'Проверяем...' : 'Завершить'}
           </VictorianButton>
         ) : (
           <VictorianButton
@@ -119,36 +111,6 @@ export default function Questions({ questions, initialQuestion, initialAnswers, 
             Далее
           </VictorianButton>
         )}
-      </div>
-    </div>
-  );
-}
-
-function Results({ questions, answers, onFinish }) {
-  return (
-    <div className="questions-root">
-      <div className="questions-header">
-        <div className="questions-label">ВАШИ ОТВЕТЫ</div>
-      </div>
-
-      <div className="questions-results-list">
-        {questions.map((q, i) => (
-          <div key={i} className="questions-result-item">
-            <div className="questions-result-number">{i + 1}</div>
-            <div className="questions-result-content">
-              <div className="questions-result-text">{q.text}</div>
-              <div className="questions-result-answer">
-                {answers[i] !== null ? q.options[answers[i]] : '—'}
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="questions-nav" style={{ justifyContent: 'center' }}>
-        <VictorianButton variant="green" onClick={onFinish}>
-          Завершить расследование
-        </VictorianButton>
       </div>
     </div>
   );

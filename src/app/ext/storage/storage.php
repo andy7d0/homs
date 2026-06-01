@@ -89,6 +89,7 @@ function create_game(string $game_type): \stdClass {
         'state' => 'waiting',
         'master' => $peer,
         'players' => [(object)['id' => $peer, 'hand' => []]],
+        'game_type' => $game_type,
         'deck' => $deck,
         'table' => [],
         'trash' => [],

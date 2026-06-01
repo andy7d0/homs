@@ -283,3 +283,16 @@
   color: #f7f1e7;
   font-weight: 600;
 }
+
+.questions-result-answer.wrong {
+  text-decoration: line-through;
+  text-decoration-color: #e06060;
+  color: rgba(224, 96, 96, 0.7);
+}
+
+.questions-result-correct {
+  font-size: 14px;
+  color: #6fcf6f;
+  font-weight: 600;
+  margin-top: 2px;
+}

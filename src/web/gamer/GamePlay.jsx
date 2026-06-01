@@ -7,6 +7,8 @@ import RulesPopup from './rules.jsx';
 import VictorianButton from 'web/cmn/button.jsx';
 import CaseFileButton from './case.jsx';
 import Questions from './Questions.jsx';
+// oxlint-disable-next-line import/no-unassigned-import
+import './questions.css';
 import HomsSvg from 'web/assets/homs.svg';
 import useSwipe from 'web/cmn/useSwipe.js';
 
@@ -91,26 +93,18 @@ export default function GamePlay({
     const correctCount = gameData?.correctCount;
 
     return (
-      <div className="game-root" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', padding: '24px 16px', boxSizing: 'border-box' }}>
-        <div style={{ fontFamily: '"Cormorant Garamond", serif', fontSize: 28, color: '#f7f1e7', textAlign: 'center', marginBottom: 16 }}>
-          Расследование завершено
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', padding: '24px 16px', boxSizing: 'border-box', background: 'linear-gradient(180deg, rgba(0,0,0,0.75) 0%, rgba(30,15,5,0.85) 100%)', color: '#f7f1e7' }}>
+        <div style={{ fontFamily: '"Cormorant Garamond", serif', fontSize: 28, textAlign: 'center', marginBottom: 24 }}>
+          Ваши результаты
         </div>
-
-        {checkResults && (
-          <div style={{ marginBottom: 24, textAlign: 'center' }}>
-            <div style={{ fontFamily: '"Cormorant Garamond", serif', fontSize: 64, fontWeight: 600, color: '#c4a56e', lineHeight: 1 }}>
-              {correctCount}
-            </div>
-            <div style={{ fontFamily: '"Cinzel", serif', fontSize: 16, letterSpacing: 2, color: '#a08960' }}>
-              из {questions.length}
-            </div>
-          </div>
-        )}
 
         {checkResults && questions.length > 0 && (
           <div style={{ width: '100%', maxWidth: 560, display: 'flex', flexDirection: 'column', gap: 8 }}>
             {questions.map((q, i) => {
-              const isCorrect = checkResults[i]?.correct;
+              const r = checkResults[i];
+              const isCorrect = r?.correct;
+              const userAnswer = gameData?.answers?.[i];
+              const correctOptions = r?.correct_options ?? [];
               return (
                 <div key={i} className={`questions-result-item ${isCorrect ? 'correct' : 'wrong'}`}>
                   <div className={`questions-result-number ${isCorrect ? 'correct' : 'wrong'}`}>
@@ -118,6 +112,16 @@ export default function GamePlay({
                   </div>
                   <div className="questions-result-content">
                     <div className="questions-result-text">{q.text}</div>
+                    {userAnswer != null && (
+                      <div className={`questions-result-answer ${isCorrect ? '' : 'wrong'}`}>
+                        {q.options[userAnswer]}
+                      </div>
+                    )}
+                    {!isCorrect && correctOptions.length > 0 && (
+                      <div className="questions-result-correct">
+                        {correctOptions.map((ci, idx) => q.options[ci]).join(', ')}
+                      </div>
+                    )}
                   </div>
                 </div>
               );

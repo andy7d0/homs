@@ -8,6 +8,16 @@ require_once __DIR__ . '/../storage/storage.php';
 	}
 
 	$game_type = $state->game_type ?? null;
+
+	// fallback: game_type may be missing in older game states;
+	// game_id format is "{game_type}_{random_hex}", so extract from there
+	if (!$game_type && $game_id) {
+		$pos = strrpos($game_id, '_');
+		if ($pos !== false) {
+			$game_type = substr($game_id, 0, $pos);
+		}
+	}
+
 	if (!$game_type) {
 		throw new \MalformedRequest('game has no type');
 	}
@@ -28,6 +38,7 @@ require_once __DIR__ . '/../storage/storage.php';
 		$results[] = (object)[
 			'question_index' => $i,
 			'correct' => $is_correct,
+			'correct_options' => $correct,
 		];
 	}
 

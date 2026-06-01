@@ -237,29 +237,34 @@ const commitTrash = async (index) => {
   const checkAnswers = async (answers) => {
     if (!gameId || !answers) return null;
     try {
+      console.log('checkAnswers: calling API', gameId, answers);
       const result = await api_post('/ext/gamer/game-check~check', {
         game_id: gameId,
         answers: answers,
       });
+      console.log('checkAnswers: result', result);
       return result;
     } catch (err) {
-      console.error('Failed to check answers:', err);
+      console.error('checkAnswers: FAILED', err);
       return null;
     }
   };
 
   const finishQuestions = async (answers) => {
     if (!gameData) return;
+    console.log('finishQuestions: called with answers', answers);
     const checkResult = await checkAnswers(answers);
+    console.log('finishQuestions: checkResult', checkResult);
     try {
-      await mutateWithCAS('/ext/gamer/game-op~save', s => ({
+      const newState = await mutateWithCAS('/ext/gamer/game-op~save', s => ({
         ...s,
         state: 'done',
         checkResults: checkResult?.results ?? null,
         correctCount: checkResult?.correct_count ?? null,
       }), gameData);
+      console.log('finishQuestions: newState saved', newState?.state, newState?.checkResults);
     } catch (err) {
-      console.error('Failed to finish questions:', err);
+      console.error('finishQuestions: CAS failed', err);
     }
   };
 
