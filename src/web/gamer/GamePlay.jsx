@@ -13,9 +13,10 @@ export default function GamePlay({
   gameData,
   myIdSafe,
   isMaster,
-  me,
   onCommitPlay,
 }) {
+  const me = gameData?.players?.find(p => String(p.id) === String(myIdSafe));
+
   const [fadeIn, setFadeIn] = useState(false);
   useEffect(() => { setFadeIn(true); }, []);
 

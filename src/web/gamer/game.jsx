@@ -130,10 +130,6 @@ export default function Game() {
     if (gameData?.version) versionRef.current = gameData.version;
   }, [gameData?.version]);
 
-  const me = gameData?.players?.find(
-    (p) => String(p.id) === String(myIdSafe)
-  );
-
   const isMaster = String(gameData?.master) === String(myIdSafe);
 
 const commitPlay = (card, index, ownerId) => {
@@ -207,7 +203,6 @@ const commitPlay = (card, index, ownerId) => {
       gameData={gameData}
       myIdSafe={myIdSafe}
       isMaster={isMaster}
-      me={me}
       onCommitPlay={commitPlay}
     />
   );
