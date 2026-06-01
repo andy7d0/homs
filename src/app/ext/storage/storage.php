@@ -87,6 +87,7 @@ function create_game(string $game_type): \stdClass {
         'title' => $game_defaults->title ?? null,
         'info' => $game_defaults->info ?? null,
         'description' => $game_defaults->description ?? null,
+        'questions' => isset($game_defaults->questions) ? $game_defaults->questions : [],
     ];
     $created_state = save_game_state_with_cas($game_id, $initial_state, null, false);
 
