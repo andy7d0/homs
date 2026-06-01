@@ -90,13 +90,25 @@ export default function GamePlay({
   if (isDone) {
     const questions = gameData?.questions ?? [];
     const checkResults = gameData?.checkResults;
-    const correctCount = gameData?.correctCount;
+    const score = gameData?.score;
+    const totalWeight = gameData?.totalWeight;
 
     return (
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', padding: '24px 16px', boxSizing: 'border-box', background: 'linear-gradient(180deg, rgba(0,0,0,0.75) 0%, rgba(30,15,5,0.85) 100%)', color: '#f7f1e7' }}>
         <div style={{ fontFamily: '"Cormorant Garamond", serif', fontSize: 28, textAlign: 'center', marginBottom: 24 }}>
           Ваши результаты
         </div>
+
+        {score != null && totalWeight != null && (
+          <div style={{ marginBottom: 24, textAlign: 'center' }}>
+            <div style={{ fontFamily: '"Cormorant Garamond", serif', fontSize: 64, fontWeight: 600, color: '#c4a56e', lineHeight: 1 }}>
+              {score}
+            </div>
+            <div style={{ fontFamily: '"Cinzel", serif', fontSize: 16, letterSpacing: 2, color: '#a08960' }}>
+              из {totalWeight} баллов
+            </div>
+          </div>
+        )}
 
         {checkResults && questions.length > 0 && (
           <div style={{ width: '100%', maxWidth: 560, display: 'flex', flexDirection: 'column', gap: 8 }}>

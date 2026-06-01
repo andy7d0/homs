@@ -261,6 +261,8 @@ const commitTrash = async (index) => {
         state: 'done',
         checkResults: checkResult?.results ?? null,
         correctCount: checkResult?.correct_count ?? null,
+        score: checkResult?.score ?? null,
+        totalWeight: checkResult?.total_weight ?? null,
       }), gameData);
       console.log('finishQuestions: newState saved', newState?.state, newState?.checkResults);
     } catch (err) {
