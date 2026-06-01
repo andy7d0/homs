@@ -122,7 +122,7 @@ export default function CardModal({
             <IconArrowLeft />
           </Button>
 
-          {selectedFrom === "line" && isMaster && (
+          {selectedFrom === "line" && (
             <Button variant="wood"
               className="play-button"
               onClick={onTrash}
