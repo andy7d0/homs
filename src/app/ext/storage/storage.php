@@ -67,10 +67,22 @@ function create_game(string $game_type): \stdClass {
         throw new \MalformedRequest('Missing x-peer header');
     }
 
+    $deck = isset($game_defaults->cards) ? $game_defaults->cards : [];
+    // shuffle deck so card order is random per game
+    if (count($deck) > 1) {
+        $keys = array_keys($deck);
+        shuffle($keys);
+        $deck = array_map(fn($k) => $deck[$k], $keys);
+        $deck = array_values($deck);
+    }
+
     $initial_state = (object)[
         'state' => 'waiting',
         'master' => $peer,
         'players' => [(object)['id' => $peer, 'hand' => []]],
+        'deck' => $deck,
+        'table' => [],
+        'trash' => [],
         'version' => '.',
     ];
     $created_state = save_game_state_with_cas($game_id, $initial_state, null, false);
