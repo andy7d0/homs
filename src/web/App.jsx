@@ -1,5 +1,5 @@
 import { BrowserRouter as Router, Routes, Route, Outlet, useNavigate, useLocation } from "react-router-dom"
-import {useState, useEffect, useMemo, useRef} from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 
 import GamePage from './gamer/game.jsx'
 import SpashPage from './gamer/splash.jsx'
@@ -34,22 +34,44 @@ import homsGem from 'web/assets/homs-gem.svg?url';
 
 const appStyle = { position: 'relative', overflowX: 'hidden' };
 
+function PageTransition({ children, locationKey }) {
+	const [displayChildren, setDisplayChildren] = useState(children)
+	const [phase, setPhase] = useState('in') // 'in' | 'out' | 'in'
+	const prevKeyRef = useRef(locationKey)
+
+	useEffect(() => {
+		if (locationKey !== prevKeyRef.current) {
+			prevKeyRef.current = locationKey
+			setPhase('out')
+		}
+	}, [locationKey])
+
+	useEffect(() => {
+		if (phase === 'out') {
+			const timer = setTimeout(() => {
+				setDisplayChildren(children)
+				setPhase('in')
+			}, 250)
+			return () => clearTimeout(timer)
+		}
+	}, [phase, children])
+
+	return (
+		<div style={{
+			opacity: phase === 'out' ? 0 : 1,
+			transform: phase === 'out' ? 'translateY(8px)' : 'translateY(0)',
+			transition: 'opacity 0.25s ease, transform 0.25s ease',
+		}}>
+			{displayChildren}
+		</div>
+	)
+}
+
 function InitLayout() {
 	const [auth, setAuth] = useState(getLoggedState())
 	const [games, setGames] = useState()
 	const [myGames, setMyGames] = useState()
 	const location = useLocation()
-	const [transitioning, setTransitioning] = useState(false)
-	const prevPathRef = useRef(location.pathname)
-
-	useEffect(() => {
-		if (prevPathRef.current !== location.pathname) {
-			prevPathRef.current = location.pathname
-			setTransitioning(true)
-			const timer = setTimeout(() => setTransitioning(false), 600)
-			return () => clearTimeout(timer)
-		}
-	}, [location.pathname])
 
 	useEffect(() => subscribe('auth', setAuth), [setAuth])
 
@@ -73,32 +95,32 @@ function InitLayout() {
 	if (auth?.uinfo?.login) {
 		const myGamesArr = myGames ? Object.entries(myGames).map(([key, token]) => ({key, token})) : null
 		return (
-				<div style={appStyle} className={transitioning ? 'page-transitioning' : ''}>
-				<div style={{height:8}}/>
-				<div><center><h2>{auth.uinfo.login} — ваши игры</h2></center></div>
-				<br/>
-				<div style={{padding: '0 2em'}}>
-					{myGamesArr === null ? <div>--- wait ---</div>
-						: myGamesArr.length === 0 ? <div>У вас пока нет игр</div>
-						: myGamesArr.map(g => (
-							<InitGameLink key={g.key} game={g} />
-						))}
-				</div>
-				<br/><br/>
-				<center>
-					<VictorianButton onClick={() => navigate('/aviable')} variant="wood">Другие игры</VictorianButton>
-				</center>
-				<div style={{position:'fixed', right:'1em', bottom:'1em'}}>
-					<VictorianButton onClick={() => { setAuthToken(null); navigate('/'); }} variant="wood">Выйти</VictorianButton>
-				</div>
-				<Outlet context={context} />
+			<div style={appStyle}>
+			<div style={{height:8}}/>
+			<div><center><h2>{auth.uinfo.login} — ваши игры</h2></center></div>
+			<br/>
+			<div style={{padding: '0 2em'}}>
+				{myGamesArr === null ? <div>--- wait ---</div>
+					: myGamesArr.length === 0 ? <div>У вас пока нет игр</div>
+					: myGamesArr.map(g => (
+						<InitGameLink key={g.key} game={g} />
+					))}
 			</div>
+			<br/><br/>
+			<center>
+				<VictorianButton onClick={() => navigate('/aviable')} variant="wood">Другие игры</VictorianButton>
+			</center>
+			<div style={{position:'fixed', right:'1em', bottom:'1em'}}>
+				<VictorianButton onClick={() => { setAuthToken(null); navigate('/'); }} variant="wood">Выйти</VictorianButton>
+			</div>
+			<PageTransition locationKey={location.pathname}><Outlet context={context} /></PageTransition>
+		</div>
 		)
 	}
 
 	return (
 		<div style={{...appStyle, paddingTop:8}}>
-			<Outlet context={context} />
+			<PageTransition locationKey={location.pathname}><Outlet context={context} /></PageTransition>
 		</div>
 	);
 }
