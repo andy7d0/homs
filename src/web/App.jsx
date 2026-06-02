@@ -3,12 +3,12 @@ import { useState, useEffect, useMemo, useRef } from 'react'
 
 import GamePage from './gamer/game.jsx'
 import SpashPage from './gamer/splash.jsx'
-import InitPage from './initiator/user-page.jsx'
+import InitPage from './user/user-page.jsx'
 import {getLoggedState, subscribe, setAuthToken} from 'azlib/common.mjs'
 import {api_get} from 'azlib/api.mjs'
 import {DEFAULT_ICON} from './cmn/icons.jsx'
-import {getMasterActiveGame} from './initiator/masterGameStore.mjs'
-import ActiveGameBanner from './initiator/ActiveGameBanner.jsxer.jsx'
+import {getMasterActiveGame} from './user/masterGameStore.mjs'
+import ActiveGameBanner from './user/ActiveGameBanner.jsx'
 
 // oxlint-disable-next-line import/no-unassigned-import
 import './App.css'

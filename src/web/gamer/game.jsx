@@ -9,7 +9,7 @@ import WaitingRoom from './WaitingRoom.jsx';
 import LateScreen from './LateScreen.jsx';
 import GamePlay from './GamePlay.jsx';
 
-import { setMasterActiveGame, clearMasterActiveGame } from 'web/initiator/masterGameStore.mjs';
+import { setMasterActiveGame, clearMasterActiveGame } from 'web/user/masterGameStore.mjs';
 
 import HomsSvg from 'web/assets/homs.svg';
 
