@@ -1,6 +1,6 @@
-import { useState } from "react";
 import PlayerList from 'web/cmn/PlayerList.jsx';
 import Button from 'web/cmn/button.jsx';
+import { alert } from 'azlib/components/controls.jsx';
 
 export default function WaitingRoom({
   players,
@@ -9,11 +9,9 @@ export default function WaitingRoom({
   isMaster,
   onStartInvestigation,
 }) {
-  const [copied, setCopied] = useState(false);
   const handleCopyLink = () => {
     navigator.clipboard.writeText(window.location.href);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    alert('ссылка-приглашение скопирована. отправьте ее другим участникам. перейдя по ней они присоединятся к игре.');
   };
 
   return (
@@ -30,7 +28,7 @@ export default function WaitingRoom({
         {isMaster && (
           <div className="master-actions">
             <Button variant="gold" onClick={handleCopyLink}>
-              {copied ? 'Скопировано!' : 'Копировать ссылку'}
+              Копировать ссылку
             </Button>
             <Button onClick={onStartInvestigation}>
               Все в сборе
