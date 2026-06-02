@@ -7,6 +7,8 @@ import InitPage from './initiator/user-page.jsx'
 import {getLoggedState, subscribe, setAuthToken} from 'azlib/common.mjs'
 import {api_get} from 'azlib/api.mjs'
 import {DEFAULT_ICON} from './cmn/icons.jsx'
+import {getMasterActiveGame} from './initiator/masterGameStore.mjs'
+import ActiveGameBanner from './initiator/ActiveGameBanner.jsxer.jsx'
 
 // oxlint-disable-next-line import/no-unassigned-import
 import './App.css'
@@ -71,6 +73,7 @@ function InitLayout() {
 	const [auth, setAuth] = useState(getLoggedState())
 	const [games, setGames] = useState()
 	const [myGames, setMyGames] = useState()
+	const [activeGame, setActiveGame] = useState()
 	const location = useLocation()
 
 	useEffect(() => subscribe('auth', setAuth), [setAuth])
@@ -89,7 +92,21 @@ function InitLayout() {
 			.then(m => setMyGames(m || {}))
 	}, [auth?.uinfo?.ukey])
 
-	const context = useMemo(() => ({ auth, games, myGames }), [auth, games, myGames])
+	// подтягиваем активную игру мастера из IndexedDB
+	useEffect(() => {
+		let cancelled = false;
+		const reload = () => getMasterActiveGame()
+			.then(ag => { if (!cancelled) setActiveGame(ag); return ag; })
+			.catch(err => console.debug('getMasterActiveGame', err));
+		reload();
+		const unsub = subscribe('master-active-game', reload);
+		// пересчитать при возврате на вкладку
+		const onVis = () => { if (document.visibilityState === 'visible') reload(); };
+		document.addEventListener('visibilitychange', onVis);
+		return () => { cancelled = true; unsub(); document.removeEventListener('visibilitychange', onVis); };
+	}, []);
+
+	const context = useMemo(() => ({ auth, games, myGames, activeGame }), [auth, games, myGames, activeGame])
 	const navigate = useNavigate()
 
 	if (auth?.uinfo?.login) {
@@ -99,6 +116,11 @@ function InitLayout() {
 			<div style={{height:8}}/>
 			<div><center><h2>{auth.uinfo.login} — ваши игры</h2></center></div>
 			<br/>
+			{activeGame?.gameId && (
+				<div style={{padding:'0 2em 1em 2em'}}>
+					<ActiveGameBanner activeGame={activeGame} games={games} backTo="/aviable" />
+				</div>
+			)}
 			<div style={{padding: '0 2em'}}>
 				{myGamesArr === null ? <div>--- wait ---</div>
 					: myGamesArr.length === 0 ? <div>У вас пока нет игр</div>

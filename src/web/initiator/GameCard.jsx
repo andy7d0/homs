@@ -4,11 +4,12 @@ import {DEFAULT_ICON} from 'web/cmn/icons.jsx'
 import VictorianButton from 'web/cmn/button.jsx'
 import {api_post} from 'azlib/api.mjs'
 import {Stars} from 'web/cmn/Stars.jsx'
+import ActiveGameBanner from './ActiveGameBanner.jsx'
 
 export default function GameCard() {
 	const {id} = useParams()
 	const navigate = useNavigate()
-	const {games} = useOutletContext()
+	const {games, activeGame} = useOutletContext()
 
 	const game = games?.find(g => g.key === id)
 
@@ -19,16 +20,22 @@ export default function GameCard() {
 
 	if (!game) return <div>--- wait ---</div>
 
+	const hasActive = !!activeGame?.gameId;
+
 	return (
 	<main style={{maxWidth:500, minWidth:350, width:'100vw', minHeight:'100vh', padding:'0 4px 1ex', position:'relative', boxSizing:'border-box'}}>
-		<div style={{display:'flex', gap:8, marginBottom:8}}>
-			<VictorianButton onClick={() => navigate('/aviable')} variant="green" style={{flex:1, textAlign:'center'}}>
-				← К списку игр
-			</VictorianButton>
-			<VictorianButton onClick={handlePlay} style={{flex:1, textAlign:'center'}}>
-				Играть
-			</VictorianButton>
-		</div>
+		{hasActive ? (
+			<ActiveGameBanner activeGame={activeGame} games={games} backTo="/aviable" />
+		) : (
+			<div style={{display:'flex', gap:8, marginBottom:8}}>
+				<VictorianButton onClick={() => navigate('/aviable')} variant="green" style={{flex:1, textAlign:'center'}}>
+					← К списку игр
+				</VictorianButton>
+				<VictorianButton onClick={handlePlay} style={{flex:1, textAlign:'center'}}>
+					Играть
+				</VictorianButton>
+			</div>
+		)}
 
 			<div style={{
 				display:'flex', gap:16, marginBottom:0,

@@ -2,6 +2,7 @@ import {useOutletContext, Link} from "react-router-dom"
 import {DEFAULT_ICON} from 'web/cmn/icons.jsx'
 import {Check, Paperclip} from 'lucide-react'
 import {Stars} from 'web/cmn/Stars.jsx'
+import ActiveGameBanner from './ActiveGameBanner.jsx'
 
 function hash(s) {
   let h = 0
@@ -13,7 +14,7 @@ function hash(s) {
 }
 
 export default function AviablePage() {
-	const {games, myGames} = useOutletContext()
+	const {games, myGames, activeGame} = useOutletContext()
 
 	if (!games) return <div>--- wait ---</div>
 
@@ -30,6 +31,11 @@ export default function AviablePage() {
 		boxShadow:'0 0 0 6px #3a2818, 0 0 0 10px #2a1a0a, inset 0 0 80px rgba(0,0,0,0.4)',
 		borderRadius:2,
 	}}>
+			{activeGame?.gameId && (
+				<div style={{padding: '0 0.5em 0.5em 0.5em'}}>
+					<ActiveGameBanner activeGame={activeGame} games={games} />
+				</div>
+			)}
 			<div style={{
 				textAlign:'center',
 				padding:'0.5em 0 1em 0',

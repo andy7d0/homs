@@ -9,6 +9,8 @@ import WaitingRoom from './WaitingRoom.jsx';
 import LateScreen from './LateScreen.jsx';
 import GamePlay from './GamePlay.jsx';
 
+import { setMasterActiveGame, clearMasterActiveGame } from 'web/initiator/masterGameStore.mjs';
+
 import HomsSvg from 'web/assets/homs.svg';
 
 // oxlint-disable-next-line import/no-unassigned-import
@@ -130,6 +132,19 @@ export default function Game() {
   useEffect(() => {
     if (gameData?.version) versionRef.current = gameData.version;
   }, [gameData?.version]);
+
+  // запоминаем/чистим активную игру мастера в IndexedDB
+  useEffect(() => {
+    if (!gameData || !gameId) return;
+    const myId = getPeerCode();
+    const isMaster = String(gameData.master) === String(myId);
+    if (!isMaster) return;
+    if (gameData.state === 'done') {
+      clearMasterActiveGame().catch(err => console.debug('clear active game', err));
+    } else {
+      setMasterActiveGame(gameId, gameData.game_type).catch(err => console.debug('save active game', err));
+    }
+  }, [gameId, gameData]);
 
   const isMaster = String(gameData?.master) === String(myIdSafe);
 
