@@ -1023,14 +1023,25 @@ export function AutosizeTextarea({ref, ...props}) {
   </div>
 }
 
-export function alert(text) {
-  return globalShowModal(
-    <div className={modalsCss.alertBox}>
+function AlertNoButton({text}) {
+  const close = useModalContext();
+  return (
+    <div className={modalsCss.alertBox} onClick={() => close()}>
       <div>{text}</div>
-      <footer>
-      <ModalButton>OK</ModalButton>
-      </footer>
     </div>
+  );
+}
+
+export function alert(text, { noButton } = {}) {
+  return globalShowModal(
+    noButton
+      ? <AlertNoButton text={text} />
+      : <div className={modalsCss.alertBox}>
+          <div>{text}</div>
+          <footer>
+          <ModalButton>OK</ModalButton>
+          </footer>
+        </div>
   )
   .catch(()=>{})
 }

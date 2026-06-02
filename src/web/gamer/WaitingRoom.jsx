@@ -11,7 +11,7 @@ export default function WaitingRoom({
 }) {
   const handleCopyLink = () => {
     navigator.clipboard.writeText(window.location.href);
-    alert('ссылка-приглашение скопирована. отправьте ее другим участникам. перейдя по ней они присоединятся к игре.');
+    alert('ссылка-приглашение скопирована. отправьте ее другим участникам. перейдя по ней они присоединятся к игре.', { noButton: true });
   };
 
   return (
