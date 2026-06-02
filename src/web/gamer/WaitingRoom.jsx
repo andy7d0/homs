@@ -2,6 +2,11 @@ import PlayerList from 'web/cmn/PlayerList.jsx';
 import Button from 'web/cmn/button.jsx';
 import { alert } from 'azlib/components/controls.jsx';
 
+const handleCopyLink = () => {
+  navigator.clipboard.writeText(window.location.href);
+  alert('ссылка-приглашение скопирована. отправьте ее другим участникам. перейдя по ней они присоединятся к игре.', { noButton: true });
+};
+
 export default function WaitingRoom({
   players,
   myPlayerId,
@@ -9,10 +14,6 @@ export default function WaitingRoom({
   isMaster,
   onStartInvestigation,
 }) {
-  const handleCopyLink = () => {
-    navigator.clipboard.writeText(window.location.href);
-    alert('ссылка-приглашение скопирована. отправьте ее другим участникам. перейдя по ней они присоединятся к игре.', { noButton: true });
-  };
 
   return (
     <>

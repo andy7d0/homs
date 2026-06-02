@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { pseudoRandom, Logo, CardBack, WoodTexture, TrashBinIcon } from './gameAssets.jsx';
+import { pseudoRandom, Logo, CardBack, WoodTexture } from './gameAssets.jsx';
 import { confirm } from 'azlib/components/controls.jsx';
 
 import CardModal from "./CardModal";
@@ -11,6 +11,12 @@ import Questions from './Questions.jsx';
 // oxlint-disable-next-line import/no-unassigned-import
 import './questions.css';
 import HomsSvg from 'web/assets/homs.svg';
+import homsImg1 from 'web/assets/homses/1.png';
+import homsImg2 from 'web/assets/homses/2.png';
+import homsImg3 from 'web/assets/homses/3.png';
+import homsImg4 from 'web/assets/homses/4.png';
+import homsImg5 from 'web/assets/homses/5.png';
+import homsImg6 from 'web/assets/homses/6.png';
 import useSwipe from 'web/cmn/useSwipe.js';
 
 export default function GamePlay({
@@ -84,6 +90,7 @@ export default function GamePlay({
   const tableCards = gameData?.table ?? [];
   const rowsNoOverlap = 4;
   const rowsWanted = Math.max(rowsNoOverlap, Math.ceil(tableCards.length / 4));
+  const [showAnswersModal, setShowAnswersModal] = useState(false);
 
   // Early returns AFTER all hooks — must not be before any hook call
   if (isAnswering) {
@@ -95,55 +102,111 @@ export default function GamePlay({
   if (isDone) {
     const questions = gameData?.questions ?? [];
     const checkResults = gameData?.checkResults;
-    const correctCount = gameData?.correctCount;
     const totalScore = gameData?.totalScore;
+
+    const getRating = (score) => {
+      if (score == null) return null;
+      if (score >= 23) return { title: 'Великий Хомс', desc: 'блестящее расследование, почти без ошибок.', img: 1 };
+      if (score >= 19) return { title: 'Смышленый Хомс', desc: 'очень хороший детектив, но пара промахов есть.', img: 2 };
+      if (score >= 15) return { title: 'Проницательный Хомс', desc: 'твёрдый середняк, главное раскрыл.', img: 3 };
+      if (score >= 10) return { title: 'Старательный Хомс', desc: 'кое-что понял, но многого не заметил.', img: 4 };
+      if (score >= 5) return { title: 'Рассеянный Хомс', desc: 'часто ошибался, улики перепутал.', img: 5 };
+      return { title: 'Хомс Тугодум', desc: 'расследование провалено.', img: 6 };
+    };
+
+    const rating = getRating(totalScore);
 
     return (
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', padding: '24px 16px', boxSizing: 'border-box', background: 'linear-gradient(180deg, rgba(0,0,0,0.75) 0%, rgba(30,15,5,0.85) 100%)', color: '#f7f1e7' }}>
-        <div style={{ fontFamily: '"Cormorant Garamond", serif', fontSize: 28, textAlign: 'center', marginBottom: 24 }}>
-          Ваши результаты
+
+
+        <div style={{ fontFamily: '"Cormorant Garamond", serif', fontSize: 28, textAlign: 'center', marginBottom: 12 }}>
+          Итоги
         </div>
 
-        {totalScore != null && (
-          <div style={{ marginBottom: 24, textAlign: 'center' }}>
+        {rating && (
+          <div style={{ marginBottom: 32, textAlign: 'center' }}>
             <div style={{ fontFamily: '"Cormorant Garamond", serif', fontSize: 64, fontWeight: 600, color: '#c4a56e', lineHeight: 1 }}>
               {totalScore}
             </div>
-            <div style={{ fontFamily: '"Cinzel", serif', fontSize: 16, letterSpacing: 2, color: '#a08960' }}>
+            <div style={{ fontFamily: '"Cinzel", serif', fontSize: 16, letterSpacing: 2, color: '#a08960', marginBottom: 16 }}>
               очков
+            </div>
+            {rating.img && (
+              <img
+                src={[null, homsImg1, homsImg2, homsImg3, homsImg4, homsImg5, homsImg6][rating.img]}
+                alt={rating.title}
+                style={{ width: 120, height: 120, borderRadius: '50%', objectFit: 'cover', marginBottom: 16, border: '2px solid #c4a56e' }}
+              />
+            )}
+            <div style={{ fontFamily: '"Cormorant Garamond", serif', fontSize: 36, color: '#c4a56e', marginBottom: 4 }}>
+              Вы — {rating.title}
+            </div>
+            <div style={{ fontFamily: '"Libre Baskerville", serif', fontSize: 14, color: '#a08960', maxWidth: 400, margin: '0 auto' }}>
+              {rating.desc}
             </div>
           </div>
         )}
 
         {checkResults && questions.length > 0 && (
-          <div style={{ width: '100%', maxWidth: 560, display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {questions.map((q, i) => {
-              const r = checkResults[i];
-              const isCorrect = r?.correct;
-              const userAnswer = gameData?.answers?.[i];
-              const correctOptions = r?.correct_options ?? [];
-              return (
-                <div key={i} className={`questions-result-item ${isCorrect ? 'correct' : 'wrong'}`}>
-                  <div className={`questions-result-number ${isCorrect ? 'correct' : 'wrong'}`}>
-                    {isCorrect ? '✓' : '✗'}
+          <>
+            <VictorianButton variant="green" onClick={() => setShowAnswersModal(true)}>
+              Ответы
+            </VictorianButton>
+
+            {showAnswersModal && (
+              <div
+                style={{
+                  position: 'fixed', inset: 0, zIndex: 1000,
+                  background: 'rgba(0,0,0,0.85)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  padding: 16,
+                }}
+                onClick={() => setShowAnswersModal(false)}
+              >
+                <div
+                  style={{
+                    background: '#1a0f0a', border: '1px solid #c4a56e', borderRadius: 12,
+                    maxWidth: 560, width: '100%', maxHeight: '80vh', overflowY: 'auto',
+                    padding: 24,
+                  }}
+                  onClick={e => e.stopPropagation()}
+                >
+                  <div style={{ fontFamily: '"Cormorant Garamond", serif', fontSize: 22, color: '#c4a56e', textAlign: 'center', marginBottom: 16 }}>
+                    Разбор ответов
                   </div>
-                  <div className="questions-result-content">
-                    <div className="questions-result-text">{q.text}</div>
-                    {userAnswer != null && (
-                      <div className={`questions-result-answer ${isCorrect ? '' : 'wrong'}`}>
-                        {q.options[userAnswer]}
-                      </div>
-                    )}
-                    {!isCorrect && correctOptions.length > 0 && (
-                      <div className="questions-result-correct">
-                        {correctOptions.map((ci, idx) => q.options[ci]).join(', ')}
-                      </div>
-                    )}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {questions.map((q, i) => {
+                      const r = checkResults[i];
+                      const isCorrect = r?.correct;
+                      const userAnswer = gameData?.answers?.[i];
+                      const correctOptions = r?.correct_options ?? [];
+                      return (
+                        <div key={i} className={`questions-result-item ${isCorrect ? 'correct' : 'wrong'}`}>
+                          <div className={`questions-result-number ${isCorrect ? 'correct' : 'wrong'}`}>
+                            {isCorrect ? '✓' : '✗'}
+                          </div>
+                          <div className="questions-result-content">
+                            <div className="questions-result-text">{q.text}</div>
+                            {userAnswer != null && (
+                              <div className={`questions-result-answer ${isCorrect ? '' : 'wrong'}`}>
+                                {q.options[userAnswer]}
+                              </div>
+                            )}
+                            {!isCorrect && correctOptions.length > 0 && (
+                              <div className="questions-result-correct">
+                                {correctOptions.map((ci, _idx) => q.options[ci]).join(', ')}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
-              );
-            })}
-          </div>
+              </div>
+            )}
+          </>
         )}
 
         <div style={{ marginTop: 24 }}>
@@ -265,7 +328,7 @@ export default function GamePlay({
         <CaseFileButton gameData={gameData} />
 
         {!!(gameData?.trash ?? []).length  && (
-          <button
+          <button type="button"
             className="players-toggle wine"
             onClick={() => SelectCard('trash', (gameData?.trash ?? [])[0], 0)}
           >

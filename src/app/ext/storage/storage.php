@@ -11,6 +11,7 @@ function save_game_state_with_cas(
         mkdir($state_dir, 0777, true);
     }
 
+
     $state_file = $state_dir . '/' . \az\settings\normFileName($game_id) . '.json';
 
     $is_new = !file_exists($state_file);

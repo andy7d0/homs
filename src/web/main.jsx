@@ -65,9 +65,6 @@ if(window.location.pathname === '/' && window.location.search) {
   );
 }
 
-const a = 13;
-console.log(a)
-
 initPeerAndID()
 .then(()=>{
   //console.log([].toSorted())

@@ -6,12 +6,10 @@ import Button from 'web/cmn/button.jsx'
 export default function CardModal({
   selectedCard,
   selectedFrom,
-  selectedCardMeta,
   triggerRef,
 
   hasPrev,
   hasNext,
-  isMaster,
 
   onClose,
   onPrev,
@@ -65,6 +63,7 @@ export default function CardModal({
   };
 
   if (!selectedCard) return null;
+
 
   return (
     <div

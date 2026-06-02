@@ -44,7 +44,6 @@ function CaseFilePopup({
   open,
   onClose,
   title = "CASE FILE",
-  info = "",
   description = "",
   difficulty,
 }) {
