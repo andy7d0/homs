@@ -81,6 +81,10 @@ export default function GamePlay({
     onSwipeRight: goPrev,
   });
 
+  const tableCards = gameData?.table ?? [];
+  const rowsNoOverlap = 4;
+  const rowsWanted = Math.max(rowsNoOverlap, Math.ceil(tableCards.length / 4));
+
   // Early returns AFTER all hooks — must not be before any hook call
   if (isAnswering) {
     const questions = gameData?.questions ?? [];
@@ -278,7 +282,7 @@ export default function GamePlay({
 
       {/* СТОЛ */}
       <div className="game-area">
-        <div className="table-area" ref={tableRef}>
+        <div className="table-area" ref={tableRef} style={{ '--rows-wanted': rowsWanted }}>
           {(gameData?.table ?? []).map((card, i) => (
             <div
               key={i}
