@@ -1,5 +1,5 @@
-import { BrowserRouter as Router, Routes, Route, Outlet, useNavigate } from "react-router-dom"
-import {useState, useEffect, useMemo} from 'react'
+import { BrowserRouter as Router, Routes, Route, Outlet, useNavigate, useLocation } from "react-router-dom"
+import {useState, useEffect, useMemo, useRef} from 'react'
 
 import GamePage from './gamer/game.jsx'
 import SpashPage from './gamer/splash.jsx'
@@ -38,6 +38,18 @@ function InitLayout() {
 	const [auth, setAuth] = useState(getLoggedState())
 	const [games, setGames] = useState()
 	const [myGames, setMyGames] = useState()
+	const location = useLocation()
+	const [transitioning, setTransitioning] = useState(false)
+	const prevPathRef = useRef(location.pathname)
+
+	useEffect(() => {
+		if (prevPathRef.current !== location.pathname) {
+			prevPathRef.current = location.pathname
+			setTransitioning(true)
+			const timer = setTimeout(() => setTransitioning(false), 600)
+			return () => clearTimeout(timer)
+		}
+	}, [location.pathname])
 
 	useEffect(() => subscribe('auth', setAuth), [setAuth])
 
@@ -61,7 +73,7 @@ function InitLayout() {
 	if (auth?.uinfo?.login) {
 		const myGamesArr = myGames ? Object.entries(myGames).map(([key, token]) => ({key, token})) : null
 		return (
-			<div style={appStyle}>
+				<div style={appStyle} className={transitioning ? 'page-transitioning' : ''}>
 				<div style={{height:8}}/>
 				<div><center><h2>{auth.uinfo.login} — ваши игры</h2></center></div>
 				<br/>

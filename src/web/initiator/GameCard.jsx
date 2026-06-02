@@ -20,7 +20,7 @@ export default function GameCard() {
 	if (!game) return <div>--- wait ---</div>
 
 	return (
-	<main style={{maxWidth:500, minWidth:350, width:'100vw', minHeight:'100vh', padding:'0 4px 1ex', position:'relative', boxSizing:'border-box'}}>
+	<main style={{maxWidth:500, minWidth:350, width:'100vw', minHeight:'100vh', padding:'0 4px 1ex', position:'relative', boxSizing:'border-box', animation: 'gameCardIn 0.6s ease'}}>
 		<div style={{display:'flex', gap:8, marginBottom:8}}>
 			<VictorianButton onClick={() => navigate('/aviable')} variant="green" style={{flex:1, textAlign:'center'}}>
 				← К списку игр
