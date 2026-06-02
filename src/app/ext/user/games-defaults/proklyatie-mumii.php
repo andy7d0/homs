@@ -4,6 +4,7 @@ return (object)[
   'title' => 'Проклятие мумии',
   'info' => 'Древнее проклятие раскрыто',
   'difficulty' => 5,
+  'extra' => [1, 7, 12, 18],
   'description' => <<<'DESC'
 ## Музей
 

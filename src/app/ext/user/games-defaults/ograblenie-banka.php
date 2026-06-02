@@ -4,6 +4,7 @@ return (object)[
   'title' => 'Ограбление банка',
   'info' => 'Кто ограбил банк? Найдите вора',
   'difficulty' => 3,
+  'extra' => [2, 9, 11, 17],
   'description' => <<<'DESC'
 ## Ограбление
 
