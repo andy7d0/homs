@@ -19,6 +19,11 @@ return (object)[
 2. Что он сказал?
 3. Почему стены красные?
 DESC,
+  'revelation' => <<<'REV'
+## Правда
+
+Барон убил жену Софию, заперев её в комнате, после того как узнал о рождении ребёнка от своего брата Генриха. Стены окрасили кровью — барон втёр её в краску. Брата Генриха убил ударом ножа и закопал под беседкой. Ребёнок замурован в тайной комнате. Барон покончил с собой, написав письмо духовнику. Свечение стен — фосфор в краске. Но шёпот на записях и возвращение амулета из Египта остались без объяснения.
+REV,
   'icon' => 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCI+PHJlY3QgZmlsbD0iI2ZmNmY2NyIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4Ii8+PHRleHQgeD0iMTIiIHk9IjMyIiBmb250LXNpemU9IjE0IiBmaWxsPSJ3aGl0ZSI+6ZKl5a+MICs8L3RleHQ+PC9zdmc+',
   'questions' => [
     (object)['text' => 'Кто увидел призрака в красной комнате?', 'options' => ['Экономка', 'Горничная Анна', 'Дворецкий', 'Владелец замка'], 'correct' => [1]],

@@ -18,6 +18,11 @@ return (object)[
 - Убийца был знаком с жертвой
 - Оружие так и не найдено
 DESC,
+  'revelation' => <<<'REV'
+## Правда
+
+Убийство спланировал племянник. Он подсыпал жертве барбитураты в вино, инсценировал взлом кабинета (поцарапал окно монтировкой, но решётка осталась цела), спрятал пустой кошелёк и пистолет за портретом, чтобы отвести подозрения. Пузырёк с аконитом — ложный след. Племянник унаследовал состояние, но вскоре был разоблачён экспертизой отпечатков на подоконнике.
+REV,
   'icon' => 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCI+PHJlY3QgZmlsbD0iIzNjNTZkMyIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4Ii8+PHRleHQgeD0iMTIiIHk9IjMyIiBmb250LXNpemU9IjE0IiBmaWxsPSJ3aGl0ZSI+56uv6L+UIC0rPC90ZXh0Pjwvc3ZnPg==',
   'questions' => [
     (object)['text' => 'Какой яд нашли в пузырьке под чёрной лестницей?', 'options' => ['Цианид', 'Аконит', 'Мышьяк', 'Стрихнин'], 'correct' => [1]],

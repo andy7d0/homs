@@ -11,6 +11,7 @@ import Questions from './Questions.jsx';
 // oxlint-disable-next-line import/no-unassigned-import
 import './questions.css';
 import HomsSvg from 'web/assets/homs.svg';
+import ReactMarkdown from 'react-markdown';
 import homsImg1 from 'web/assets/homses/1.png';
 import homsImg2 from 'web/assets/homses/2.png';
 import homsImg3 from 'web/assets/homses/3.png';
@@ -18,6 +19,16 @@ import homsImg4 from 'web/assets/homses/4.png';
 import homsImg5 from 'web/assets/homses/5.png';
 import homsImg6 from 'web/assets/homses/6.png';
 import useSwipe from 'web/cmn/useSwipe.js';
+
+const getRating = (score) => {
+  if (score == null) return null;
+  if (score >= 23) return { title: 'Великий Хомс', desc: 'блестящее расследование, почти без ошибок.', img: 1 };
+  if (score >= 19) return { title: 'Смышленый Хомс', desc: 'очень хороший детектив, но пара промахов есть.', img: 2 };
+  if (score >= 15) return { title: 'Проницательный Хомс', desc: 'твёрдый середняк, главное раскрыл.', img: 3 };
+  if (score >= 10) return { title: 'Старательный Хомс', desc: 'кое-что понял, но многого не заметил.', img: 4 };
+  if (score >= 5) return { title: 'Рассеянный Хомс', desc: 'часто ошибался, улики перепутал.', img: 5 };
+  return { title: 'Хомс Тугодум', desc: 'расследование провалено.', img: 6 };
+};
 
 export default function GamePlay({
   gameData,
@@ -91,6 +102,7 @@ export default function GamePlay({
   const rowsNoOverlap = 4;
   const rowsWanted = Math.max(rowsNoOverlap, Math.ceil(tableCards.length / 4));
   const [showAnswersModal, setShowAnswersModal] = useState(false);
+  const [showRevelationModal, setShowRevelationModal] = useState(false);
 
   // Early returns AFTER all hooks — must not be before any hook call
   if (isAnswering) {
@@ -103,16 +115,6 @@ export default function GamePlay({
     const questions = gameData?.questions ?? [];
     const checkResults = gameData?.checkResults;
     const totalScore = gameData?.totalScore;
-
-    const getRating = (score) => {
-      if (score == null) return null;
-      if (score >= 23) return { title: 'Великий Хомс', desc: 'блестящее расследование, почти без ошибок.', img: 1 };
-      if (score >= 19) return { title: 'Смышленый Хомс', desc: 'очень хороший детектив, но пара промахов есть.', img: 2 };
-      if (score >= 15) return { title: 'Проницательный Хомс', desc: 'твёрдый середняк, главное раскрыл.', img: 3 };
-      if (score >= 10) return { title: 'Старательный Хомс', desc: 'кое-что понял, но многого не заметил.', img: 4 };
-      if (score >= 5) return { title: 'Рассеянный Хомс', desc: 'часто ошибался, улики перепутал.', img: 5 };
-      return { title: 'Хомс Тугодум', desc: 'расследование провалено.', img: 6 };
-    };
 
     const rating = getRating(totalScore);
 
@@ -202,6 +204,44 @@ export default function GamePlay({
                         </div>
                       );
                     })}
+                  </div>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+
+        {gameData?.revelation && (
+          <>
+            <div style={{ marginTop: 12 }}>
+              <VictorianButton variant="gold" onClick={() => setShowRevelationModal(true)}>
+                А на самом деле…
+              </VictorianButton>
+            </div>
+
+            {showRevelationModal && (
+              <div
+                style={{
+                  position: 'fixed', inset: 0, zIndex: 1000,
+                  background: 'rgba(0,0,0,0.85)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  padding: 16,
+                }}
+                onClick={() => setShowRevelationModal(false)}
+              >
+                <div
+                  style={{
+                    background: '#1a0f0a', border: '1px solid #c4a56e', borderRadius: 12,
+                    maxWidth: 560, width: '100%', maxHeight: '80vh', overflowY: 'auto',
+                    padding: 24,
+                  }}
+                  onClick={e => e.stopPropagation()}
+                >
+                  <div style={{ fontFamily: '"Cormorant Garamond", serif', fontSize: 22, color: '#c4a56e', textAlign: 'center', marginBottom: 16 }}>
+                    А на самом деле…
+                  </div>
+                  <div style={{ fontFamily: '"Libre Baskerville", serif', fontSize: 15, color: '#f7f1e7', lineHeight: 1.7 }}>
+                    <ReactMarkdown>{gameData.revelation}</ReactMarkdown>
                   </div>
                 </div>
               </div>

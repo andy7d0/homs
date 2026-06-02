@@ -20,6 +20,11 @@ return (object)[
 - Конкурент
 - Невеста
 DESC,
+  'revelation' => <<<'REV'
+## Правда
+
+Организатор отравления — конкурент Борис. Он нанял официанта Дениса добавить мышьяк в улитки с соусом песто и в вино. Невеста Анжелика знала о плане и должна была отвлечь Олега. Повар Константин невиновен. Борис получил 15 лет, Денис — 8, Анжелика — 3 года условно. Олег умер.
+REV,
   'icon' => 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCI+PHJlY3QgZmlsbD0iI2YxODRmYiIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4Ii8+PHRleHQgeD0iMTIiIHk9IjMyIiBmb250LXNpemU9IjE0IiBmaWxsPSJ3aGl0ZSI+5rip6LSjICswPC90ZXh0Pjwvc3ZnPg==',
   'questions' => [
     (object)['text' => 'Кто был организатором отравления Олега?', 'options' => ['Повар Константин', 'Конкурент Борис', 'Официант Денис', 'Невеста Анжелика'], 'correct' => [1]],

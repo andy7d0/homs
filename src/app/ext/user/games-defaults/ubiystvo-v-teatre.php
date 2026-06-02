@@ -15,6 +15,11 @@ return (object)[
 - Ревнивая актриса
 - Сценарист в долгах
 DESC,
+  'revelation' => <<<'REV'
+## Правда
+
+Режиссёр подложил настоящий кинжал XIX века вместо бутафорского. Мотив — актёр шантажировал его: узнал, что режиссёр украл у театра 15 млн через фиктивные гранты. Реквизитор положил кинжал по просьбе режиссёра, не зная о смертельности. Актриса Джульетта была соучастницей — получила 1 млн за молчание. Сценарист знал, но молчал под шантажом. Режиссёр — 15 лет, актриса — 5, реквизитор — 4 условно.
+REV,
   'icon' => 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCI+PHJlY3QgZmlsbD0iIzZmNDJjMSIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4Ii8+PHRleHQgeD0iMTIiIHk9IjMyIiBmb250LXNpemU9IjE0IiBmaWxsPSJ3aGl0ZSI+5Y+v5ZSBIC0rPC90ZXh0Pjwvc3ZnPg==',
   'questions' => [
     (object)['text' => 'В каком спектакле погиб актёр?', 'options' => ['Гамлет', 'Ромео и Джульетта', 'Отелло', 'Макбет'], 'correct' => [1]],

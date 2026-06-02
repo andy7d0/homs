@@ -16,6 +16,11 @@ return (object)[
 - Следы на пыльной полке
 - Запах дыма от свечи
 DESC,
+  'revelation' => <<<'REV'
+## Правда
+
+Организатор кражи — библиотекарь Андрей. Он подделывал редкие книги в тайной мастерской в подвале, а оригиналы продавал через чёрный рынок за границу. Помощник Михаил был исполнителем — взламывал решётки и выносил книги. Стражник Василий закрывал глаза за 100 тысяч за ночь. Бывший таможенник Олег вывозил книги. За 2 года украдено ~40 книг на ~20 млн. Андрей — 7 лет, Михаил — 5, Олег — 4, Василий — 2 условно.
+REV,
   'icon' => 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCI+PHJlY3QgZmlsbD0iIzhkNmU2MyIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4Ii8+PHRleHQgeD0iMTIiIHk9IjMyIiBmb250LXNpemU9IjE0IiBmaWxsPSJ3aGl0ZSI+5pys5LmmICstPC90ZXh0Pjwvc3ZnPg==',
   'questions' => [
     (object)['text' => 'Кто был организатором кражи и подделки книг?', 'options' => ['Михаил — бывший помощник', 'Андрей — библиотекарь', 'Василий — стражник', 'Олег — бывший таможенник'], 'correct' => [1]],

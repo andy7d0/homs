@@ -67,6 +67,7 @@ require_once __DIR__ . '/../storage/storage.php';
 		'trash_score' => $trash_score,
 		'trash_details' => $trash_details,
 		'total_score' => $total_score,
+		'revelation' => $defaults->revelation ?? null,
 	];
 }
 ,__FILE__ . "~check");

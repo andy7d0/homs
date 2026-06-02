@@ -15,6 +15,11 @@ return (object)[
 - Вечером исчез из своей комнаты
 - Дверь была заперта изнутри
 DESC,
+  'revelation' => <<<'REV'
+## Правда
+
+Наследник инсценировал собственное исчезновение с помощью сводного брата. Он не хотел наследства — хотел свободы от семьи. Брат купил поддельный паспорт и билет, помог спуститься по верёвке, спрятал телефон и рубашку в бетон. Наследник уехал в Париж, а затем в Ниццу. Через 12 лет прислал матери открытку. Сводный брат признался перед смертью.
+REV,
   'icon' => 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCI+PHJlY3QgZmlsbD0iIzRkOTc4OCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4Ii8+PHRleHQgeD0iMTIiIHk9IjMyIiBmb250LXNpemU9IjE0IiBmaWxsPSJ3aGl0ZSI+6L+U6K+35L2NICs8L3RleHQ+PC9zdmc+',
   'questions' => [
     (object)['text' => 'Где был найден телефон наследника?', 'options' => ['В пруду', 'Замурован в бетонной нише в подвале', 'На чердаке', 'Под старым дубом'], 'correct' => [1]],

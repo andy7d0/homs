@@ -19,6 +19,11 @@ return (object)[
 - Следы взлома
 - Сговор между сотрудниками
 DESC,
+  'revelation' => <<<'REV'
+## Правда
+
+Ограбление организовал технический специалист Игорь. Он завербовал охранника Павла (отключил сигнализацию) и кассира Елену (дала код от хранилища). Игорь заказал дубликаты ключей у слесаря, составил план и руководил операцией. Похищено 6 миллионов (директор завысил ущерб до 10 для страховки). Трое арестованы, большая часть денег возвращена.
+REV,
   'icon' => 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCI+PHJlY3QgZmlsbD0iI2ZmN2EzNyIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4Ii8+PHRleHQgeD0iMTIiIHk9IjMyIiBmb250LXNpemU9IjE0IiBmaWxsPSJ3aGl0ZSI+6LSm6LSnICswPC90ZXh0Pjwvc3ZnPg==',
   'questions' => [
     (object)['text' => 'Кто был организатором ограбления банка?', 'options' => ['Кассир Елена', 'Охранник Павел', 'Технический специалист Игорь', 'Директор банка'], 'correct' => [2]],

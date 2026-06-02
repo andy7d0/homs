@@ -18,6 +18,11 @@ return (object)[
 - Книга открыта на странице 666
 - Камера сняла силуэт...
 DESC,
+  'revelation' => <<<'REV'
+## Правда
+
+Профессор Михайлов обработал бинты мумии токсинами (мышьяк, ртуть, споры Aspergillus flavus), имитируя проклятие, чтобы поднять сенсацию и продать мумию за 10 млн. Однако мутировавший штамм плесени оказался смертелен — трое сотрудников погибли. Профессор сам отравился и умер в камере. Возвращение амулета и открытая книга на странице 666 остались необъяснимыми.
+REV,
   'icon' => 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCI+PHJlY3QgZmlsbD0iIzU1NmZkYSIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4Ii8+PHRleHQgeD0iMTIiIHk9IjMyIiBmb250LXNpemU9IjE0IiBmaWxsPSJ3aGl0ZSI+6bG+5a+MICswPC90ZXh0Pjwvc3ZnPg==',
   'questions' => [
     (object)['text' => 'Что стало настоящей причиной смертей сотрудников музея?', 'options' => ['Афлатоксин — споры плесени Aspergillus flavus', 'Древнее проклятие мумии', 'Отравление ртутью из лаборатории', 'Сердечные заболевания жертв'], 'correct' => [0]],

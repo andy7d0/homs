@@ -15,6 +15,11 @@ return (object)[
 - Штурвал сломан
 - Золото пропало
 DESC,
+  'revelation' => <<<'REV'
+## Правда
+
+План украсть золото предложил старпом. В ночь кражи он, матрос и боцман связали капитана, забрали золото (10 млн) и перегрузили на лодку. Боцман сломал штурвал, чтобы капитан не преследовал. Кок не участвовал — его оглушили. Карта оказалась подделкой — золото закопали контрабандисты 50 лет назад, а не пираты. Старпом получил 8 лет, матрос — 6, боцман — 5.
+REV,
   'icon' => 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCI+PHJlY3QgZmlsbD0iIzBmOGE1YSIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4Ii8+PHRleHQgeD0iMTIiIHk9IjMyIiBmb250LXNpemU9IjE0IiBmaWxsPSJ3aGl0ZSI+6YCa6YCJICstPC90ZXh0Pjwvc3ZnPg==',
   'questions' => [
     (object)['text' => 'Сколько стоило золото, найденное в сундуке на острове?', 'options' => ['5 миллионов', '10 миллионов', '3 миллиона', '15 миллионов'], 'correct' => [1]],
