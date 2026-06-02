@@ -339,6 +339,10 @@
 }
 
 .table-area {
+    /* константы модуля */
+    --rows-no-overlap: 4;  /* сколько рядов влезает без перекрытия */
+    --rows-wanted: 5;      /* сколько рядов должно влезать (с нахлёстом) */
+
     position: relative;
 
     width: 100%;
@@ -349,7 +353,8 @@
 
     display: grid;
     grid-template-columns: repeat(4, 60px);
-    gap: 6px;
+    column-gap: 6px;
+    row-gap: 0;
     justify-content: center;
     align-content: start;
 
@@ -408,6 +413,15 @@
 .table-card {
     width: 60px;
     height: 90px;
+
+    /* нахлёст рядов: (rows-wanted*90 - rows-no-overlap*90 - 6*(rows-no-overlap-1)) / (rows-wanted-1) * -1 */
+    margin-bottom: calc(
+        (
+            var(--rows-wanted) * 90px -
+            var(--rows-no-overlap) * 90px -
+            6px * (var(--rows-no-overlap) - 1)
+        ) / (var(--rows-wanted) - 1) * -1
+    );
 
     border-radius: 8px;
     background: #fff;
