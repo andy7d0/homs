@@ -15,8 +15,13 @@ import HomsSvg from 'web/assets/homs.svg';
 
 // oxlint-disable-next-line import/no-unassigned-import
 import "./game.css";
+// oxlint-disable-next-line import/no-unassigned-import
+import "./case.css";
 
 import { Logo } from './gameAssets.jsx';
+import ReactMarkdown from 'react-markdown';
+import VictorianButton from 'web/cmn/button.jsx';
+import {Stars} from 'web/cmn/Stars.jsx';
 
 export default function Game() {
   const { b: gameId } = useParams();
@@ -221,9 +226,21 @@ const commitTrash = async (index) => {
     );
   }
 
-  const startInvestigation = async () => {
+  const openCaseFile = async () => {
     if (!gameData) return;
     if (!await confirm('Все игроки в сборе? Начать расследование?')) return;
+    try {
+      await mutateWithCAS('/ext/gamer/game-op~save', s => ({
+        ...s,
+        state: 'description',
+      }), gameData);
+    } catch (err) {
+      console.error('Failed to open case file:', err);
+    }
+  };
+
+  const startInvestigation = async () => {
+    if (!gameData) return;
     try {
       await mutateWithCAS('/ext/gamer/game-op~save', s => {
         const dealt = (s.deck ?? []).slice(0, LINE_SIZE);
@@ -332,8 +349,62 @@ const commitTrash = async (index) => {
           myPlayerId={myIdSafe}
           masterId={gameData?.master}
           isMaster={isMaster}
-          onStartInvestigation={startInvestigation}
+          onStartInvestigation={openCaseFile}
         />
+      </div>
+    );
+  }
+
+  if (gameData?.state === 'description') {
+    return (
+      <div className="game-root">
+        <div className="game-header">
+          <div className="logo-bar">
+            <span className="rounded-icon" style={{width:56, height: 56, marginTop:20}}>
+              <HomsSvg width="80px" height="80px" />
+            </span>
+            {Logo}
+          </div>
+        </div>
+        <div style={{
+          flex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '16px 24px 32px',
+          background: 'linear-gradient(180deg, rgba(0,0,0,0.85) 0%, rgba(20,10,5,0.9) 100%)',
+        }}>
+          <div className="case-popup" style={{
+            position: 'static',
+            maxHeight: 'none',
+            width: 'min(92vw, 760px)',
+            animation: 'none',
+          }}>
+            <div className="case-topline" />
+            <div className="case-stamp">CONFIDENTIAL</div>
+            <div className="case-header">
+              <div className="case-label">CASE FILE</div>
+              <h1>{gameData?.title}</h1>
+              {gameData?.difficulty && <Stars count={gameData.difficulty} size={16} />}
+            </div>
+            <div className="case-content">
+              {gameData?.description ? (
+                <ReactMarkdown>{gameData.description}</ReactMarkdown>
+              ) : (
+                <p>No description available.</p>
+              )}
+            </div>
+            <div className="case-footer">
+              <div className="case-seal">Detective Bureau</div>
+            </div>
+          </div>
+          <div style={{marginTop: 24}}>
+            <VictorianButton variant="gold" onClick={startInvestigation}>
+              Взять дело
+            </VictorianButton>
+          </div>
+        </div>
       </div>
     );
   }
