@@ -31,22 +31,14 @@ require_once __DIR__ . '/../storage/storage.php';
 	$questions = $defaults->questions ?? [];
 
 	$results = [];
-	$total_weight = 0;
-	$score = 0;
 	foreach ($questions as $i => $q) {
 		$user_answer = $answers[$i] ?? null;
 		$correct = $q->correct ?? [];
-		$weight = $q->weight ?? 2;
 		$is_correct = $user_answer !== null && in_array($user_answer, $correct);
-		$total_weight += $weight;
-		if ($is_correct) {
-			$score += $weight;
-		}
 		$results[] = (object)[
 			'question_index' => $i,
 			'correct' => $is_correct,
 			'correct_options' => $correct,
-			'weight' => $weight,
 		];
 	}
 
@@ -54,8 +46,6 @@ require_once __DIR__ . '/../storage/storage.php';
 		'results' => $results,
 		'total' => count($questions),
 		'correct_count' => count(array_filter($results, fn($r) => $r->correct)),
-		'total_weight' => $total_weight,
-		'score' => $score,
 	];
 }
 ,__FILE__ . "~check");
