@@ -105,6 +105,10 @@ export default defineConfig({
         type: 'asset',
       },
       {
+        test: /\.md$/,
+        type: 'asset/source',
+      },
+      {
         test: /\.woff2$/,
         type: 'asset/resource',
         generator: {
