@@ -36,7 +36,7 @@ require_once __DIR__ . '/../storage/storage.php';
 	foreach ($questions as $i => $q) {
 		$user_answer = $answers[$i] ?? null;
 		$correct = $q->correct ?? [];
-		$weight = $q->weight ?? 1;
+		$weight = $q->weight ?? 2;
 		$is_correct = $user_answer !== null && in_array($user_answer, $correct);
 		$total_weight += $weight;
 		if ($is_correct) {

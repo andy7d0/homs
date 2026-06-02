@@ -59,14 +59,8 @@ function parseQuestions(body) {
   const blocks = body.split(/^###\s+/gm).filter(Boolean);
   for (const block of blocks) {
     const lines = block.split('\n');
-    const header = lines[0].trim();
 
-    // weight from heading: "Q1 (weight: 3)" or "Q1"
-    let weight = 2;
-    const wm = header.match(/weight:\s*(\d+)/);
-    if (wm) weight = parseInt(wm[1], 10);
-
-    // question text = next non-empty line after header
+    // question text = first non-empty line after header
     let qi = 1;
     while (qi < lines.length && lines[qi].trim() === '') qi++;
     const text = lines[qi] ? lines[qi].trim() : '';
@@ -89,7 +83,7 @@ function parseQuestions(body) {
       qi++;
     }
 
-    questions.push({ text, options, correct, weight });
+    questions.push({ text, options, correct, weight: 2 });
   }
   return questions;
 }
