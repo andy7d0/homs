@@ -29,6 +29,33 @@ export default function Game() {
   const myIdSafe = getPeerCode();
   const pollIntervalRef = useRef(null);
   const versionRef = useRef('');
+  const historyRef = useRef([]);
+
+  useEffect(() => {
+    window.step_back = async () => {
+      const history = historyRef.current;
+      if (history.length === 0) {
+        console.warn('step_back: история пуста');
+        return;
+      }
+      const prev = history.pop();
+      prev.version = getGlobalUniqueCode();
+      try {
+        const result = await api_post('/ext/gamer/game-op~save', {
+          game_id: gameId,
+          new_state: prev,
+          old_version: gameData?.version ?? '',
+        });
+        versionRef.current = result.version;
+        setGameData(result);
+        console.log('step_back: откат выполнен');
+      } catch (err) {
+        console.error('step_back: ошибка', err);
+        historyRef.current.push(prev); // вернуть обратно в историю
+      }
+    };
+    return () => { delete window.step_back; };
+  }, [gameId, gameData]);
 
   const mutateWithCAS = useCallback(async (route, buildNewState, startFrom) => {
     let current = startFrom;
@@ -45,6 +72,9 @@ export default function Game() {
       });
 
       if (result.version === newVersion) {
+        // сохраняем состояние до мутации для step_back
+        historyRef.current.push(JSON.parse(JSON.stringify(current)));
+        if (historyRef.current.length > 50) historyRef.current.shift();
         versionRef.current = result.version;
         setGameData(result);
         return result;
