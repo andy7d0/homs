@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { pseudoRandom, Logo, CardBack, WoodTexture, TrashBinIcon } from './gameAssets.jsx';
+import { confirm } from 'azlib/components/controls.jsx';
 
 import CardModal from "./CardModal";
 import PlayersPopup from "./playersPopup.jsx";
@@ -150,8 +151,9 @@ export default function GamePlay({
     );
   }
 
-  const handleTrash = () => {
-    if (selectedFrom !== "line" || !selectedCard || !selectedCardMeta) return;
+  const handleTrash = async () => {
+    if (selectedFrom !== 'line' || !selectedCard || !selectedCardMeta) return;
+    if (!await confirm('Сбросить эту карту? Она уйдёт в стол и не вернётся.')) return;
     const trashIndex = selectedCardMeta.index;
     const line = gameData?.line ?? [];
     const lineEl = lineRef.current;
