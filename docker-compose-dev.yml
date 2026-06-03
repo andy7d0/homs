@@ -41,16 +41,18 @@ services:
     depends_on:
        - web
 
-  # ngrok:
-  #   image: ngrok/ngrok:latest
-  #   network_mode: host
-  #   command:
-  #     - "http"
-  #     - "http://${HOST_LOOPBACK_IP}:3000" # https://detest-remold-daily.ngrok-free.dev
-  #   user: ${S_UID}:${S_GID}
-  #   environment:
-  #     - NGROK_AUTHTOKEN=3EOyfUvoRbH9d9hEORvPRyLq6VR_5HorNptgFP8Fyhw65rwa1 # Вставьте сюда ваш токен
-  #     - HTTP_PROXY=http://127.0.0.1:10808
-  #     - HTTPS_PROXY=http://127.0.0.1:10808
-  #   depends_on:
-  #     - bun
+  ssh-tunnel:
+    image: kronjak/ssh-client
+    container_name: ssh-tunnel
+    restart: always
+    user: ${S_UID}:${S_GID}
+    volumes:
+      - ~/.ssh/id_rsa:/root/.ssh/id_rsa:ro # Пробрасываем приватный ключ (только чтение)
+    environment:
+      # Формат: -R 127.0.0.1:ПОРТ_НА_VPS:ИМЯ_ЛОКАЛЬНОГО_КОНТЕЙНЕРА:ЛОКАЛЬНЫЙ_ПОРТ
+      - SSH_TUNNEL=-R 127.0.0.1:20300:bun:3000
+      - SSH_HOST=homs.teramibit.fun
+      - SSH_USER=root # Пользователь на VPS (у которого прописан публичный ключ)
+      - SSH_OPTIONS=-o StrictHostKeyChecking=no -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=3
+    depends_on:
+      - bun
