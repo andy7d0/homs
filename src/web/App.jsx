@@ -55,6 +55,8 @@ function PageTransition({ children, locationKey }) {
 				setPhase('in')
 			}, 250)
 			return () => clearTimeout(timer)
+		} else {
+			setDisplayChildren(children)
 		}
 	}, [phase, children])
 
@@ -95,11 +97,18 @@ function InitLayout() {
 	// подтягиваем активную игру мастера из IndexedDB
 	useEffect(() => {
 		let cancelled = false;
-		const reload = () => getMasterActiveGame()
-			.then(ag => { if (!cancelled) setActiveGame(ag); return ag; })
-			.catch(err => console.debug('getMasterActiveGame', err));
+		let gen = 0;
+		const reload = () => {
+			const myGen = ++gen;
+			getMasterActiveGame()
+				.then(ag => { if (!cancelled && myGen === gen) setActiveGame(ag); })
+				.catch(err => console.debug('getMasterActiveGame', err));
+		};
 		reload();
-		const unsub = subscribe('master-active-game', reload);
+		const onEvent = (data) => {
+			if (!cancelled) { gen++; setActiveGame(data); }
+		};
+		const unsub = subscribe('master-active-game', onEvent);
 		// пересчитать при возврате на вкладку
 		const onVis = () => { if (document.visibilityState === 'visible') reload(); };
 		document.addEventListener('visibilitychange', onVis);
