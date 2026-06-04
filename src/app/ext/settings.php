@@ -44,6 +44,11 @@ function normFileName($fileName) {
 }
 
 const GLOBAL_PRIV = '';
+
+/* OAuth-провайдеры вынесены в отдельный файл */
+require_once __DIR__ . '/oauth-settings.php';
+
+
 function login($login, $pass, &$decoded, &$personTag) {
     return true;
 }
