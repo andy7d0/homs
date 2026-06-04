@@ -11,11 +11,13 @@
 define_route(function ($request, $response) {
     $provider = @$request->get['provider'] ?? 'google';
 
-    // anti-CSRF state
+    // anti-CSRF state + сохраняем имя провайдера для callback
     $state = bin2hex(random_bytes(16));
-    $response->cookie('oauth_state', \az\access\encode($state), time() + 300, '/');
+    $response->cookie('oauth_state', \az\access\encode(json_encode([
+        'state'    => $state,
+        'provider' => $provider,
+    ])), time() + 300, '/');
 
-    // наш callback — сам этот файл, но с путём callback
     $redirectUri = 'http://' . $request->header['host'] . '/app/ext/user/oauth/callback';
 
     switch ($provider) {
@@ -24,41 +26,38 @@ define_route(function ($request, $response) {
                 'client_id'     => GOOGLE_CLIENT_ID,
                 'redirect_uri'  => $redirectUri,
                 'response_type' => 'code',
-                'scope'         => 'openid email profile',
+                'scope'         => 'openid profile',
                 'state'         => $state,
             ]);
             break;
 
-        // ── сюда добавятся другие провайдеры:
-        //
-        // case 'yandex':
-        //     $url = 'https://oauth.yandex.ru/authorize?' . http_build_query([
-        //         'client_id'    => YANDEX_CLIENT_ID,
-        //         'redirect_uri' => $redirectUri,
-        //         'response_type' => 'code',
-        //         'state'        => $state,
-        //     ]);
-        //     break;
-        //
-        // case 'vk':
-        //     $url = 'https://id.vk.com/authorize?' . http_build_query([
-        //         'client_id'    => VK_CLIENT_ID,
-        //         'redirect_uri' => $redirectUri,
-        //         'response_type' => 'code',
-        //         'state'        => $state,
-        //         'scope'        => 'email',
-        //     ]);
-        //     break;
-        //
-        // case 'facebook':
-        //     $url = 'https://www.facebook.com/v19.0/dialog/oauth?' . http_build_query([
-        //         'client_id'    => FACEBOOK_CLIENT_ID,
-        //         'redirect_uri' => $redirectUri,
-        //         'response_type' => 'code',
-        //         'state'        => $state,
-        //         'scope'        => 'email,public_profile',
-        //     ]);
-        //     break;
+        case 'yandex':
+            $url = 'https://oauth.yandex.ru/authorize?' . http_build_query([
+                'client_id'    => YANDEX_CLIENT_ID,
+                'redirect_uri' => $redirectUri,
+                'response_type' => 'code',
+                'state'        => $state,
+            ]);
+            break;
+
+        case 'vk':
+            $url = 'https://id.vk.com/authorize?' . http_build_query([
+                'client_id'    => VK_CLIENT_ID,
+                'redirect_uri' => $redirectUri,
+                'response_type' => 'code',
+                'state'        => $state,
+            ]);
+            break;
+
+        case 'facebook':
+            $url = 'https://www.facebook.com/v19.0/dialog/oauth?' . http_build_query([
+                'client_id'    => FACEBOOK_CLIENT_ID,
+                'redirect_uri' => $redirectUri,
+                'response_type' => 'code',
+                'state'        => $state,
+                'scope'        => 'public_profile',
+            ]);
+            break;
 
         default:
             $response->status(400, 'unknown provider');

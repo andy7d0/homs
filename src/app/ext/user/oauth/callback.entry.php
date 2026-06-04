@@ -23,28 +23,26 @@ define_route(function ($request, $response) {
         return;
     }
 
-    // ── verify state ──────────────────────────────────────────────────
-    $storedState = @$request->cookie['oauth_state'] ?? '';
-    if (!$storedState) {
+    // ── verify state + read provider ─────────────────────────────────
+    $storedStr = @$request->cookie['oauth_state'] ?? '';
+    if (!$storedStr) {
         $response->redirect('/login/oauth/callback?error=' . urlencode('no state cookie'));
         return;
     }
-    $decodedState = \az\access\decode($storedState);
-    if ($decodedState !== $state) {
+    $stored = json_decode(\az\access\decode($storedStr));
+    if (!$stored || $stored->state !== $state) {
         $response->redirect('/login/oauth/callback?error=' . urlencode('invalid state'));
         return;
     }
+    $provider = $stored->provider; // 'google' | 'yandex' | 'vk' | 'facebook'
     // clean up
     $response->cookie('oauth_state', '', time() - 3600, '/');
 
     // ── exchange authorization code for tokens ───────────────────────
     $redirectUri = 'http://' . $request->header['host'] . '/app/ext/user/oauth/callback';
 
-    // ── detect provider from state or redirect_uri (simplified) ──────
-    // in production you'd store the provider name alongside the state
-    $provider = 'google'; // FIXME: detect from session
-
-    $tokenQuery = ''; // used by Facebook (GET-based token exchange)
+    // ── detect provider from state (set by login.entry.php) ──────────
+    // $provider is already read from state cookie above
 
     switch ($provider) {
         case 'google':
@@ -59,38 +57,40 @@ define_route(function ($request, $response) {
             break;
 
         // ── другие провайдеры ──
-        //
-        // case 'yandex':
-        //     $tokenUrl = 'https://oauth.yandex.ru/token';
-        //     $tokenBody = [
-        //         'code'          => $code,
-        //         'client_id'     => YANDEX_CLIENT_ID,
-        //         'client_secret' => YANDEX_CLIENT_SECRET,
-        //         'redirect_uri'  => $redirectUri,
-        //         'grant_type'    => 'authorization_code',
-        //     ];
-        //     break;
-        //
-        // case 'vk':
-        //     $tokenUrl = 'https://id.vk.com/oauth2/auth';
-        //     $tokenBody = [
-        //         'code'          => $code,
-        //         'client_id'     => VK_CLIENT_ID,
-        //         'client_secret' => VK_CLIENT_SECRET,
-        //         'redirect_uri'  => $redirectUri,
-        //         'grant_type'    => 'authorization_code',
-        //     ];
-        //
-        // case 'facebook':
-        //     $tokenUrl = 'https://graph.facebook.com/v19.0/oauth/access_token';
-        //     // Facebook token exchange — GET, not POST
-        //     $tokenQuery = http_build_query([
-        //         'client_id'     => FACEBOOK_CLIENT_ID,
-        //         'redirect_uri'  => $redirectUri,
-        //         'client_secret' => FACEBOOK_CLIENT_SECRET,
-        //         'code'          => $code,
-        //     ]);
-        //     break;
+
+        case 'yandex':
+            $tokenUrl = 'https://oauth.yandex.ru/token';
+            $tokenBody = [
+                'code'          => $code,
+                'client_id'     => YANDEX_CLIENT_ID,
+                'client_secret' => YANDEX_CLIENT_SECRET,
+                'redirect_uri'  => $redirectUri,
+                'grant_type'    => 'authorization_code',
+            ];
+            break;
+
+        case 'vk':
+            $tokenUrl = 'https://id.vk.com/oauth2/auth';
+            $tokenBody = [
+                'code'          => $code,
+                'client_id'     => VK_CLIENT_ID,
+                'client_secret' => VK_CLIENT_SECRET,
+                'redirect_uri'  => $redirectUri,
+                'grant_type'    => 'authorization_code',
+            ];
+            break;
+
+        case 'facebook':
+            $tokenUrl = 'https://graph.facebook.com/v19.0/oauth/access_token';
+            // Facebook token exchange — GET, not POST
+            $tokenQuery = http_build_query([
+                'client_id'     => FACEBOOK_CLIENT_ID,
+                'redirect_uri'  => $redirectUri,
+                'client_secret' => FACEBOOK_CLIENT_SECRET,
+                'code'          => $code,
+            ]);
+            $tokenBody = [];
+            break;
 
         default:
             $response->redirect('/login/oauth/callback?error=' . urlencode('unknown provider'));
@@ -108,11 +108,11 @@ define_route(function ($request, $response) {
     ]));
 
     // Facebook token exchange is via GET (query in URL)
-    // if ($provider === 'facebook' && !$tokenResponse) {
-    //     $tokenResponse = @file_get_contents($tokenUrl . '&' . $tokenQuery, false, stream_context_create([
-    //         'http' => ['timeout' => 10],
-    //     ]));
-    // }
+    if ($provider === 'facebook') {
+        $tokenResponse = @file_get_contents($tokenUrl . '&' . $tokenQuery, false, stream_context_create([
+            'http' => ['timeout' => 10],
+        ]));
+    }
 
     if (!$tokenResponse) {
         $response->redirect('/login/oauth/callback?error=' . urlencode('token exchange failed'));
@@ -141,84 +141,81 @@ define_route(function ($request, $response) {
                 strtr($parts[1], ['-' => '+', '_' => '/'])
             ));
             $providerId = @$userInfo->sub;
-            $email      = @$userInfo->email;
             $name       = @$userInfo->name ?? '';
             break;
 
         // ── Facebook: access_token → Graph API ──
-        //
-        // case 'facebook':
-        //     $accessToken = @$tokenData->access_token;
-        //     if (!$accessToken) {
-        //         $response->redirect('/login/oauth/callback?error=' . urlencode('no access_token'));
-        //         return;
-        //     }
-        //     $graphResp = @file_get_contents(
-        //         'https://graph.facebook.com/me?fields=id,name,email&access_token=' . urlencode($accessToken),
-        //         false, stream_context_create(['http' => ['timeout' => 10]])
-        //     );
-        //     if (!$graphResp) {
-        //         $response->redirect('/login/oauth/callback?error=' . urlencode('graph API failed'));
-        //         return;
-        //     }
-        //     $graphData = json_decode($graphResp);
-        //     $providerId = @$graphData->id;
-        //     $email      = @$graphData->email;
-        //     $name       = @$graphData->name ?? '';
-        //     break;
+
+        case 'facebook':
+            $accessToken = @$tokenData->access_token;
+            if (!$accessToken) {
+                $response->redirect('/login/oauth/callback?error=' . urlencode('no access_token'));
+                return;
+            }
+            $graphResp = @file_get_contents(
+                'https://graph.facebook.com/me?fields=id,name&access_token=' . urlencode($accessToken),
+                false, stream_context_create(['http' => ['timeout' => 10]])
+            );
+            if (!$graphResp) {
+                $response->redirect('/login/oauth/callback?error=' . urlencode('graph API failed'));
+                return;
+            }
+            $graphData = json_decode($graphResp);
+            $providerId = @$graphData->id;
+            $name       = @$graphData->name ?? '';
+            break;
 
         // ── Яндекс: access_token → Я.Почта API ──
-        //
-        // case 'yandex':
-        //     $accessToken = @$tokenData->access_token;
-        //     if (!$accessToken) {
-        //         $response->redirect('/login/oauth/callback?error=' . urlencode('no access_token'));
-        //         return;
-        //     }
-        //     $infoResp = @file_get_contents('https://login.yandex.ru/info?format=json', false,
-        //         stream_context_create(['http' => [
-        //             'header' => "Authorization: OAuth $accessToken\r\n",
-        //             'timeout' => 10,
-        //         ]]
-        //     ));
-        //     if (!$infoResp) {
-        //         $response->redirect('/login/oauth/callback?error=' . urlencode('yandex API failed'));
-        //         return;
-        //     }
-        //     $ydata = json_decode($infoResp);
-        //     $providerId = @$ydata->id;
-        //     $email      = @$ydata->default_email;
-        //     $name       = @$ydata->real_name ?? @$ydata->display_name ?? '';
-        //     break;
+
+        case 'yandex':
+            $accessToken = @$tokenData->access_token;
+            if (!$accessToken) {
+                $response->redirect('/login/oauth/callback?error=' . urlencode('no access_token'));
+                return;
+            }
+            $infoResp = @file_get_contents('https://login.yandex.ru/info?format=json', false,
+                stream_context_create(['http' => [
+                    'header' => "Authorization: OAuth $accessToken\r\n",
+                    'timeout' => 10,
+                ]]
+            ));
+            if (!$infoResp) {
+                $response->redirect('/login/oauth/callback?error=' . urlencode('yandex API failed'));
+                return;
+            }
+            $ydata = json_decode($infoResp);
+            $providerId = @$ydata->id;
+            $name       = @$ydata->real_name ?? @$ydata->display_name ?? '';
+            break;
 
         // ── VK: id_token (JWT) — как Google ──
-        //
-        // case 'vk':
-        //     if (!@$tokenData->id_token) {
-        //         $response->redirect('/login/oauth/callback?error=' . urlencode('no id_token'));
-        //         return;
-        //     }
-        //     $parts = explode('.', $tokenData->id_token);
-        //     if (count($parts) < 2) {
-        //         $response->redirect('/login/oauth/callback?error=' . urlencode('bad id_token'));
-        //         return;
-        //     }
-        //     $userInfo = json_decode(base64_decode(
-        //         strtr($parts[1], ['-' => '+', '_' => '/'])
-        //     ));
-        //     $providerId = @$userInfo->sub;
-        //     $email      = @$userInfo->email;
-        //     $name       = @$userInfo->name ?? '';
-        //     break;
+
+        case 'vk':
+            if (!@$tokenData->id_token) {
+                $response->redirect('/login/oauth/callback?error=' . urlencode('no id_token'));
+                return;
+            }
+            $parts = explode('.', $tokenData->id_token);
+            if (count($parts) < 2) {
+                $response->redirect('/login/oauth/callback?error=' . urlencode('bad id_token'));
+                return;
+            }
+            $userInfo = json_decode(base64_decode(
+                strtr($parts[1], ['-' => '+', '_' => '/'])
+            ));
+            $providerId = @$userInfo->sub;
+            $name       = @$userInfo->name ?? '';
+            break;
 
         default:
             $response->redirect('/login/oauth/callback?error=' . urlencode('unknown provider'));
             return;
     }
 
-    $login = $email ? explode('@', $email)[0] : $providerId;
+    $login = $providerId;
+    $name  = $name ?: $providerId;
 
-    if (!$providerId || !$email) {
+    if (!$providerId) {
         $response->redirect('/login/oauth/callback?error=' . urlencode('no user info'));
         return;
     }
