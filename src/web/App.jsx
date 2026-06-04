@@ -38,13 +38,15 @@ const appStyle = { position: 'relative', overflowX: 'hidden' };
 
 function PageTransition({ children, locationKey }) {
 	const [displayChildren, setDisplayChildren] = useState(children)
-	const [phase, setPhase] = useState('in') // 'in' | 'out' | 'in'
+	const [phase, setPhase] = useState('in')
+	const [transitioning, setTransitioning] = useState(false)
 	const prevKeyRef = useRef(locationKey)
 
 	useEffect(() => {
 		if (locationKey !== prevKeyRef.current) {
 			prevKeyRef.current = locationKey
 			setPhase('out')
+			setTransitioning(true)
 		}
 	}, [locationKey])
 
@@ -54,17 +56,31 @@ function PageTransition({ children, locationKey }) {
 				setDisplayChildren(children)
 				setPhase('in')
 			}, 250)
-			return () => clearTimeout(timer)
+			return () => { clearTimeout(timer) }
 		} else {
 			setDisplayChildren(children)
 		}
 	}, [phase, children])
+
+	useEffect(() => {
+		if (phase === 'in' && transitioning) {
+			const timer = setTimeout(() => {
+				setTransitioning(false)
+			}, 250)
+			return () => { clearTimeout(timer) }
+		}
+	}, [phase, transitioning])
 
 	return (
 		<div style={{
 			opacity: phase === 'out' ? 0 : 1,
 			transform: phase === 'out' ? 'translateY(8px)' : 'translateY(0)',
 			transition: 'opacity 0.25s ease, transform 0.25s ease',
+			position: transitioning ? 'absolute' : undefined,
+			left: transitioning ? 0 : undefined,
+			right: transitioning ? 0 : undefined,
+			top: transitioning ? 0 : undefined,
+			overflow: transitioning ? 'hidden' : undefined,
 		}}>
 			{displayChildren}
 		</div>
