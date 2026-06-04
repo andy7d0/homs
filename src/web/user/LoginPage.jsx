@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams, useNavigate } from "react-router-dom"
 import { setAuthToken } from 'azlib/common.mjs'
+import DoorSvg from './DoorSvg.jsx'
 
 const providers = [
 	{ id: 'google', label: 'Google' },
@@ -8,6 +9,13 @@ const providers = [
 	{ id: 'yandex', label: 'Яндекс', disabled: true },
 	{ id: 'vk', label: 'VK', disabled: true },
 ]
+
+const providerIcons = {
+	google: <GoogleIcon />,
+	facebook: <FacebookIcon />,
+	yandex: <YandexIcon />,
+	vk: <VkIcon />,
+}
 
 export default function LoginPage() {
 	return (
@@ -44,7 +52,7 @@ export default function LoginPage() {
 					<DoorButton
 						key={p.id}
 						label={p.label}
-						icon={p.label === 'Google' ? <GoogleIcon /> : p.label === 'Facebook' ? <FacebookIcon /> : p.label === 'Яндекс' ? <YandexIcon /> : <VkIcon />}
+						icon={providerIcons[p.id]}
 						disabled={p.disabled}
 						onClick={() => { window.location.href = `/app/ext/user/oauth/login?provider=${p.id}` }}
 					/>
@@ -56,8 +64,6 @@ export default function LoginPage() {
 
 /* ── КНОПКА-ДВЕРЬ ── */
 
-const wood = { panel: '#7a5230', accent: '#c8a87c' }
-
 function DoorButton({ label, icon, disabled, onClick }) {
 	return (
 		<div
@@ -66,152 +72,14 @@ function DoorButton({ label, icon, disabled, onClick }) {
 				opacity: disabled ? 0.3 : 1,
 				cursor: disabled ? 'not-allowed' : 'pointer',
 				transition: 'transform 0.2s ease, box-shadow 0.2s ease',
+				borderRadius: 8,
+				aspectRatio: '1 / 1.75',
+				overflow: 'hidden',
 			}}
 			onMouseEnter={e => { if (!disabled) { e.currentTarget.style.transform = 'scale(1.02)'; e.currentTarget.style.boxShadow = '0 8px 20px rgba(0,0,0,0.4)' } }}
 			onMouseLeave={e => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = '' }}
 		>
-			{/* дверь */}
-			<div style={{
-				position: 'relative',
-				aspectRatio: '1 / 1.75',
-				borderRadius: '6px 6px 4px 4px',
-				background: `linear-gradient(180deg, ${wood.panel}, #3a1f0a)`,
-				border: '2px solid #1a0e05',
-				boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.06), 0 4px 12px rgba(0,0,0,0.3)',
-				overflow: 'hidden',
-			}}>
-				{/* толстая правая кромка */}
-				<div style={{
-					position: 'absolute',
-					top: -2, right: -2, bottom: -2,
-					width: 16,
-					background: 'linear-gradient(90deg, #5a3410, #3a2008)',
-					boxShadow: 'inset 1px 0 0 rgba(255,255,255,0.06)',
-					borderLeft: '1px solid #1a0e05',
-					borderRadius: '0 6px 4px 0',
-				}}/>
-				{/* верхняя филёнка */}
-				<div style={{
-					position: 'absolute',
-					top: 10, left: 10, right: 10,
-					height: 52,
-					borderRadius: 3,
-					background: `linear-gradient(135deg, ${wood.panel}, #2a1505)`,
-					boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.5), inset 0 -1px 0 rgba(255,255,255,0.05), 0 1px 0 rgba(255,255,255,0.04)',
-					display: 'flex',
-					alignItems: 'center',
-					justifyContent: 'center',
-				}}>
-					{/* герб на щите */}
-					<div style={{
-						width: 30,
-						height: 34,
-						background: 'linear-gradient(135deg, #2a1a08, #1a0e05)',
-						clipPath: 'polygon(25% 0%, 75% 0%, 100% 10%, 100% 70%, 80% 95%, 50% 100%, 20% 95%, 0% 70%, 0% 10%)',
-						display: 'flex',
-						alignItems: 'flex-start',
-						justifyContent: 'center',
-						paddingTop: 5,
-						border: '1px solid rgba(200,168,124,0.3)',
-						boxShadow: 'inset 0 0 6px rgba(0,0,0,0.4)',
-					}}>
-						{icon}
-					</div>
-				</div>
-
-				{/* средний переплёт */}
-				<div style={{
-					position: 'absolute',
-					top: 68, left: 4, right: 4,
-					height: 6,
-					borderRadius: 1,
-					background: 'linear-gradient(180deg, #1a0e05, #0d0702)',
-					boxShadow: '0 1px 0 rgba(255,255,255,0.04)',
-				}}/>
-
-				{/* нижняя филёнка */}
-				<div style={{
-					position: 'absolute',
-					top: 78, left: 10, right: 10,
-					bottom: 10,
-					borderRadius: 3,
-					background: `linear-gradient(135deg, ${wood.panel}, #2a1505)`,
-					boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.5), inset 0 -1px 0 rgba(255,255,255,0.05), 0 1px 0 rgba(255,255,255,0.04)',
-					display: 'flex',
-					alignItems: 'flex-start',
-					justifyContent: 'center',
-					paddingTop: 6,
-				}}>
-					{/* табличка с названием — старая тёмная бронза с патиной */}
-					<div style={{
-						padding: '5px 14px',
-						borderRadius: 4,
-						background: 'linear-gradient(180deg, #4a3a1e, #2a2a14 40%, #1a1808)',
-						border: '1px solid #1a1a0a',
-						boxShadow: 'inset 0 1px 0 rgba(120,100,40,0.12), 0 2px 4px rgba(0,0,0,0.5)',
-						position: 'relative',
-					}}>
-						<span style={{
-							fontFamily: 'Cinzel, serif',
-							fontSize: 11,
-							fontWeight: 600,
-							letterSpacing: 1.5,
-							color: '#8a7a5a',
-							textShadow: '0 1px 0 rgba(0,0,0,0.5)',
-							textTransform: 'uppercase',
-						}}>{label}</span>
-						{/* гвоздики */}
-						<div style={{position:'absolute',top:-2,left:-2,width:4,height:4,borderRadius:'50%',background:'#3a2a14',boxShadow:'0 0 2px rgba(0,0,0,0.5)'}}/>
-						<div style={{position:'absolute',top:-2,right:-2,width:4,height:4,borderRadius:'50%',background:'#3a2a14',boxShadow:'0 0 2px rgba(0,0,0,0.5)'}}/>
-						<div style={{position:'absolute',bottom:-2,left:-2,width:4,height:4,borderRadius:'50%',background:'#3a2a14',boxShadow:'0 0 2px rgba(0,0,0,0.5)'}}/>
-						<div style={{position:'absolute',bottom:-2,right:-2,width:4,height:4,borderRadius:'50%',background:'#3a2a14',boxShadow:'0 0 2px rgba(0,0,0,0.5)'}}/>
-					</div>
-				</div>
-
-				{/* замок с нажимной ручкой (единая планка) */}
-				<div style={{
-					position: 'absolute',
-					right: 2,
-					top: '60%',
-					marginTop: -14,
-				}}>
-					{/* вертикальная планка */}
-					<div style={{
-						width: 7,
-						height: 28,
-						borderRadius: '2px 0 0 2px',
-						background: 'linear-gradient(180deg, #5a3d1e, #2a1a0a 50%, #150a04)',
-						boxShadow: '0 1px 3px rgba(0,0,0,0.5), inset 0 1px 0 rgba(100,70,30,0.2), inset 0 -1px 0 rgba(0,0,0,0.4)',
-						position: 'relative',
-					}}>
-						{/* рычаг */}
-						<div style={{
-							position: 'absolute',
-							top: 3,
-							right: 7,
-							width: 14,
-							height: 4,
-							borderRadius: '2px 0 0 2px',
-							background: 'linear-gradient(180deg, #6b4a20, #3a2010)',
-							boxShadow: '0 1px 2px rgba(0,0,0,0.5), inset 0 1px 0 rgba(100,70,30,0.2)',
-							transform: 'rotate(5deg)',
-							transformOrigin: 'right center',
-						}}/>
-						{/* замочная скважина */}
-						<div style={{
-							position: 'absolute',
-							top: 11,
-							left: '50%',
-							marginLeft: -3.5,
-						}}>
-							<svg width="7" height="9" viewBox="0 0 7 9">
-								<circle cx="3.5" cy="2.5" r="2" fill="#1a0e05"/>
-								<rect x="2" y="4" width="3" height="4" rx="0.5" fill="#1a0e05"/>
-							</svg>
-						</div>
-					</div>
-				</div>
-			</div>
+			<DoorSvg label={label} icon={icon} style={{display:'block',width:'100%',height:'100%'}} />
 		</div>
 	)
 }
