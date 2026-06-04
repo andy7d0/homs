@@ -9,7 +9,8 @@ export default function InitPage() {
 			<Route path="login" element={<LoginPage/>} />
 			<Route path="login/oauth/callback" element={<OAuthCallback/>} />
 
-			<Route path="aviable" element={<AviablePage/>} />
+			<Route path="mygames" element={<AviablePage onlyMine />} />
+							<Route path="aviable" element={<AviablePage/>} />
 			<Route path="aviable/:id" element={<GameCard/>} />
 	</Routes>
 }

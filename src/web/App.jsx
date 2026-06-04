@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Outlet, useNavigate, useLocation } from "react-router-dom"
+import { BrowserRouter as Router, Routes, Route, Outlet, useNavigate, useLocation, useOutletContext } from "react-router-dom"
 import { useState, useEffect, useMemo, useRef } from 'react'
 
 import GamePage from './gamer/game.jsx'
@@ -116,38 +116,19 @@ function InitLayout() {
 	}, []);
 
 	const context = useMemo(() => ({ auth, games, myGames, activeGame }), [auth, games, myGames, activeGame])
-	const navigate = useNavigate()
 
-	if (auth?.uinfo?.login) {
-		const myGamesArr = myGames ? Object.entries(myGames).map(([key, token]) => ({key, token})) : null
-		return (
-			<div style={appStyle}>
-			<div style={{height:8}}/>
-			<div><center><h2>{auth.uinfo.login} — ваши игры</h2></center></div>
-			<br/>
-			{activeGame?.gameId && (
-				<div style={{padding:'0 2em 1em 2em'}}>
-					<ActiveGameBanner activeGame={activeGame} games={games} backTo="/aviable" />
-				</div>
-			)}
-			<div style={{padding: '0 2em'}}>
-				{myGamesArr === null ? <div>--- wait ---</div>
-					: myGamesArr.length === 0 ? <div>У вас пока нет игр</div>
-					: myGamesArr.map(g => (
-						<InitGameLink key={g.key} game={g} />
-					))}
-			</div>
-			<br/><br/>
-			<center>
-				<VictorianButton onClick={() => navigate('/aviable')} variant="wood">Другие игры</VictorianButton>
-			</center>
-			<div style={{position:'fixed', right:'1em', bottom:'1em'}}>
-				<VictorianButton onClick={() => { setAuthToken(null); navigate('/'); }} variant="wood">Выйти</VictorianButton>
-			</div>
-			<PageTransition locationKey={location.pathname}><Outlet context={context} /></PageTransition>
-		</div>
-		)
-	}
+		    if (auth?.uinfo?.login) {
+	            return (
+	                <div style={appStyle}>
+	                {activeGame?.gameId && (
+	                    <div style={{padding:'0 2em 1em 2em'}}>
+	                        <ActiveGameBanner activeGame={activeGame} games={games} backTo="/aviable" />
+	                    </div>
+	                )}
+	                <PageTransition locationKey={location.pathname}><Outlet context={context} /></PageTransition>
+	            </div>
+	            )
+	        }
 
 	return (
 		<div style={{...appStyle, paddingTop:8}}>
@@ -157,33 +138,79 @@ function InitLayout() {
 }
 
 function InitIndex() {
-	const navigate = useNavigate()
-	return (
-		<div style={{
-			minHeight: '100vh',
-			display: 'flex',
-			flexDirection: 'column',
-			alignItems: 'center',
-			justifyContent: 'center',
-			background: `linear-gradient(rgba(0,0,0,0.75), rgba(0,0,0,0.85)), center/cover no-repeat fixed url(${londonBg})`,
-			color: '#e8dcc8',
-			textShadow: '0 2px 8px rgba(0,0,0,0.8)'
-		}}>
-			<img src={homsGem} alt="" style={{width:80, height:80, marginBottom:16}}/>
-			<h1 style={{fontFamily: 'Cinzel, serif', fontSize: 36, margin: '8px 0'}}>ХОМС</h1>
-			<p style={{fontSize: 18, fontStyle: 'italic', margin: '0 0 32px 0', color: '#b8a88a'}}>детективчики</p>
-			<div style={{display:'flex', flexDirection:'column', gap: 16, alignItems:'center', minWidth: 220}}>
-				<VictorianButton onClick={() => navigate('/aviable')} variant="wood" style={{width: '100%'}}>
-					Игры
-				</VictorianButton>
-				<VictorianButton onClick={() => navigate('/login')} variant="wood" style={{width: '100%'}}>
-					Вход
-				</VictorianButton>
+        const navigate = useNavigate()
+        const { auth, myGames } = useOutletContext()
 
-			</div>
-		</div>
-	)
-}
+        if (auth?.uinfo?.login) {
+            const myGamesArr = myGames ? Object.entries(myGames).map(([key, token]) => ({key, token})) : null
+            const gamesCount = myGamesArr?.length ?? 0
+            return (
+                <div style={{
+                    minHeight: '100vh',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    background: `linear-gradient(rgba(0,0,0,0.75), rgba(0,0,0,0.85)), center/cover no-repeat fixed url(${londonBg})`,
+                    color: '#e8dcc8',
+                    textShadow: '0 2px 8px rgba(0,0,0,0.8)'
+                }}>
+                    <div style={{position:'fixed', top:'1em', right:'1em', zIndex:100}}>
+                                            {auth.uinfo?.picture && (
+                                                <img src={auth.uinfo.picture} alt="" style={{width:36, height:36, borderRadius:'50%', border:'2px solid #e8dcc8', objectFit:'cover'}} />
+                                            )}
+                                        </div>
+                    <img src={homsGem} alt="" style={{width:80, height:80, marginBottom:16}}/>
+                    <h1 style={{fontFamily: 'Cinzel, serif', fontSize: 36, margin: '8px 0'}}>ХОМС</h1>
+                    <p style={{fontSize: 18, fontStyle: 'italic', margin: '0 0 32px 0', color: '#b8a88a'}}>детективчики</p>
+
+                    <div style={{padding: '0 2em', width: '100%', maxWidth: 400, marginBottom: 24}}>
+                        {myGamesArr === null ? <div style={{textAlign: 'center'}}>--- wait ---</div>
+                            : myGamesArr.map(g => (
+                                <InitGameLink key={g.key} game={g} />
+                            ))}
+                    </div>
+
+                    <div style={{display:'flex', flexDirection:'column', gap: 16, alignItems:'center', minWidth: 220}}>
+                        <VictorianButton onClick={gamesCount > 0 ? () => navigate('/mygames') : undefined} disabled={gamesCount === 0} variant="wood" style={{width: '100%'}}>
+                            {gamesCount > 0 ? `Ваши игры (${gamesCount})` : 'Ваши игры'}
+                        </VictorianButton>
+                        <VictorianButton onClick={() => navigate('/aviable')} variant="wood" style={{width: '100%'}}>
+                            Игры
+                        </VictorianButton>
+                        <VictorianButton onClick={() => { setAuthToken(null); navigate('/'); }} variant="wood" style={{width: '100%'}}>
+                            Выйти
+                        </VictorianButton>
+                    </div>
+                </div>
+            )
+        }
+
+        return (
+            <div style={{
+                minHeight: '100vh',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                background: `linear-gradient(rgba(0,0,0,0.75), rgba(0,0,0,0.85)), center/cover no-repeat fixed url(${londonBg})`,
+                color: '#e8dcc8',
+                textShadow: '0 2px 8px rgba(0,0,0,0.8)'
+            }}>
+                <img src={homsGem} alt="" style={{width:80, height:80, marginBottom:16}}/>
+                <h1 style={{fontFamily: 'Cinzel, serif', fontSize: 36, margin: '8px 0'}}>ХОМС</h1>
+                <p style={{fontSize: 18, fontStyle: 'italic', margin: '0 0 32px 0', color: '#b8a88a'}}>детективчики</p>
+                <div style={{display:'flex', flexDirection:'column', gap: 16, alignItems:'center', minWidth: 220}}>
+                    <VictorianButton onClick={() => navigate('/aviable')} variant="wood" style={{width: '100%'}}>
+                        Игры
+                    </VictorianButton>
+                    <VictorianButton onClick={() => navigate('/login')} variant="wood" style={{width: '100%'}}>
+                        Вход
+                    </VictorianButton>
+                </div>
+            </div>
+        )
+    }
 
 function InitGameLink({ game }) {
 	const navigate = useNavigate()

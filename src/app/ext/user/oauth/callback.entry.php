@@ -126,6 +126,7 @@ define_route(function ($request, $response) {
     }
 
     // ── resolve user info (provider-specific) ───────────────────────
+    $picture = '';
     switch ($provider) {
         case 'google':
             if (!@$tokenData->id_token) {
@@ -142,6 +143,7 @@ define_route(function ($request, $response) {
             ));
             $providerId = @$userInfo->sub;
             $name       = @$userInfo->name ?? '';
+            $picture    = @$userInfo->picture ?? '';
             break;
 
         // ── Facebook: access_token → Graph API ──
@@ -153,7 +155,7 @@ define_route(function ($request, $response) {
                 return;
             }
             $graphResp = @file_get_contents(
-                'https://graph.facebook.com/me?fields=id,name&access_token=' . urlencode($accessToken),
+                'https://graph.facebook.com/me?fields=id,name,picture&access_token=' . urlencode($accessToken),
                 false, stream_context_create(['http' => ['timeout' => 10]])
             );
             if (!$graphResp) {
@@ -163,6 +165,7 @@ define_route(function ($request, $response) {
             $graphData = json_decode($graphResp);
             $providerId = @$graphData->id;
             $name       = @$graphData->name ?? '';
+            $picture    = @$graphData->picture->data->url ?? '';
             break;
 
         // ── Яндекс: access_token → Я.Почта API ──
@@ -186,6 +189,9 @@ define_route(function ($request, $response) {
             $ydata = json_decode($infoResp);
             $providerId = @$ydata->id;
             $name       = @$ydata->real_name ?? @$ydata->display_name ?? '';
+            $picture    = @$ydata->is_avatar_empty
+                ? ''
+                : 'https://avatars.yandex.net/get-yapic/' . urlencode($ydata->default_avatar_id ?? '') . '/islands-200';
             break;
 
         // ── VK: id_token (JWT) — как Google ──
@@ -205,6 +211,7 @@ define_route(function ($request, $response) {
             ));
             $providerId = @$userInfo->sub;
             $name       = @$userInfo->name ?? '';
+            $picture    = @$userInfo->picture ?? '';
             break;
 
         default:
@@ -229,8 +236,9 @@ define_route(function ($request, $response) {
     // ── build Bearer token matching the existing format ──────────────
     //   Bearer: base64(json_uinfo):encrypted(json_sinfo)
     $uinfo = json_encode([
-        'login' => $login,
-        'ukey'  => $ukey,
+        'login'   => $login,
+        'ukey'    => $ukey,
+        'picture' => $picture,
     ]);
     $sinfo = json_encode([
         'stamp' => time(),
@@ -244,7 +252,7 @@ define_route(function ($request, $response) {
     // ── redirect to frontend with auth data ──────────────────────────
     $authData = base64_encode(json_encode([
         'authorization' => $authorization,
-        'uinfo'         => ['login' => $login, 'ukey' => $ukey],
+        'uinfo'         => ['login' => $login, 'ukey' => $ukey, 'picture' => $picture],
     ]));
 
     $response->redirect('https://homs.teramibit.fun/login/oauth/callback?auth=' . urlencode($authData));

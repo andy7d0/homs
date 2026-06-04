@@ -1,4 +1,4 @@
-import {useOutletContext, Link} from "react-router-dom"
+import {useOutletContext, Link, useSearchParams} from "react-router-dom"
 import {DEFAULT_ICON} from 'web/cmn/icons.jsx'
 import {Check, Paperclip} from 'lucide-react'
 import {Stars} from 'web/cmn/Stars.jsx'
@@ -13,10 +13,16 @@ function hash(s) {
   return Math.abs(h)
 }
 
-export default function AviablePage() {
+export default function AviablePage({ onlyMine: propOnlyMine }) {
 	const {games, myGames, activeGame} = useOutletContext()
+	const [searchParams] = useSearchParams()
+	const onlyMine = propOnlyMine ?? (searchParams.get('mine') === '1')
 
 	if (!games) return <div>--- wait ---</div>
+
+	const filteredGames = onlyMine && myGames
+		? games.filter(g => myGames[g.key])
+		: games
 
 	return <main style={{maxWidth:320, minWidth:320, width:'100vw', minHeight:'100vh', padding:'1em 0.5em 2em 0.5em', position:'relative', boxSizing:'border-box', margin:'0 auto', 
 		background:`
@@ -41,69 +47,69 @@ export default function AviablePage() {
 				padding:'0.5em 0 1em 0',
 			}}>
 				<h1 style={{
-					display:'inline-block',
-					background:'linear-gradient(180deg, #e8e0d8 0%, #c8c0b8 25%, #b0a8a0 50%, #c8c0b8 75%, #e0d8d0 100%)',
-					color:'#3a3028',
-					fontSize:16,
-					fontWeight:700,
-					letterSpacing:'1.5px',
-					textTransform:'uppercase',
-					margin:0,
-					padding:'6px 24px',
-					border:'1px solid #8a8078',
-					borderRadius:3,
-					boxShadow:`
-						0 1px 3px rgba(0,0,0,0.4),
-						inset 0 1px 0 rgba(255,255,255,0.5),
-						inset 0 -1px 0 rgba(0,0,0,0.15)
-					`,
-					position:'relative',
-				}}>
-					<span style={{
-						position:'absolute',
-						top:5,
-						left:6,
-						width:5,
-						height:5,
-						borderRadius:'50%',
-						background:'radial-gradient(circle at 40% 35%, #d0d0d0, #707070)',
-						boxShadow:'inset 0 1px 1px rgba(0,0,0,0.3)',
-					}} />
-					<span style={{
-						position:'absolute',
-						top:5,
-						right:6,
-						width:5,
-						height:5,
-						borderRadius:'50%',
-						background:'radial-gradient(circle at 40% 35%, #d0d0d0, #707070)',
-						boxShadow:'inset 0 1px 1px rgba(0,0,0,0.3)',
-					}} />
-					<span style={{
-						position:'absolute',
-						bottom:5,
-						left:6,
-						width:5,
-						height:5,
-						borderRadius:'50%',
-						background:'radial-gradient(circle at 40% 35%, #d0d0d0, #707070)',
-						boxShadow:'inset 0 1px 1px rgba(0,0,0,0.3)',
-					}} />
-					<span style={{
-						position:'absolute',
-						bottom:5,
-						right:6,
-						width:5,
-						height:5,
-						borderRadius:'50%',
-						background:'radial-gradient(circle at 40% 35%, #d0d0d0, #707070)',
-						boxShadow:'inset 0 1px 1px rgba(0,0,0,0.3)',
-					}} />
-					Доступные игры
-				</h1>
+										display:'inline-block',
+										background:'linear-gradient(180deg, #e8e0d8 0%, #c8c0b8 25%, #b0a8a0 50%, #c8c0b8 75%, #e0d8d0 100%)',
+										color:'#3a3028',
+										fontSize:16,
+										fontWeight:700,
+										letterSpacing:'1.5px',
+										textTransform:'uppercase',
+										margin:0,
+										padding:'6px 24px',
+										border:'1px solid #8a8078',
+										borderRadius:3,
+										boxShadow:`
+											0 1px 3px rgba(0,0,0,0.4),
+											inset 0 1px 0 rgba(255,255,255,0.5),
+											inset 0 -1px 0 rgba(0,0,0,0.15)
+										`,
+										position:'relative',
+									}}>
+										<span style={{
+											position:'absolute',
+											top:5,
+											left:6,
+											width:5,
+											height:5,
+											borderRadius:'50%',
+											background:'radial-gradient(circle at 40% 35%, #d0d0d0, #707070)',
+											boxShadow:'inset 0 1px 1px rgba(0,0,0,0.3)',
+										}} />
+										<span style={{
+											position:'absolute',
+											top:5,
+											right:6,
+											width:5,
+											height:5,
+											borderRadius:'50%',
+											background:'radial-gradient(circle at 40% 35%, #d0d0d0, #707070)',
+											boxShadow:'inset 0 1px 1px rgba(0,0,0,0.3)',
+										}} />
+										<span style={{
+											position:'absolute',
+											bottom:5,
+											left:6,
+											width:5,
+											height:5,
+											borderRadius:'50%',
+											background:'radial-gradient(circle at 40% 35%, #d0d0d0, #707070)',
+											boxShadow:'inset 0 1px 1px rgba(0,0,0,0.3)',
+										}} />
+										<span style={{
+											position:'absolute',
+											bottom:5,
+											right:6,
+											width:5,
+											height:5,
+											borderRadius:'50%',
+											background:'radial-gradient(circle at 40% 35%, #d0d0d0, #707070)',
+											boxShadow:'inset 0 1px 1px rgba(0,0,0,0.3)',
+										}} />
+										{onlyMine ? 'Ваши игры' : 'Доступные игры'}
+									</h1>
 			</div>
-		<div style={{position:'relative', height:games.length * 260 + 120, marginTop:24}}>
-		{games.map((g, i) => {
+		<div style={{position:'relative', height:filteredGames.length * 260 + 120, marginTop:24}}>
+					{filteredGames.map((g, i) => {
 			const h = hash(g.key)
 			const col = 0
 			const row = i
