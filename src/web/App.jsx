@@ -179,9 +179,7 @@ function InitIndex() {
 				<VictorianButton onClick={() => navigate('/login')} variant="wood" style={{width: '100%'}}>
 					Вход
 				</VictorianButton>
-				<VictorianButton onClick={() => navigate('/register')} variant="wood" style={{width: '100%'}}>
-					Создать профиль
-				</VictorianButton>
+
 			</div>
 		</div>
 	)
