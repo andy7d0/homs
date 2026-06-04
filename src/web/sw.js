@@ -35,7 +35,7 @@ precacheAndRoute(wb);
 const idxHandler = createHandlerBoundToURL('/index.html');
 registerRoute(({url})=>url.pathname === '/', idxHandler);
 registerRoute(({url}) => !url.pathname.startsWith('/app/')
-    , ({ url }) => Response.redirect(`/?${url.pathname}`, 302));
+    , ({ url }) => Response.redirect(`/?${url.pathname}${url.search}`, 302));
 
 // 3. Обработка обновлений (Skip Waiting)
 self.addEventListener('message', (event) => {

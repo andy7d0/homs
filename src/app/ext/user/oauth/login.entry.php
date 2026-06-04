@@ -18,7 +18,7 @@ define_route(function ($request, $response) {
         'provider' => $provider,
     ])), time() + 300, '/');
 
-    $redirectUri = 'http://' . $request->header['host'] . '/app/ext/user/oauth/callback';
+    $redirectUri = 'https://homs.teramibit.fun/app/ext/user/oauth/callback';
 
     switch ($provider) {
         case 'google':

@@ -84,24 +84,28 @@ function DoorButton({ label, icon, disabled, onClick }) {
 	)
 }
 
-/* ── OAuth callback ── */
+	/* ── OAuth callback ── */
 
-export function OAuthCallback() {
-	const [sp] = useSearchParams()
-	const navigate = useNavigate()
-	const [err, setErr] = useState()
-	const authParam = sp.get('auth')
+	export function OAuthCallback() {
+		const [sp] = useSearchParams()
+		const navigate = useNavigate()
+		const [err, setErr] = useState()
 
-	useEffect(() => {
-		if (!authParam) { setErr('Нет данных авторизации'); return }
-		try {
-			const auth = JSON.parse(atob(authParam))
-			setAuthToken(auth)
-			navigate('/', { replace: true })
-		} catch (e) {
-			setErr('Ошибка авторизации: ' + e.message)
-		}
-	}, [authParam, navigate])
+		const params = new URLSearchParams(window.location.search)
+		const authParam = sp.get('auth') || params.get('auth')
+		const errorParam = sp.get('error') || params.get('error')
+
+		useEffect(() => {
+			if (errorParam) { setErr('Ошибка: ' + errorParam); return }
+			if (!authParam) { setErr('Нет данных авторизации'); return }
+			try {
+				const auth = JSON.parse(atob(authParam))
+				setAuthToken(auth)
+				navigate('/', { replace: true })
+			} catch (e) {
+				setErr('Ошибка авторизации: ' + e.message)
+			}
+		}, [authParam, errorParam, navigate])
 
 	return (
 		<div>

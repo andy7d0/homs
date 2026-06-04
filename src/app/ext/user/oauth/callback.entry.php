@@ -15,23 +15,23 @@ define_route(function ($request, $response) {
     $error = @$request->get['error'];
 
     if ($error) {
-        $response->redirect('/login/oauth/callback?error=' . urlencode($error));
+        $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode($error));
         return;
     }
     if (!$code) {
-        $response->redirect('/login/oauth/callback?error=' . urlencode('no code'));
+        $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('no code'));
         return;
     }
 
     // ── verify state + read provider ─────────────────────────────────
     $storedStr = @$request->cookie['oauth_state'] ?? '';
     if (!$storedStr) {
-        $response->redirect('/login/oauth/callback?error=' . urlencode('no state cookie'));
+        $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('no state cookie'));
         return;
     }
     $stored = json_decode(\az\access\decode($storedStr));
     if (!$stored || $stored->state !== $state) {
-        $response->redirect('/login/oauth/callback?error=' . urlencode('invalid state'));
+        $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('invalid state'));
         return;
     }
     $provider = $stored->provider; // 'google' | 'yandex' | 'vk' | 'facebook'
@@ -39,7 +39,7 @@ define_route(function ($request, $response) {
     $response->cookie('oauth_state', '', time() - 3600, '/');
 
     // ── exchange authorization code for tokens ───────────────────────
-    $redirectUri = 'http://' . $request->header['host'] . '/app/ext/user/oauth/callback';
+    $redirectUri = 'https://homs.teramibit.fun/app/ext/user/oauth/callback';
 
     // ── detect provider from state (set by login.entry.php) ──────────
     // $provider is already read from state cookie above
@@ -93,7 +93,7 @@ define_route(function ($request, $response) {
             break;
 
         default:
-            $response->redirect('/login/oauth/callback?error=' . urlencode('unknown provider'));
+            $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('unknown provider'));
             return;
     }
 
@@ -115,13 +115,13 @@ define_route(function ($request, $response) {
     }
 
     if (!$tokenResponse) {
-        $response->redirect('/login/oauth/callback?error=' . urlencode('token exchange failed'));
+        $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('token exchange failed'));
         return;
     }
 
     $tokenData = json_decode($tokenResponse);
     if (!$tokenData) {
-        $response->redirect('/login/oauth/callback?error=' . urlencode('bad token response'));
+        $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('bad token response'));
         return;
     }
 
@@ -129,12 +129,12 @@ define_route(function ($request, $response) {
     switch ($provider) {
         case 'google':
             if (!@$tokenData->id_token) {
-                $response->redirect('/login/oauth/callback?error=' . urlencode('no id_token'));
+                $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('no id_token'));
                 return;
             }
             $parts = explode('.', $tokenData->id_token);
             if (count($parts) < 2) {
-                $response->redirect('/login/oauth/callback?error=' . urlencode('bad id_token'));
+                $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('bad id_token'));
                 return;
             }
             $userInfo = json_decode(base64_decode(
@@ -149,7 +149,7 @@ define_route(function ($request, $response) {
         case 'facebook':
             $accessToken = @$tokenData->access_token;
             if (!$accessToken) {
-                $response->redirect('/login/oauth/callback?error=' . urlencode('no access_token'));
+                $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('no access_token'));
                 return;
             }
             $graphResp = @file_get_contents(
@@ -157,7 +157,7 @@ define_route(function ($request, $response) {
                 false, stream_context_create(['http' => ['timeout' => 10]])
             );
             if (!$graphResp) {
-                $response->redirect('/login/oauth/callback?error=' . urlencode('graph API failed'));
+                $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('graph API failed'));
                 return;
             }
             $graphData = json_decode($graphResp);
@@ -170,7 +170,7 @@ define_route(function ($request, $response) {
         case 'yandex':
             $accessToken = @$tokenData->access_token;
             if (!$accessToken) {
-                $response->redirect('/login/oauth/callback?error=' . urlencode('no access_token'));
+                $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('no access_token'));
                 return;
             }
             $infoResp = @file_get_contents('https://login.yandex.ru/info?format=json', false,
@@ -180,7 +180,7 @@ define_route(function ($request, $response) {
                 ]]
             ));
             if (!$infoResp) {
-                $response->redirect('/login/oauth/callback?error=' . urlencode('yandex API failed'));
+                $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('yandex API failed'));
                 return;
             }
             $ydata = json_decode($infoResp);
@@ -192,12 +192,12 @@ define_route(function ($request, $response) {
 
         case 'vk':
             if (!@$tokenData->id_token) {
-                $response->redirect('/login/oauth/callback?error=' . urlencode('no id_token'));
+                $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('no id_token'));
                 return;
             }
             $parts = explode('.', $tokenData->id_token);
             if (count($parts) < 2) {
-                $response->redirect('/login/oauth/callback?error=' . urlencode('bad id_token'));
+                $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('bad id_token'));
                 return;
             }
             $userInfo = json_decode(base64_decode(
@@ -208,15 +208,14 @@ define_route(function ($request, $response) {
             break;
 
         default:
-            $response->redirect('/login/oauth/callback?error=' . urlencode('unknown provider'));
+            $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('unknown provider'));
             return;
     }
 
-    $login = $providerId;
-    $name  = $name ?: $providerId;
+    $login = $name ?: $providerId;
 
     if (!$providerId) {
-        $response->redirect('/login/oauth/callback?error=' . urlencode('no user info'));
+        $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('no user info'));
         return;
     }
 
@@ -248,5 +247,5 @@ define_route(function ($request, $response) {
         'uinfo'         => ['login' => $login, 'ukey' => $ukey],
     ]));
 
-    $response->redirect('/login/oauth/callback?auth=' . urlencode($authData));
+    $response->redirect('https://homs.teramibit.fun/login/oauth/callback?auth=' . urlencode($authData));
 }, __FILE__);
