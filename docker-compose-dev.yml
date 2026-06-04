@@ -42,17 +42,13 @@ services:
        - web
 
   ssh-tunnel:
-    image: kronjak/ssh-client
+    image: kroniak/ssh-client
     container_name: ssh-tunnel
     restart: always
     user: ${S_UID}:${S_GID}
     volumes:
-      - ~/.ssh/id_rsa:/root/.ssh/id_rsa:ro # Пробрасываем приватный ключ (только чтение)
-    environment:
-      # Формат: -R 127.0.0.1:ПОРТ_НА_VPS:ИМЯ_ЛОКАЛЬНОГО_КОНТЕЙНЕРА:ЛОКАЛЬНЫЙ_ПОРТ
-      - SSH_TUNNEL=-R 127.0.0.1:20300:bun:3000
-      - SSH_HOST=homs.teramibit.fun
-      - SSH_USER=root # Пользователь на VPS (у которого прописан публичный ключ)
-      - SSH_OPTIONS=-o StrictHostKeyChecking=no -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=3
+      - ~/.ssh/id_rsa:/home/u/.ssh/id_rsa:ro # Пробрасываем приватный ключ (только чтение)
+      - /etc/passwd:/etc/passwd:ro
+    command: sh -c "ssh -N -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -i /home/u/.ssh/id_rsa -R 127.0.0.1:20300:bun:3000 root@homs.teramibit.fun"
     depends_on:
       - bun
