@@ -13,9 +13,33 @@ const providers = [
 export default function LoginPage() {
 	return (
 		<div style={{ width: 300 }}>
-			<h3 style={{ textAlign: 'center', marginBottom: 24, fontFamily: 'Cinzel, serif' }}>
+			<div style={{
+				margin: '0 auto 24px auto',
+				padding: '12px 28px',
+				background: 'linear-gradient(135deg, #4a4a4a, #2a2a2a 50%, #1a1a1a)',
+				border: '1px solid #666',
+				borderRadius: 6,
+				boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.08), inset 0 -1px 0 rgba(0,0,0,0.6), 0 2px 8px rgba(0,0,0,0.4)',
+				textAlign: 'center',
+				fontFamily: 'Cinzel, serif',
+				fontSize: 14,
+				fontWeight: 600,
+				letterSpacing: 4,
+				color: '#c8b88a',
+				textShadow: '0 1px 2px rgba(0,0,0,0.6)',
+				textTransform: 'uppercase',
+				position: 'relative',
+				overflow: 'hidden',
+			}}
+			>
+				{/* диагональные штрихи — имитация щётки металла */}
+				<div style={{
+					position:'absolute',inset:0,
+					background:'repeating-linear-gradient(45deg, transparent, transparent 2px, rgba(255,255,255,0.015) 2px, rgba(255,255,255,0.015) 4px)',
+					pointerEvents:'none',
+				}}/>
 				Войти через
-			</h3>
+			</div>
 			<div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
 				{providers.map(p => (
 					<VictorianButton
@@ -32,11 +56,13 @@ export default function LoginPage() {
 							gap: 10,
 						}}
 					>
-						{p.label === 'Google' && <GoogleIcon />}
-						{p.label === 'Facebook' && <FacebookIcon />}
-						{p.label === 'Яндекс' && <YandexIcon />}
-						{p.label === 'VK' && <VkIcon />}
-						{p.label}
+						<span style={{display:'inline-flex',alignItems:'center',gap:10}}>
+							{p.label === 'Google' && <GoogleIcon />}
+							{p.label === 'Facebook' && <FacebookIcon />}
+							{p.label === 'Яндекс' && <YandexIcon />}
+							{p.label === 'VK' && <VkIcon />}
+							{p.label}
+						</span>
 					</VictorianButton>
 				))}
 			</div>
