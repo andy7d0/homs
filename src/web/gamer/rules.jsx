@@ -4,7 +4,49 @@ import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
 import rulesMd from '../GAMEPLAY.md';
 
+// oxlint-disable-next-line import/no-unassigned-import
 import './rules.css';
+
+const mdComponents = {
+  h1: () => null,
+  h2: ({children}) => <h2>{children}</h2>,
+  table: ({children}) => (
+    <div style={{overflowX: 'auto', margin: '16px 0'}}>
+      <table style={{
+        width: '100%', borderCollapse: 'collapse',
+        fontSize: 17, fontFamily: '"Libre Baskerville", serif'
+      }}>
+        {children}
+      </table>
+    </div>
+  ),
+  th: ({children}) => (
+    <th style={{
+      border: '1px solid rgba(120,90,60,0.3)',
+      padding: '8px 12px', background: 'rgba(139,90,43,0.12)',
+      fontFamily: '"Cinzel", serif', fontSize: 13, letterSpacing: 1,
+      color: '#3f2f1e'
+    }}>{children}</th>
+  ),
+  td: ({children}) => (
+    <td style={{
+      border: '1px solid rgba(120,90,60,0.2)',
+      padding: '6px 12px'
+    }}>{children}</td>
+  ),
+  ul: ({children}) => (
+    <ul style={{paddingLeft: 24}}>{children}</ul>
+  ),
+  li: ({children}) => (
+    <li style={{marginBottom: 6}}>{children}</li>
+  ),
+  strong: ({children}) => (
+    <strong style={{color: '#4d3720'}}>{children}</strong>
+  ),
+  em: ({children}) => (
+    <em style={{color: '#7A5A3A'}}>{children}</em>
+  ),
+};
 
 export default function RulesPopup({nickname}) {
   const [open, setOpen] = useState(false);
@@ -52,46 +94,7 @@ export default function RulesPopup({nickname}) {
                   <ReactMarkdown
                     remarkPlugins={[remarkGfm]}
                     rehypePlugins={[rehypeRaw]}
-                    components={{
-                      h1: () => null,
-                      h2: ({children}) => <h2>{children}</h2>,
-                      table: ({children}) => (
-                        <div style={{overflowX: 'auto', margin: '16px 0'}}>
-                          <table style={{
-                            width: '100%', borderCollapse: 'collapse',
-                            fontSize: 17, fontFamily: '"Libre Baskerville", serif'
-                          }}>
-                            {children}
-                          </table>
-                        </div>
-                      ),
-                      th: ({children}) => (
-                        <th style={{
-                          border: '1px solid rgba(120,90,60,0.3)',
-                          padding: '8px 12px', background: 'rgba(139,90,43,0.12)',
-                          fontFamily: '"Cinzel", serif', fontSize: 13, letterSpacing: 1,
-                          color: '#3f2f1e'
-                        }}>{children}</th>
-                      ),
-                      td: ({children}) => (
-                        <td style={{
-                          border: '1px solid rgba(120,90,60,0.2)',
-                          padding: '6px 12px'
-                        }}>{children}</td>
-                      ),
-                      ul: ({children}) => (
-                        <ul style={{paddingLeft: 24}}>{children}</ul>
-                      ),
-                      li: ({children}) => (
-                        <li style={{marginBottom: 6}}>{children}</li>
-                      ),
-                      strong: ({children}) => (
-                        <strong style={{color: '#4d3720'}}>{children}</strong>
-                      ),
-                      em: ({children}) => (
-                        <em style={{color: '#7A5A3A'}}>{children}</em>
-                      ),
-                    }}
+                    components={mdComponents}
                   >
                     {rulesMd}
                   </ReactMarkdown>

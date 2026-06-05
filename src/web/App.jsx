@@ -118,8 +118,8 @@ function InitLayout() {
 		let gen = 0;
 		const reload = () => {
 			const myGen = ++gen;
-			getMasterActiveGame()
-				.then(ag => { if (!cancelled && myGen === gen) setActiveGame(ag); })
+			        getMasterActiveGame()
+			                    .then(ag => { if (!cancelled && myGen === gen) { setActiveGame(ag); return null; } })
 				.catch(err => console.debug('getMasterActiveGame', err));
 		};
 		reload();

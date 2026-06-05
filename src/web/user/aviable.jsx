@@ -111,8 +111,7 @@ export default function AviablePage({ onlyMine: propOnlyMine }) {
 		<div style={{position:'relative', height:filteredGames.length * 260 + 120, marginTop:24}}>
 					{filteredGames.map((g, i) => {
 			const h = hash(g.key)
-			const col = 0
-			const row = i
+			            const row = i
 			const leftShift = (h % 61) - 30
 			const topShift = ((h >> 8) % 41) - 20
 			const rot = ((h >> 16) % 11) - 5

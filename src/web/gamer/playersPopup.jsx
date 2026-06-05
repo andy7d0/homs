@@ -15,11 +15,9 @@ export default function PlayersPopup({
 
   // const [aa,]
 
-  const currentPlayer = players.find(
-    (p) => p.id === currentPlayerId
-  );
 
-  const isMaster = String(currentPlayerId) === String(masterId);
+
+
 
   return (
     <>

@@ -7,22 +7,16 @@
  *   warnings: Array<{line:number, text:string}>
  * }}
  */
+const lineAt = idx => idx + 1; // 1-based line numbers
+
 export function parseGameMd(md) {
   const errors = [];
   const warnings = [];
   const lines = md.split('\n');
-  const lineAt = idx => idx + 1; // 1-based line numbers
 
   /** addError */
   const addError = (lineIdx, text) => errors.push({ line: lineAt(lineIdx), text });
   const addWarning = (lineIdx, text) => warnings.push({ line: lineAt(lineIdx), text });
-
-  /** skip empty lines from given index, return first non-empty index */
-  const skipEmpty = (start) => {
-    let i = start;
-    while (i < lines.length && lines[i].trim() === '') i++;
-    return i;
-  };
 
   const game = {};
 
@@ -203,7 +197,9 @@ export function parseGameMd(md) {
     game.extra = [];
     // validate: exactly one лишняя per round
     for (let round = 1; round <= 5; round++) {
+      // oxlint-disable-next-line no-underscore-dangle
       const roundCards = game.cards.filter(c => c._round === round);
+      // oxlint-disable-next-line no-underscore-dangle
       const extraInRound = roundCards.filter(c => c._extra);
       if (extraInRound.length !== 1) {
         addError(bodyStart, `Ход ${round}: должно быть ровно 1 лишняя карта, найдено ${extraInRound.length}`);
@@ -212,7 +208,9 @@ export function parseGameMd(md) {
     }
     // clean up internal flags
     for (let ci = 0; ci < game.cards.length; ci++) {
+      // oxlint-disable-next-line no-underscore-dangle
       delete game.cards[ci]._extra;
+      // oxlint-disable-next-line no-underscore-dangle
       delete game.cards[ci]._round;
     }
   }
@@ -257,7 +255,7 @@ function parseQuestionsSection(lines, startIdx, endIdx, addError, addWarning) {
     // ---- question text (first non-empty after header) ----
     i++;
     i = skipEmpty(i);
-    if (i > endIdx || /^###/.test(lines[i].trim())) {
+    if (i > endIdx || lines[i].trim().startsWith('###')) {
       addError(qStart, `Вопрос Q${qNum}: не указан текст вопроса`);
       questions.push({ text: '', options: [], correct: [] });
       continue;
@@ -277,11 +275,11 @@ function parseQuestionsSection(lines, startIdx, endIdx, addError, addWarning) {
       const optTrimmed = lines[i].trim();
       if (optTrimmed === '') { i++; continue; }
       // skip HTML comments
-      if (optTrimmed.startsWith('<!--') || optTrimmed.startsWith('<\!--')) {
+      if (optTrimmed.startsWith('<!--')) {
         i++;
         continue;
       }
-      if (/^###/.test(optTrimmed)) break; // next block or section
+      if (optTrimmed.startsWith('###')) break; // next block or section
 
       const optMatch = optTrimmed.match(/^-\s+(?:верно:\s*)?(.+)/);
       if (!optMatch) {
@@ -340,7 +338,7 @@ function parseCardsSection(lines, startIdx, endIdx, addError, addWarning) {
     const cardMatch = trimmed.match(/^####\s+Карта\s+(\d+)(?:\s+\((\S+)\))?$/i);
     if (!cardMatch) {
       // skip HTML comments
-      if (/^<!--/.test(trimmed)) continue;
+      if (trimmed.startsWith('<!--')) continue;
       addWarning(i - 1, `Не удалось распознать: "${trimmed}"`);
       continue;
     }
@@ -380,21 +378,15 @@ function parseCardsSection(lines, startIdx, endIdx, addError, addWarning) {
     const body = bodyLines.join('\n').trim();
     i = bodyEnd + 1; // resume after body
 
-    // extract title from **bold** first line
-    let title = '';
-    let rest = body;
-    const titleMatch = body.match(/^\*\*(.+?)\*\*/);
-    if (titleMatch) {
-      title = titleMatch[1];
-      rest = body.slice(titleMatch.index + titleMatch[0].length).trim();
-    }
-
+    // body — всё содержимое карты (жирный заголовок остаётся как часть Markdown)
     cards.push({
+      // oxlint-disable-next-line no-underscore-dangle
       _extra: isExtra,
+      // oxlint-disable-next-line no-underscore-dangle
       _round: roundNum,
       color: 'red', // default, not used yet
       value: cardNum,
-      body: rest,
+      body,
     });
   }
 

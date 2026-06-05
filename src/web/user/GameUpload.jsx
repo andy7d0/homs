@@ -1,10 +1,11 @@
-import { useState, useRef, useCallback, useMemo } from 'react';
+import { useState, useRef, useCallback, useMemo, useEffect } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
 import { Upload, FileText, Image, AlertCircle, Check, X, ArrowLeft, Send } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import VictorianButton from 'web/cmn/button.jsx';
 import { parseGameMd } from 'web/cmn/parseGameMd.js';
 import { api_post } from 'azlib/api.mjs';
+import { getGlobalUniqueCode } from 'azlib/common.mjs';
 
 // допустимые форматы изображений
 const ALLOWED_IMAGE_TYPES = ['image/svg+xml', 'image/png', 'image/jpeg'];
@@ -31,7 +32,7 @@ function isLocalhost() {
     }
     // также ::1 (IPv6 localhost)
     if (h === '::1' || h === '[::1]') return true;
-  } catch (_) {}
+  } catch {}
   return false;
 }
 
@@ -65,12 +66,23 @@ export default function GameUpload() {
   const [phase, setPhase] = useState(PHASE.FORM);
   const [mdFile, setMdFile] = useState(null);
   const [imageFile, setImageFile] = useState(null);
-  const [mdContent, setMdContent] = useState('');
+
   const [imageDataUrl, setImageDataUrl] = useState('');
   const [errors, setErrors] = useState([]);
   const [warnings, setWarnings] = useState([]);
   const [parseResult, setParseResult] = useState(null);
   const [gameKey, setGameKey] = useState('');
+
+  const genGameKey = useCallback(() => {
+    const code = getGlobalUniqueCode();
+    setGameKey('game-' + code.replace(/\./g, '-'));
+  }, []);
+
+  useEffect(() => {
+    genGameKey();
+  // только один раз при монтировании
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [uploadError, setUploadError] = useState('');
 
   const mdRef = useRef(null);
@@ -90,13 +102,8 @@ export default function GameUpload() {
     } else if (imageFile.size > MAX_IMAGE_SIZE) {
       errs.push(`Размер изображения ${formatFileSize(imageFile.size)} превышает лимит 500 КБ`);
     }
-    if (!gameKey.trim()) {
-      errs.push('Не указан ключ игры (латиница, kebab-case)');
-    } else if (!/^[a-z][a-z0-9-]*$/.test(gameKey.trim())) {
-      errs.push('Ключ игры должен начинаться с буквы и содержать только латиницу, цифры и дефисы');
-    }
     return errs;
-  }, [mdFile, imageFile, gameKey]);
+  }, [mdFile, imageFile]);
 
   const readMdFile = useCallback((file) => {
     return new Promise((resolve, reject) => {
@@ -126,7 +133,6 @@ export default function GameUpload() {
     setPhase(PHASE.PARSING);
     try {
       const md = await readMdFile(mdFile);
-      setMdContent(md);
       const imgDataUrl = await readImageFile(imageFile);
       setImageDataUrl(imgDataUrl);
       const result = parseGameMd(md);
@@ -137,7 +143,7 @@ export default function GameUpload() {
       setErrors([e.message]);
       setPhase(PHASE.FORM);
     }
-  }, [mdFile, imageFile, gameKey, validate, readMdFile, readImageFile]);
+  }, [mdFile, imageFile, validate, readMdFile, readImageFile]);
 
   const handleNextToConfirm = useCallback(() => {
     setPhase(PHASE.CONFIRM);
@@ -166,17 +172,16 @@ export default function GameUpload() {
   const handleReset = useCallback(() => {
     setMdFile(null);
     setImageFile(null);
-    setMdContent('');
     setImageDataUrl('');
     setErrors([]);
     setWarnings([]);
     setParseResult(null);
-    setGameKey('');
+    genGameKey();
     setUploadError('');
     setPhase(PHASE.FORM);
     if (mdRef.current) mdRef.current.value = '';
     if (imgRef.current) imgRef.current.value = '';
-  }, []);
+  }, [genGameKey]);
 
   // проверка доступа: авторизация ИЛИ localhost
   const localOk = isLocalhost();
@@ -291,7 +296,7 @@ export default function GameUpload() {
         <UploadForm
           mdFile={mdFile} setMdFile={setMdFile}
           imageFile={imageFile} setImageFile={setImageFile}
-          gameKey={gameKey} setGameKey={setGameKey}
+          gameKey={gameKey}
           mdRef={mdRef} imgRef={imgRef}
           errors={errors}
           handleSubmit={handleSubmit}
@@ -356,14 +361,14 @@ function StepLine({ active }) {
 // ============================================================
 // ФОРМА
 // ============================================================
-function UploadForm({ mdFile, setMdFile, imageFile, setImageFile, gameKey, setGameKey, mdRef, imgRef, errors, handleSubmit, isParsing }) {
+function UploadForm({ mdFile, setMdFile, imageFile, setImageFile, gameKey, mdRef, imgRef, errors, handleSubmit, isParsing }) {
   return (
     <div style={{ background: 'rgba(25,20,15,0.85)', border: '1px solid rgba(180,140,80,0.3)', borderRadius: 8, padding: '1.5em' }}>
       <div style={{ marginBottom: 20 }}>
-        <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 6, color: '#c4a56e', fontFamily: 'Cinzel, serif', letterSpacing: 1 }}>Ключ игры *</label>
-        <input type="text" value={gameKey} onChange={e => setGameKey(e.target.value)} placeholder="Напр.: ubiystvo-v-osobyake" disabled={isParsing}
-          style={{ width: '100%', padding: '10px 12px', boxSizing: 'border-box', background: 'rgba(0,0,0,0.3)', border: '1px solid rgba(180,140,80,0.3)', borderRadius: 6, color: '#f7f1e7', fontSize: 14, outline: 'none' }} />
-        <div style={{ fontSize: 11, color: '#888', marginTop: 4 }}>Латиница, цифры и дефисы. Будет использован как URL и имя файла.</div>
+        <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 6, color: '#c4a56e', fontFamily: 'Cinzel, serif', letterSpacing: 1 }}>Ключ игры</label>
+        <input type="text" value={gameKey} readOnly
+          style={{ width: '100%', padding: '10px 12px', boxSizing: 'border-box', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(180,140,80,0.2)', borderRadius: 6, color: '#b8a88a', fontSize: 14, outline: 'none', fontFamily: 'monospace' }} />
+        <div style={{ fontSize: 11, color: '#888', marginTop: 4 }}>Автоматически сгенерирован. Используется как URL и имя файла.</div>
       </div>
       <div style={{ marginBottom: 20 }}>
         <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 6, color: '#c4a56e', fontFamily: 'Cinzel, serif', letterSpacing: 1 }}>MD-файл игры *</label>
@@ -607,7 +612,7 @@ function SectionBox({ title, icon, children, kind, style: extStyle }) {
   const borderColor = isError ? 'rgba(200,60,60,0.3)' : isWarning ? 'rgba(180,140,80,0.25)' : 'rgba(180,140,80,0.2)';
   const titleColor = isError ? '#e0716b' : '#c4a56e';
   return (
-    <div style={{ border: `1px solid ${borderColor}`, borderRadius: 8, background: isError ? 'rgba(200,60,60,0.1)' : isWarning ? 'rgba(180,140,80,0.08)' : 'rgba(25,20,15,0.8)', overflow: 'hidden', ...(extStyle || {}) }}>
+    <div style={{ border: `1px solid ${borderColor}`, borderRadius: 8, background: isError ? 'rgba(200,60,60,0.1)' : isWarning ? 'rgba(180,140,80,0.08)' : 'rgba(25,20,15,0.8)', overflow: 'hidden', ...extStyle }}>
       {title && (
         <div style={{ padding: '10px 14px', borderBottom: '1px solid rgba(180,140,80,0.12)', background: isError ? 'rgba(200,60,60,0.06)' : isWarning ? 'rgba(180,140,80,0.06)' : 'rgba(180,140,80,0.05)' }}>
           <span style={{ fontFamily: 'Cinzel, serif', fontSize: 13, fontWeight: 600, color: titleColor, letterSpacing: 1 }}>{icon && <span style={{ marginRight: 6 }}>{icon}</span>}{title}</span>

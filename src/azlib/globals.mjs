@@ -123,6 +123,7 @@ window.customElements.define("input-ext", class extends HTMLElement {
                 <div><slot></slot></div>
             </div>`
         this.input = shadow.querySelector('input');
+        // oxlint-disable-next-line no-underscore-dangle
         this.input.addEventListener('input', this._onInput.bind(this))
     }
     _onInput(event) {
