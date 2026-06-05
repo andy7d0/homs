@@ -47,7 +47,7 @@ export function parseGameMd(md) {
     // skip empty and comments
     if (trimmed === '' || trimmed.startsWith('#')) continue;
 
-    const kv = raw.match(/^(\w+):\s*(.*)/);
+    const kv = raw.match(/^([\p{L}\p{N}_]+):\s*(.*)/u);
     if (!kv) {
       addWarning(j, `Не удалось распознать строку frontmatter: "${trimmed}"`);
       continue;
@@ -80,24 +80,27 @@ export function parseGameMd(md) {
         addError(j, `Поле ${k}: значение ${num} вне диапазона 1–5`);
       } else {
         game.difficulty = num;
+        game._line_difficulty = j;
       }
     } else if (fname === 'title') {
       if (v.length > 30) {
         addError(j, `Поле ${k}: ${v.length} символов, макс. 30`);
       }
       game.title = v;
+      game._line_title = j;
     } else if (fname === 'info') {
       if (v.length > 240) {
         addError(j, `Поле ${k}: ${v.length} символов, макс. 240`);
       }
       game.info = v;
+      game._line_info = j;
     }
   }
 
   // required fields check
-  if (!game.title) addError(1, 'Обязательное поле title не заполнено');
-  if (!game.info) addError(1, 'Обязательное поле info не заполнено');
-  if (game.difficulty === undefined) addError(1, 'Обязательное поле difficulty не заполнено или содержит некорректное значение');
+  if (!game.title) addError(game._line_title ?? -1, 'Обязательное поле "название" не заполнено');
+  if (!game.info) addError(game._line_info ?? -1, 'Обязательное поле "аннотация" не заполнено');
+  if (game.difficulty === undefined) addError(game._line_difficulty ?? -1, 'Обязательное поле "сложность" не заполнено или содержит некорректное значение');
 
   // ===================================================================
   // 2. Sections

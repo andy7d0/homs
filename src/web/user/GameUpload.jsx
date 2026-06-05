@@ -88,6 +88,18 @@ export default function GameUpload() {
   const mdRef = useRef(null);
   const imgRef = useRef(null);
 
+  // убирать ошибки "не выбран" при выборе файла
+  useEffect(() => {
+    if (mdFile) {
+      setErrors(prev => prev.filter(e => e !== 'Не выбран MD-файл с описанием игры'));
+    }
+  }, [mdFile]);
+  useEffect(() => {
+    if (imageFile) {
+      setErrors(prev => prev.filter(e => e !== 'Не выбрана картинка-иконка игры'));
+    }
+  }, [imageFile]);
+
   const validate = useCallback(() => {
     const errs = [];
     if (!mdFile) {
@@ -416,7 +428,8 @@ function FileDropZone({ accept, label, icon, selectedFile, onFileSelect, inputRe
     <div onClick={handleClick} onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop}
       style={{ border: `2px dashed ${dragOver ? 'rgba(180,140,80,0.8)' : selectedFile ? 'rgba(60,180,60,0.4)' : 'rgba(180,140,80,0.25)'}`, borderRadius: 8, padding: '20px 16px', textAlign: 'center',
         cursor: disabled ? 'default' : 'pointer', transition: 'border-color 0.2s, background 0.2s', background: dragOver ? 'rgba(180,140,80,0.1)' : selectedFile ? 'rgba(60,180,60,0.05)' : 'transparent' }}>
-      <input ref={inputRef} type="file" accept={accept} style={{ display: 'none' }} disabled={disabled} />
+      <input ref={inputRef} type="file" accept={accept} style={{ display: 'none' }} disabled={disabled}
+        onChange={(e) => { if (e.target.files[0]) onFileSelect(e.target.files[0]); }} />
       {selectedFile ? (
         <div>
           <div style={{ color: '#6c6', marginBottom: 4 }}><Check size={20} style={{ display: 'inline' }} /></div>
@@ -464,7 +477,7 @@ function PreviewPanel({ parseResult, imageDataUrl, gameKey, warnings, onNext, on
       )}
       {hasErrors && (
         <SectionBox kind="error" title="Ошибки при парсинге:" style={{ marginBottom: 12 }}>
-          {parseResult.errors.map((e, i) => <div key={i} style={{ fontSize: 12, color: '#e0716b', marginBottom: 2 }}>Строка {e.line}: {e.text}</div>)}
+          {parseResult.errors.map((e, i) => <div key={i} style={{ fontSize: 12, color: '#e0716b', marginBottom: 2 }}>{e.line ? `Строка ${e.line}: ` : ''}{e.text}</div>)}
         </SectionBox>
       )}
       {game && (
