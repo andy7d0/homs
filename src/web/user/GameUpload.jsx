@@ -91,7 +91,7 @@ export default function GameUpload() {
   // убирать ошибки "не выбран" при выборе файла
   useEffect(() => {
     if (mdFile) {
-      setErrors(prev => prev.filter(e => e !== 'Не выбран MD-файл с описанием игры'));
+      setErrors(prev => prev.filter(e => e !== 'Не выбран файл с описанием игры'));
     }
   }, [mdFile]);
   useEffect(() => {
@@ -103,9 +103,9 @@ export default function GameUpload() {
   const validate = useCallback(() => {
     const errs = [];
     if (!mdFile) {
-      errs.push('Не выбран MD-файл с описанием игры');
+      errs.push('Не выбран файл с описанием игры');
     } else if (!mdFile.name.toLowerCase().endsWith('.md')) {
-      errs.push('MD-файл должен иметь расширение .md');
+      errs.push('Файл должен иметь расширение .md');
     }
     if (!imageFile) {
       errs.push('Не выбрана картинка-иконка игры');
@@ -121,7 +121,7 @@ export default function GameUpload() {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(reader.result);
-      reader.onerror = () => reject(new Error('Ошибка чтения MD-файла'));
+      reader.onerror = () => reject(new Error('Ошибка чтения файла описания'));
       reader.readAsText(file);
     });
   }, []);
@@ -383,8 +383,8 @@ function UploadForm({ mdFile, setMdFile, imageFile, setImageFile, gameKey, mdRef
         <div style={{ fontSize: 11, color: '#888', marginTop: 4 }}>Автоматически сгенерирован. Используется как URL и имя файла.</div>
       </div>
       <div style={{ marginBottom: 20 }}>
-        <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 6, color: '#c4a56e', fontFamily: 'Cinzel, serif', letterSpacing: 1 }}>MD-файл игры *</label>
-        <FileDropZone accept=".md" label="Перетащите .md файл сюда или нажмите для выбора" icon={<FileText size={24} />}
+        <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 6, color: '#c4a56e', fontFamily: 'Cinzel, serif', letterSpacing: 1 }}>Файл описания игры *</label>
+        <FileDropZone accept=".md" label="Перетащите файл сюда или нажмите для выбора" icon={<FileText size={24} />}
           selectedFile={mdFile} onFileSelect={setMdFile} inputRef={mdRef} disabled={isParsing} />
       </div>
       <div style={{ marginBottom: 20 }}>
@@ -543,7 +543,7 @@ function ConfirmPanel({ parseResult, imageDataUrl, gameKey, imageName, mdName, i
 
       <SectionBox title="Файлы" icon="📁" style={{ marginBottom: 12 }}>
         <div style={{ fontSize: 13, lineHeight: 1.8 }}>
-          <div><span style={{ color: '#888' }}>MD:</span> {mdName} <span style={{ color: '#666', fontSize: 11 }}>({mdSize ? formatFileSize(mdSize) : '—'})</span></div>
+          <div><span style={{ color: '#888' }}>Описание:</span> {mdName} <span style={{ color: '#666', fontSize: 11 }}>({mdSize ? formatFileSize(mdSize) : '—'})</span></div>
           <div><span style={{ color: '#888' }}>Иконка:</span> {imageName} <span style={{ color: '#666', fontSize: 11 }}>({imageSize ? formatFileSize(imageSize) : '—'})</span></div>
         </div>
       </SectionBox>
