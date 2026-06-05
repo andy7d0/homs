@@ -12,6 +12,8 @@ set_include_path(
 
 mb_internal_encoding("UTF-8");
 
+define('IS_DEV', (bool)getenv('HOST_LOOPBACK_IP'));
+
 function safe_require_once(string $path, ?array $vars = []) {
     extract($vars);
     require_once($path);

@@ -1,6 +1,10 @@
 <?php
 
-\define_api_route(function($key, $game){
+if (!IS_DEV) {
+	throw new \ResourceForbidden('Upload is disabled outside development mode');
+}
+
+define_api_route(function($key, $game){
 	$aviable_dir = \az\settings\STORAGE . '/aviable';
 
 	if (!is_dir($aviable_dir)) {

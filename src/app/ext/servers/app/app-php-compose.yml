@@ -12,6 +12,7 @@ services:
     # network_mode: "service:web"
     environment:
       - TZ=Europe/Moscow
+      - HOST_LOOPBACK_IP=${HOST_LOOPBACK_IP}
     working_dir: /dist/app
     command: php ./az4/app-main.php ext
     volumes:
