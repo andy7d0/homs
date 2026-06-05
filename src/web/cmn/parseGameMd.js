@@ -62,27 +62,35 @@ export function parseGameMd(md) {
       if (commentIdx !== -1) v = v.slice(0, commentIdx).trim();
     }
 
-    if (k === 'difficulty') {
+    const fieldMap = {
+      difficulty: 'difficulty', сложность: 'difficulty',
+      title: 'title', название: 'title',
+      info: 'info', аннотация: 'info',
+    };
+    const fname = fieldMap[k];
+    if (!fname) {
+      addWarning(j, `Неизвестное поле frontmatter: "${k}"`);
+      continue;
+    }
+    if (fname === 'difficulty') {
       const num = parseInt(v, 10);
       if (isNaN(num)) {
-        addError(j, `Поле difficulty: ожидается число, получено "${v}"`);
+        addError(j, `Поле ${k}: ожидается число, получено "${v}"`);
       } else if (num < 1 || num > 5) {
-        addError(j, `Поле difficulty: значение ${num} вне диапазона 1–5`);
+        addError(j, `Поле ${k}: значение ${num} вне диапазона 1–5`);
       } else {
         game.difficulty = num;
       }
-    } else if (k === 'title') {
+    } else if (fname === 'title') {
       if (v.length > 30) {
-        addError(j, `Поле title: ${v.length} символов, макс. 30`);
+        addError(j, `Поле ${k}: ${v.length} символов, макс. 30`);
       }
       game.title = v;
-    } else if (k === 'info') {
+    } else if (fname === 'info') {
       if (v.length > 240) {
-        addError(j, `Поле info: ${v.length} символов, макс. 240`);
+        addError(j, `Поле ${k}: ${v.length} символов, макс. 240`);
       }
       game.info = v;
-    } else {
-      addWarning(j, `Неизвестное поле frontmatter: "${k}"`);
     }
   }
 
