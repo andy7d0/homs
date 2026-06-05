@@ -201,11 +201,19 @@ export function parseGameMd(md) {
     }
     // build extra array from (лишняя) markers
     game.extra = [];
-    for (let ci = 0; ci < game.cards.length; ci++) {
-      if (game.cards[ci]._extra) {
-        game.extra.push(game.cards[ci].value);
+    // validate: exactly one лишняя per round
+    for (let round = 1; round <= 5; round++) {
+      const roundCards = game.cards.filter(c => c._round === round);
+      const extraInRound = roundCards.filter(c => c._extra);
+      if (extraInRound.length !== 1) {
+        addError(bodyStart, `Ход ${round}: должно быть ровно 1 лишняя карта, найдено ${extraInRound.length}`);
       }
-      delete game.cards[ci]._extra; // internal flag
+      extraInRound.forEach(c => game.extra.push(c.value));
+    }
+    // clean up internal flags
+    for (let ci = 0; ci < game.cards.length; ci++) {
+      delete game.cards[ci]._extra;
+      delete game.cards[ci]._round;
     }
   }
 
@@ -383,6 +391,7 @@ function parseCardsSection(lines, startIdx, endIdx, addError, addWarning) {
 
     cards.push({
       _extra: isExtra,
+      _round: roundNum,
       color: 'red', // default, not used yet
       value: cardNum,
       body: rest,
