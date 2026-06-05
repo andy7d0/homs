@@ -19,3 +19,10 @@ define('VK_CLIENT_SECRET',     '');     // ← вставить Защищённ
 /* Facebook — https://developers.facebook.com/apps */
 define('FACEBOOK_CLIENT_ID',     '');    // ← вставить App ID
 define('FACEBOOK_CLIENT_SECRET', '');    // ← вставить App secret
+
+/* Telegram Login — https://core.telegram.org/widgets/login */
+/* 1. Создать бота через @BotFather, получить токен
+ * 2. В @BotFather ввести /setdomain, выбрать бота, указать домен
+ * 3. BOT_ID — число из токена до двоеточия */
+define('TELEGRAM_BOT_TOKEN', 'REDACTED-TELEGRAM-BOT-TOKEN');     // ← вставить токен от @BotFather
+define('TELEGRAM_BOT_ID',    '8559473028');     // ← числовой ID бота

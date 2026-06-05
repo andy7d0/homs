@@ -116,6 +116,24 @@ define('FACEBOOK_CLIENT_SECRET', '<App secret>');
 
 ---
 
+## 5. Telegram
+
+**Документация:** https://core.telegram.org/widgets/login
+
+1. Создать бота через [@BotFather](https://t.me/botfather), получить токен (вида `123456:ABC-DEF1234`)
+2. В @BotFather ввести `/setdomain`, выбрать бота, указать домен `homs.teramibit.fun`
+3. Из токена взять числовой ID (часть до двоеточия)
+
+```php
+// src/app/ext/oauth-settings.php
+define('TELEGRAM_BOT_TOKEN', '<токен от @BotFather>');
+define('TELEGRAM_BOT_ID',    '<числовой ID бота>');
+```
+
+**Нюанс:** Telegram не использует code exchange. После авторизации пользователь перенаправляется на callback с параметрами `id`, `first_name`, `last_name`, `username`, `photo_url`, `auth_date`, `hash`. Сервер верифицирует hash через HMAC-SHA256 с ключом SHA256(bot_token).
+
+---
+
 ## Быстрый старт
 
 ```bash

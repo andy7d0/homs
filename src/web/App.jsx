@@ -79,8 +79,10 @@ function PageTransition({ children, locationKey }) {
 			position: transitioning ? 'absolute' : undefined,
 			left: transitioning ? 0 : undefined,
 			right: transitioning ? 0 : undefined,
-			top: transitioning ? 0 : undefined,
-			overflow: transitioning ? 'hidden' : undefined,
+      top: transitioning ? 0 : undefined,
+      height: "100vh",
+      overflow: transitioning ? 'hidden' : undefined,
+
 		}}>
 			{displayChildren}
 		</div>
@@ -147,7 +149,7 @@ function InitLayout() {
 	        }
 
 	return (
-		<div style={{...appStyle, paddingTop:8}}>
+		<div style={appStyle}>
 			<PageTransition locationKey={location.pathname}><Outlet context={context} /></PageTransition>
 		</div>
 	);

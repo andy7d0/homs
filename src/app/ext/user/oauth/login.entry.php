@@ -59,6 +59,15 @@ define_route(function ($request, $response) {
             ]);
             break;
 
+        case 'telegram':
+            $origin = 'https://homs.teramibit.fun';
+            $url = 'https://oauth.telegram.org/auth?' . http_build_query([
+                'bot_id'       => TELEGRAM_BOT_ID,
+                'origin'       => $origin,
+                'redirect_uri' => $redirectUri,
+            ]);
+            break;
+
         default:
             $response->status(400, 'unknown provider');
             return;

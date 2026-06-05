@@ -4,10 +4,11 @@ import { setAuthToken } from 'azlib/common.mjs'
 import DoorSvg from './DoorSvg.jsx'
 
 const providers = [
-	{ id: 'google', label: 'Google' },
-	{ id: 'facebook', label: 'Facebook', disabled: true },
-	{ id: 'yandex', label: 'Яндекс', disabled: true },
-	{ id: 'vk', label: 'VK', disabled: true },
+		{ id: 'google', label: 'Google' },
+//	{ id: 'facebook', label: 'Facebook', disabled: true },
+		{ id: 'yandex', label: 'Яндекс', disabled: true },
+		{ id: 'vk', label: 'VK', disabled: true },
+		{ id: 'telegram', label: 'Telegram' },
 ]
 
 const providerIcons = {
@@ -15,6 +16,7 @@ const providerIcons = {
 	facebook: <FacebookIcon />,
 	yandex: <YandexIcon />,
 	vk: <VkIcon />,
+	telegram: <TelegramIcon />,
 }
 
 export default function LoginPage() {
@@ -153,6 +155,15 @@ function VkIcon() {
 		<svg width="18" height="18" viewBox="0 0 48 48">
 			<path fill="#0077FF" d="M24 4C12.954 4 4 12.954 4 24s8.954 20 20 20 20-8.954 20-20S35.046 4 24 4z"/>
 			<path fill="#FFF" d="M25.4 33.4c-8.6 0-13.5-5.9-13.7-15.7h4.3c.1 7.2 3.3 10.3 5.8 10.9V17.7h4.1v6.2c2.4-.3 5-3.1 5.8-6.2h4c-.7 3.4-3.2 6.2-5.9 7.3 2.7 1.3 7 4.8 8.2 11.4h-4.3c-1.2-4.4-4.3-7.4-8.2-7.8v7.8h-.1z"/>
+		</svg>
+	)
+}
+
+function TelegramIcon() {
+	return (
+		<svg width="18" height="18" viewBox="0 0 48 48">
+			<path fill="#26A5E4" d="M24 4C12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20S35.045 4 24 4z"/>
+			<path fill="#FFF" d="M33.235 14.644L14.05 22.613c-.996.406-.874 1.694.16 1.943l4.86 1.166 1.88 5.914c.235.74 1.115.92 1.611.332l2.43-2.884a.6.6 0 0 1 .668-.18l5.242 1.995c.74.28 1.44-.434 1.074-1.135l-5.836-13.07c-.27-.604-1.066-.705-1.5-.195z"/>
 		</svg>
 	)
 }

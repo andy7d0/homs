@@ -4,6 +4,7 @@
  * OAuth callback
  *
  * GET /app/ext/user/oauth/callback?code=...&state=...
+ * GET /app/ext/user/oauth/callback?id=...&first_name=...&hash=... (Telegram)
  *
  * Exchanges the code for tokens, fetches user info from the provider,
  * creates/finds a local user, then redirects to the frontend with auth data.
@@ -18,10 +19,6 @@ define_route(function ($request, $response) {
         $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode($error));
         return;
     }
-    if (!$code) {
-        $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('no code'));
-        return;
-    }
 
     // ── verify state + read provider ─────────────────────────────────
     $storedStr = @$request->cookie['oauth_state'] ?? '';
@@ -30,13 +27,102 @@ define_route(function ($request, $response) {
         return;
     }
     $stored = json_decode(\az\access\decode($storedStr));
-    if (!$stored || $stored->state !== $state) {
+    if (!$stored) {
+        $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('invalid state cookie'));
+        return;
+    }
+    $provider = $stored->provider; // 'google' | 'yandex' | 'vk' | 'facebook' | 'telegram'
+    // clean up
+    $response->cookie('oauth_state', '', time() - 3600, '/');
+
+    // ── Telegram: данные приходят сразу (без code exchange) ─────────
+    if ($provider === 'telegram') {
+        $tgId        = @$request->get['id'];
+        $tgHash      = @$request->get['hash'];
+        $firstName   = @$request->get['first_name'] ?? '';
+        $lastName    = @$request->get['last_name'] ?? '';
+        $tgUsername  = @$request->get['username'] ?? '';
+        $tgPhoto     = @$request->get['photo_url'] ?? '';
+        $tgAuthDate  = @$request->get['auth_date'];
+
+        if (!$tgId || !$tgHash || !$tgAuthDate) {
+            $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('telegram: missing data'));
+            return;
+        }
+
+        // ── verify hash ───────────────────────────────────────────────
+        $checkArray = [
+            'auth_date'  => $tgAuthDate,
+            'first_name' => $firstName,
+            'id'         => $tgId,
+            'last_name'  => $lastName,
+            'photo_url'  => $tgPhoto,
+            'username'   => $tgUsername,
+        ];
+        ksort($checkArray);
+        $dataCheckString = '';
+        foreach ($checkArray as $k => $v) {
+            if ($v !== '') {
+                $dataCheckString .= $k . '=' . $v . "\n";
+            }
+        }
+        $dataCheckString = rtrim($dataCheckString, "\n");
+
+        $secretKey = hash('sha256', TELEGRAM_BOT_TOKEN, true);
+        $computedHash = bin2hex(hash_hmac('sha256', $dataCheckString, $secretKey, true));
+
+        if (!hash_equals($computedHash, $tgHash)) {
+            $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('telegram: hash mismatch'));
+            return;
+        }
+
+        // check auth_date freshness (5 min)
+        if (abs(time() - (int)$tgAuthDate) > 300) {
+            $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('telegram: auth expired'));
+            return;
+        }
+
+        $providerId = $tgId;
+        $name       = trim($firstName . ' ' . $lastName) ?: $tgUsername ?: ('tg_' . $tgId);
+        $picture    = $tgPhoto;
+        $login      = $name ?: $providerId;
+
+        // ── find or create user in local storage ─────────────────────
+        $ukey = base64_encode(random_bytes(32));
+
+        // ── build Bearer token ───────────────────────────────────────
+        $uinfo = json_encode([
+            'login'   => $login,
+            'ukey'    => $ukey,
+            'picture' => $picture,
+        ]);
+        $sinfo = json_encode([
+            'stamp' => time(),
+            'peer'  => @$request->header['x-peer'] ?? '',
+        ]);
+        $authorization = 'Bearer: '
+            . base64_encode($uinfo)
+            . ':'
+            . \az\access\encode($sinfo);
+
+        $authData = base64_encode(json_encode([
+            'authorization' => $authorization,
+            'uinfo'         => ['login' => $login, 'ukey' => $ukey, 'picture' => $picture],
+        ]));
+        $response->redirect('https://homs.teramibit.fun/login/oauth/callback?auth=' . urlencode($authData));
+        return;
+    }
+
+    // ── OAuth-провайдеры (code exchange) ────────────────────────────
+
+    if (!$code) {
+        $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('no code'));
+        return;
+    }
+    if ($stored->state !== $state) {
         $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('invalid state'));
         return;
     }
-    $provider = $stored->provider; // 'google' | 'yandex' | 'vk' | 'facebook'
-    // clean up
-    $response->cookie('oauth_state', '', time() - 3600, '/');
 
     // ── exchange authorization code for tokens ───────────────────────
     $redirectUri = 'https://homs.teramibit.fun/app/ext/user/oauth/callback';
