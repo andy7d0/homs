@@ -63,8 +63,18 @@ function create_game(string $game_type): \stdClass {
     $game_id = $game_type . '_' . bin2hex(\random_bytes(16));
 
     $game_file = $games_dir . '/' . \az\settings\normFileName($game_id) . '.json';
+    // сначала ищем PHP-файл с дефолтами
     $game_file_path = __DIR__ . '/../user/games-defaults/' . $game_type . '.php';
-    $game_defaults = file_exists($game_file_path) ? include $game_file_path : (object)[];
+    $game_defaults = file_exists($game_file_path) ? include $game_file_path : null;
+    // если PHP-файла нет — пробуем JSON из каталога aviable (загруженный через Upload)
+    if ($game_defaults === null) {
+        $aviable_json = \az\settings\STORAGE . '/aviable/' . $game_type . '.game.json';
+        if (file_exists($aviable_json)) {
+            $game_defaults = json_decode(file_get_contents($aviable_json));
+        } else {
+            $game_defaults = (object)[];
+        }
+    }
 
     $game_data = clone $game_defaults;
     $game_data->game_type = $game_type;

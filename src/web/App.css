@@ -31,3 +31,9 @@ button:not(.link):not(.plain), .button {
   border-radius: 14px;
 }
 */
+
+/* Spinner animation for upload */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}

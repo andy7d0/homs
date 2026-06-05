@@ -196,6 +196,9 @@ function InitIndex() {
                         <VictorianButton onClick={() => navigate('/aviable')} variant="wood" style={{width: '100%'}}>
                             Игры
                         </VictorianButton>
+                        <VictorianButton onClick={() => navigate('/upload')} variant="gold" style={{width: '100%'}}>
+                            + Загрузить игру
+                        </VictorianButton>
                         <VictorianButton onClick={() => { setAuthToken(null); navigate('/'); }} variant="wood" style={{width: '100%'}}>
                             Выйти
                         </VictorianButton>
@@ -221,6 +224,9 @@ function InitIndex() {
                 <div style={{display:'flex', flexDirection:'column', gap: 16, alignItems:'center', minWidth: 220}}>
                     <VictorianButton onClick={() => navigate('/aviable')} variant="wood" style={{width: '100%'}}>
                         Игры
+                    </VictorianButton>
+                    <VictorianButton onClick={() => navigate('/upload')} variant="gold" style={{width: '100%'}}>
+                        + Загрузить игру
                     </VictorianButton>
                     <VictorianButton onClick={() => navigate('/login')} variant="wood" style={{width: '100%'}}>
                         Вход
