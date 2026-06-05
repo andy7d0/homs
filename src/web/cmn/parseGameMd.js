@@ -1,122 +1,393 @@
 /**
  * Parse game definition from markdown (GAME-SPEC.md format).
  * @param {string} md - raw markdown string
- * @returns {object} game object matching games-defaults PHP structure
+ * @returns {{
+ *   game: object|null,
+ *   errors: Array<{line:number, text:string}>,
+ *   warnings: Array<{line:number, text:string}>
+ * }}
  */
 export function parseGameMd(md) {
+  const errors = [];
+  const warnings = [];
+  const lines = md.split('\n');
+  const lineAt = idx => idx + 1; // 1-based line numbers
+
+  /** addError */
+  const addError = (lineIdx, text) => errors.push({ line: lineAt(lineIdx), text });
+  const addWarning = (lineIdx, text) => warnings.push({ line: lineAt(lineIdx), text });
+
+  /** skip empty lines from given index, return first non-empty index */
+  const skipEmpty = (start) => {
+    let i = start;
+    while (i < lines.length && lines[i].trim() === '') i++;
+    return i;
+  };
+
   const game = {};
 
-  // --- YAML frontmatter ---
-  const fmMatch = md.match(/^---\s*\n([\s\S]*?)\n---/);
-  if (fmMatch) {
-    for (const line of fmMatch[1].split('\n')) {
-      const kv = line.match(/^(\w+):\s*(.+)/);
-      if (kv) {
-        const k = kv[1], v = kv[2].trim();
-        game[k] = k === 'difficulty' ? parseInt(v, 10) : v;
+  // ===================================================================
+  // 1. YAML frontmatter
+  // ===================================================================
+  if (lines.length === 0 || lines[0].trim() !== '---') {
+    addError(0, 'Файл должен начинаться с `---` (YAML frontmatter)');
+    return { game: null, errors, warnings };
+  }
+
+  let i = 1;
+  let fmEnd = -1;
+  while (i < lines.length) {
+    if (lines[i].trim() === '---') { fmEnd = i; break; }
+    i++;
+  }
+  if (fmEnd === -1) {
+    addError(0, 'Не найден закрывающий `---` frontmatter');
+    return { game: null, errors, warnings };
+  }
+
+  // Parse YAML lines
+  for (let j = 1; j < fmEnd; j++) {
+    const raw = lines[j];
+    const trimmed = raw.trim();
+
+    // skip empty and comments
+    if (trimmed === '' || trimmed.startsWith('#')) continue;
+
+    const kv = raw.match(/^(\w+):\s*(.*)/);
+    if (!kv) {
+      addWarning(j, `Не удалось распознать строку frontmatter: "${trimmed}"`);
+      continue;
+    }
+
+    const k = kv[1];
+    let v = kv[2].trim();
+
+    // strip trailing YAML comment (only if there's a value before it)
+    if (v !== '') {
+      const commentIdx = v.indexOf(' #');
+      if (commentIdx !== -1) v = v.slice(0, commentIdx).trim();
+    }
+
+    if (k === 'difficulty') {
+      const num = parseInt(v, 10);
+      if (isNaN(num)) {
+        addError(j, `Поле difficulty: ожидается число, получено "${v}"`);
+      } else if (num < 1 || num > 5) {
+        addError(j, `Поле difficulty: значение ${num} вне диапазона 1–5`);
+      } else {
+        game.difficulty = num;
       }
+    } else if (k === 'title') {
+      if (v.length > 30) {
+        addError(j, `Поле title: ${v.length} символов, макс. 30`);
+      }
+      game.title = v;
+    } else if (k === 'info') {
+      if (v.length > 240) {
+        addError(j, `Поле info: ${v.length} символов, макс. 240`);
+      }
+      game.info = v;
+    } else {
+      addWarning(j, `Неизвестное поле frontmatter: "${k}"`);
     }
   }
 
-  const body = fmMatch ? md.slice(fmMatch.index + fmMatch[0].length) : md;
+  // required fields check
+  if (!game.title) addError(1, 'Обязательное поле title не заполнено');
+  if (!game.info) addError(1, 'Обязательное поле info не заполнено');
+  if (game.difficulty === undefined) addError(1, 'Обязательное поле difficulty не заполнено или содержит некорректное значение');
 
-  // --- Sections ---
-  const sections = splitSections(body);
+  // ===================================================================
+  // 2. Sections
+  // ===================================================================
+  const bodyStart = fmEnd + 1;
+  const sectionHeadRe = /^##\s+(.+)$/;
+  const sections = []; // [{heading, bodyStartIdx, bodyEndIdx}]
+  let secStart = -1;
+  let secHeading = '';
+
+  for (let j = bodyStart; j < lines.length; j++) {
+    const m = lines[j].match(sectionHeadRe);
+    if (m) {
+      if (secStart !== -1) {
+        sections.push({ heading: secHeading, bodyStartIdx: secStart, bodyEndIdx: j - 1 });
+      }
+      secHeading = m[1].trim();
+      secStart = j + 1;
+    }
+  }
+  if (secStart !== -1) {
+    sections.push({ heading: secHeading, bodyStartIdx: secStart, bodyEndIdx: lines.length - 1 });
+  }
+
+  // section name → normalized mapping
+  const secMap = {
+    'описание': 'description',
+    'разгадка': 'revelation',
+    'вопросы': 'questions',
+    'карты': 'cards',
+  };
+
+  const foundSections = {};
   for (const sec of sections) {
-    const h = sec.heading.toLowerCase();
-    if (h === 'description') {
-      game.description = sec.body.trim();
-    } else if (h === 'questions') {
-      game.questions = parseQuestions(sec.body);
-    } else if (h === 'cards') {
-      game.cards = parseCards(sec.body);
+    const norm = sec.heading.toLowerCase();
+    const mapped = secMap[norm];
+    if (!mapped) {
+      addWarning(sec.bodyStartIdx - 1, `Неизвестная секция "${sec.heading}"`);
+      continue;
+    }
+    if (foundSections[mapped]) {
+      addError(sec.bodyStartIdx - 1, `Дублирующаяся секция "${sec.heading}"`);
+      continue;
+    }
+    foundSections[mapped] = sec;
+  }
+
+  // Required sections
+  const sDescription = foundSections.description;
+  const sQuestions = foundSections.questions;
+  const sCards = foundSections.cards;
+
+  if (!sDescription) addError(bodyStart, 'Отсутствует обязательная секция "## Описание"');
+  if (!sQuestions) addError(bodyStart, 'Отсутствует обязательная секция "## Вопросы"');
+  if (!sCards) addError(bodyStart, 'Отсутствует обязательная секция "## Карты"');
+
+  // ===================================================================
+  // 3. Description
+  // ===================================================================
+  if (sDescription) {
+    const descLines = [];
+    for (let j = sDescription.bodyStartIdx; j <= sDescription.bodyEndIdx; j++) {
+      descLines.push(lines[j]);
+    }
+    game.description = descLines.join('\n').trim();
+  }
+
+  // ===================================================================
+  // 4. Revelation (optional)
+  // ===================================================================
+  if (foundSections.revelation) {
+    const revLines = [];
+    const s = foundSections.revelation;
+    for (let j = s.bodyStartIdx; j <= s.bodyEndIdx; j++) {
+      revLines.push(lines[j]);
+    }
+    game.revelation = revLines.join('\n').trim();
+  }
+
+  // ===================================================================
+  // 5. Questions
+  // ===================================================================
+  if (sQuestions) {
+    game.questions = parseQuestionsSection(lines, sQuestions.bodyStartIdx, sQuestions.bodyEndIdx, addError, addWarning);
+  }
+
+  // ===================================================================
+  // 6. Cards
+  // ===================================================================
+  if (sCards) {
+    game.cards = parseCardsSection(lines, sCards.bodyStartIdx, sCards.bodyEndIdx, addError, addWarning);
+  }
+
+  // ===================================================================
+  // 7. Cross-checks
+  // ===================================================================
+  if (game.questions && game.questions.length !== 5) {
+    addError(bodyStart, `Должно быть ровно 5 вопросов, найдено ${game.questions.length}`);
+  }
+  if (game.cards) {
+    if (game.cards.length !== 25) {
+      addError(bodyStart, `Должно быть ровно 25 карт, найдено ${game.cards.length}`);
+    }
+    // build extra array from (лишняя) markers
+    game.extra = [];
+    for (let ci = 0; ci < game.cards.length; ci++) {
+      if (game.cards[ci]._extra) {
+        game.extra.push(game.cards[ci].value);
+      }
+      delete game.cards[ci]._extra; // internal flag
     }
   }
 
-  return game;
+  if (errors.length > 0) {
+    // still return game for partial data, but caller should check errors
+  }
+
+  return { game, errors, warnings };
 }
 
-function splitSections(md) {
-  const result = [];
-  const re = /^##\s+(.+)$/gm;
-  let lastIdx = 0, lastHeading = null;
-  let match;
-  while ((match = re.exec(md)) !== null) {
-    if (lastHeading !== null) {
-      result.push({ heading: lastHeading, body: md.slice(lastIdx, match.index) });
-    }
-    lastHeading = match[1].trim();
-    lastIdx = match.index + match[0].length;
-  }
-  if (lastHeading !== null) {
-    result.push({ heading: lastHeading, body: md.slice(lastIdx) });
-  }
-  return result;
-}
-
-function parseQuestions(body) {
+// ===================================================================
+// Questions parser
+// ===================================================================
+function parseQuestionsSection(lines, startIdx, endIdx, addError, addWarning) {
+  const skipEmpty = (start) => {
+    let i = start;
+    while (i < lines.length && lines[i].trim() === '') i++;
+    return i;
+  };
   const questions = [];
-  const blocks = body.split(/^###\s+/gm).filter(Boolean);
-  for (const block of blocks) {
-    const lines = block.split('\n');
 
-    // question text = first non-empty line after header
-    let qi = 1;
-    while (qi < lines.length && lines[qi].trim() === '') qi++;
-    const text = lines[qi] ? lines[qi].trim() : '';
-    qi++;
+  // find ### Q{N} blocks
+  let i = startIdx;
+  while (i <= endIdx) {
+    // skip empty lines and round markers (### Ход {N})
+    const trimmed = lines[i].trim();
+    if (trimmed === '' || /^###\s+Ход/i.test(trimmed)) {
+      i++;
+      continue;
+    }
 
-    // options
+    const qMatch = trimmed.match(/^###\s+Q(\d+)$/i);
+    if (!qMatch) {
+      i++;
+      continue;
+    }
+
+    const qNum = parseInt(qMatch[1], 10);
+    const qStart = i;
+
+    // ---- question text (first non-empty after header) ----
+    i++;
+    i = skipEmpty(i);
+    if (i > endIdx || /^###/.test(lines[i].trim())) {
+      addError(qStart, `Вопрос Q${qNum}: не указан текст вопроса`);
+      questions.push({ text: '', options: [], correct: [] });
+      continue;
+    }
+
+    const text = lines[i].trim();
+    if (text.length > 100) {
+      addError(i, `Вопрос Q${qNum}: текст вопроса ${text.length} символов, макс. 100`);
+    }
+    i++;
+
+    // ---- options ----
     const options = [];
     const correct = [];
-    let optIdx = 0;
-    while (qi < lines.length) {
-      const line = lines[qi].trim();
-      if (line === '' || line.startsWith('#')) break;
-      const optMatch = line.match(/^-\s+(?:correct:\s*)?(.+)/);
-      if (optMatch) {
-        const isCorrect = line.startsWith('- correct:');
-        options.push(optMatch[1].trim());
-        if (isCorrect) correct.push(optIdx);
-        optIdx++;
+
+    while (i <= endIdx) {
+      const optTrimmed = lines[i].trim();
+      if (optTrimmed === '') { i++; continue; }
+      // skip HTML comments
+      if (optTrimmed.startsWith('<!--') || optTrimmed.startsWith('<\!--')) {
+        i++;
+        continue;
       }
-      qi++;
+      if (/^###/.test(optTrimmed)) break; // next block or section
+
+      const optMatch = optTrimmed.match(/^-\s+(?:верно:\s*)?(.+)/);
+      if (!optMatch) {
+        addWarning(i, `Вопрос Q${qNum}: не удалось распознать вариант ответа: "${optTrimmed}"`);
+        i++;
+        continue;
+      }
+
+      const isCorrect = optTrimmed.startsWith('- верно:');
+      const optText = optMatch[1].trim();
+
+      if (optText.length > 30) {
+        addError(i, `Вопрос Q${qNum}: вариант ответа "${optText.slice(0, 20)}…" — ${optText.length} символов, макс. 30`);
+      }
+
+      options.push(optText);
+      if (isCorrect) correct.push(options.length - 1);
+      i++;
     }
 
-    questions.push({ text, options, correct, weight: 2 });
+    if (options.length !== 4) {
+      addError(qStart, `Вопрос Q${qNum}: должно быть ровно 4 варианта ответа, найдено ${options.length}`);
+    }
+    if (correct.length === 0) {
+      addError(qStart, `Вопрос Q${qNum}: не отмечен правильный ответ (нужен "- верно:")`);
+    }
+
+    questions.push({ text, options, correct });
   }
+
   return questions;
 }
 
-function parseCards(body) {
+// ===================================================================
+// Cards parser
+// ===================================================================
+function parseCardsSection(lines, startIdx, endIdx, addError, addWarning) {
   const cards = [];
-  const blocks = body.split(/^###\s+/gm).filter(Boolean);
-  for (const block of blocks) {
-    const lines = block.split('\n');
-    const header = lines[0].trim();
-    // "Card 1 (red)" -> color
-    const cm = header.match(/Card\s+\d+\s+\((\w+)\)/);
-    const color = cm ? cm[1] : 'red';
 
-    // body: everything after first non-empty line after header
-    let bi = 1;
-    while (bi < lines.length && lines[bi].trim() === '') bi++;
-    const cardBody = lines.slice(bi).join('\n').trim();
+  let roundNum = 0;
+  let i = startIdx;
+
+  while (i <= endIdx) {
+    const trimmed = lines[i].trim();
+    i++;
+    if (trimmed === '') continue;
+
+    // track round markers
+    const roundMatch = trimmed.match(/^###\s+Ход\s+(\d+)$/i);
+    if (roundMatch) {
+      roundNum++;
+      continue;
+    }
+
+    // card header: #### Карта {N} [(лишняя)]
+    const cardMatch = trimmed.match(/^####\s+Карта\s+(\d+)(?:\s+\((\S+)\))?$/i);
+    if (!cardMatch) {
+      // skip HTML comments
+      if (/^<!--/.test(trimmed)) continue;
+      addWarning(i - 1, `Не удалось распознать: "${trimmed}"`);
+      continue;
+    }
+
+    const cardNum = parseInt(cardMatch[1], 10);
+    const suffix = cardMatch[2] ? cardMatch[2].toLowerCase() : '';
+    const isExtra = suffix === 'лишняя';
+
+    if (suffix && suffix !== 'лишняя') {
+      addWarning(i - 1, `Карта ${cardNum}: неизвестный суффикс "(${cardMatch[2]})", ожидается "(лишняя)"`);
+    }
+
+    // expected position (1-based)
+    const expectedNum = cards.length + 1;
+    if (cardNum !== expectedNum) {
+      addError(i - 1, `Карта ${cardNum}: ожидался номер ${expectedNum} (порядок нарушен)`);
+    }
+
+    // body: everything until next #### or ### or section ##
+    // skip empty lines after header
+    while (i <= endIdx && lines[i].trim() === '') i++;
+    const bodyStart = i;
+
+    let bodyEnd = i;
+    while (bodyEnd <= endIdx) {
+      const bt = lines[bodyEnd].trim();
+      if (/^#{1,4}\s/.test(bt)) break;
+      bodyEnd++;
+    }
+    bodyEnd--; // last content line
+    if (bodyEnd < bodyStart) bodyEnd = bodyStart - 1;
+
+    const bodyLines = [];
+    for (let j = bodyStart; j <= bodyEnd; j++) {
+      bodyLines.push(lines[j]);
+    }
+    const body = bodyLines.join('\n').trim();
+    i = bodyEnd + 1; // resume after body
 
     // extract title from **bold** first line
     let title = '';
-    let rest = cardBody;
-    const titleMatch = cardBody.match(/^\*\*(.+?)\*\*/);
+    let rest = body;
+    const titleMatch = body.match(/^\*\*(.+?)\*\*/);
     if (titleMatch) {
       title = titleMatch[1];
-      rest = cardBody.slice(titleMatch.index + titleMatch[0].length).trim();
+      rest = body.slice(titleMatch.index + titleMatch[0].length).trim();
     }
 
     cards.push({
-      color,
-      value: cards.length + 1,
+      _extra: isExtra,
+      color: 'red', // default, not used yet
+      value: cardNum,
       body: rest,
     });
   }
+
   return cards;
 }
