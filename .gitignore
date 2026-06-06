@@ -21,3 +21,4 @@ workarea/
 !.vscode/extensions.json
 .idea
 *.sublime-workspace
+.lite_project.lua
