@@ -3,7 +3,7 @@
 	[
 		{
 			"path": "."
-			, "folder_exclude_patterns": [ "vendor",".git","tools","dist", "node_modules" ]
+			, "folder_exclude_patterns": [ "vendor", ".git", "dist", "node_modules" ]
 		}
 	],
 	"build_systems": [
