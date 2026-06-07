@@ -17,4 +17,15 @@
 			, "file_regex": "^(src/.*?):(\\d+):(\\d+):\\s+(.*)"
 		}
 	]
+	, "settings": {
+	    "LSP": {
+	      "lsp-intelephense": {
+	        "settings": {
+	          "intelephense.stubs": [
+	            "swoole"
+	          ]
+	        }
+	      }
+	    }
+	  }
 }

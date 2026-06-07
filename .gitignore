@@ -16,9 +16,13 @@ workarea/
 # Profile
 .rspack-profile-*/
 
+# Stubs
+.stubs/
+
 # IDE
 .vscode/*
 !.vscode/extensions.json
 .idea
+.zed/
 *.sublime-workspace
 .lite_project.lua
