@@ -12,6 +12,8 @@ export default function CaseFileButton({ gameData }) {
   const description = gameData?.description ?? "";
   const info = gameData?.info ?? "";
 
+  // commented out for now
+
   return (
     <>
       {/* BUTTON */}
