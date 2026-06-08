@@ -24,5 +24,6 @@ workarea/
 !.vscode/extensions.json
 .idea
 .zed/
+.kilo/
 *.sublime-workspace
 .lite_project.lua
