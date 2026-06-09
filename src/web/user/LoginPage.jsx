@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import { useSearchParams, useNavigate } from "react-router-dom"
 import { setAuthToken } from 'azlib/common.mjs'
 import DoorSvg from './DoorSvg.jsx'
@@ -19,7 +19,66 @@ const providerIcons = {
 	telegram: <TelegramIcon />,
 }
 
+/**
+ * Detect if running inside Telegram Mini App.
+ * The Telegram WebApp object is injected by the native Telegram client.
+ */
+function isTelegramMiniApp() {
+	return !!(window.Telegram?.WebApp?.initDataUnsafe);
+}
+
+/**
+ * Attempt to auto-login using Telegram Mini App initData.
+ * Posts initData to the backend telegram-miniapp endpoint.
+ */
+async function telegramMiniAppLogin() {
+	const tg = window.Telegram.WebApp;
+	const initData = tg.initData; // raw query string
+
+	if (!initData) {
+		throw new Error('Нет initData от Telegram');
+	}
+
+	const resp = await fetch('/app/ext/user/oauth/telegram-miniapp~auth', {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify({ initData }),
+	});
+
+	if (!resp.ok) {
+		const err = await resp.json().catch(() => ({ message: resp.statusText }));
+		throw new Error(err.message || 'Ошибка авторизации Telegram');
+	}
+
+	const auth = await resp.json();
+	return auth;
+}
+
 export default function LoginPage() {
+	const [tgLoggingIn, setTgLoggingIn] = useState(false);
+	const [tgError, setTgError] = useState(null);
+	const navigate = useNavigate();
+
+	const handleTelegramMiniApp = useCallback(async () => {
+		setTgLoggingIn(true);
+		setTgError(null);
+		try {
+			const auth = await telegramMiniAppLogin();
+			setAuthToken(auth);
+			navigate('/', { replace: true });
+		} catch (e) {
+			setTgError(e.message);
+			setTgLoggingIn(false);
+		}
+	}, [navigate]);
+
+	// Auto-login if inside Telegram Mini App
+	useEffect(() => {
+		if (isTelegramMiniApp()) {
+			handleTelegramMiniApp();
+		}
+	}, [handleTelegramMiniApp]);
+
 	return (
 		<div style={{ width: 300 }}>
 			{/* металлическая табличка */}
@@ -46,8 +105,18 @@ export default function LoginPage() {
 					background:'repeating-linear-gradient(45deg, transparent, transparent 2px, rgba(255,255,255,0.015) 2px, rgba(255,255,255,0.015) 4px)',
 					pointerEvents:'none',
 				}}/>
-				Войти через
+				{tgLoggingIn ? 'Вход через Telegram…' : 'Войти через'}
 			</div>
+
+			{tgError && (
+				<div style={{
+					marginBottom: 16, padding: '8px 12px',
+					background: 'rgba(200,50,50,0.2)', border: '1px solid #c44',
+					borderRadius: 4, color: '#e88', fontSize: 13, textAlign:'center',
+				}}>
+					{tgError}
+				</div>
+			)}
 
 			<div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
 				{providers.map(p => (
@@ -55,11 +124,30 @@ export default function LoginPage() {
 						key={p.id}
 						label={p.label}
 						icon={providerIcons[p.id]}
-						disabled={p.disabled}
+						disabled={p.disabled || tgLoggingIn}
 						onClick={() => { window.location.href = `/app/ext/user/oauth/login?provider=${p.id}` }}
 					/>
 				))}
 			</div>
+
+			{isTelegramMiniApp() && !tgLoggingIn && !tgError && (
+				<div style={{ marginTop: 16, textAlign: 'center' }}>
+					<div
+						onClick={handleTelegramMiniApp}
+						style={{
+							display:'inline-flex', alignItems:'center', gap:8,
+							padding:'8px 20px',
+							background: 'linear-gradient(135deg, #2AABEE, #229ED9)',
+							color:'#fff', border:'none', borderRadius:8,
+							fontFamily:'Cinzel, serif', fontSize:13, fontWeight:600,
+							cursor:'pointer', letterSpacing:2,
+							boxShadow: '0 2px 8px rgba(42,171,238,0.4)',
+						}}
+					>
+						<TelegramIcon /> Telegram App
+					</div>
+				</div>
+			)}
 		</div>
 	)
 }

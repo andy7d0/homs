@@ -1,5 +1,5 @@
 import { BrowserRouter as Router, Routes, Route, Outlet, useNavigate, useLocation, useOutletContext } from "react-router-dom"
-import { useState, useEffect, useMemo, useRef } from 'react'
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 
 import GamePage from './gamer/game.jsx'
 import SpashPage from './gamer/splash.jsx'
@@ -35,6 +35,35 @@ import londonBg from 'web/assets/london.jpg';
 import homsGem from 'web/assets/homs-gem.svg?url';
 
 const appStyle = { position: 'relative', overflowX: 'hidden' };
+
+/**
+ * Detect if running inside Telegram Mini App.
+ */
+function isTelegramMiniApp() {
+	return !!(window.Telegram?.WebApp?.initDataUnsafe);
+}
+
+/**
+ * Attempt to auto-login using Telegram Mini App initData.
+ */
+async function telegramMiniAppLogin() {
+	const tg = window.Telegram.WebApp;
+	const initData = tg.initData;
+	if (!initData) throw new Error('Нет initData от Telegram');
+
+	const resp = await fetch('/app/ext/user/oauth/telegram-miniapp~auth', {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify({ initData }),
+	});
+
+	if (!resp.ok) {
+		const err = await resp.json().catch(() => ({ message: resp.statusText }));
+		throw new Error(err.message || 'Ошибка авторизации Telegram');
+	}
+
+	return await resp.json();
+}
 
 function PageTransition({ children, locationKey }) {
 	const [displayChildren, setDisplayChildren] = useState(children)
@@ -160,6 +189,25 @@ function InitLayout() {
 function InitIndex() {
         const navigate = useNavigate()
         const { auth, myGames } = useOutletContext()
+        const [tgLoggingIn, setTgLoggingIn] = useState(false);
+        const [tgError, setTgError] = useState(null);
+
+        // Auto-login via Telegram Mini App when not logged in
+        useEffect(() => {
+            if (!auth?.uinfo?.login && isTelegramMiniApp() && !tgLoggingIn && !tgError) {
+                setTgLoggingIn(true);
+                telegramMiniAppLogin()
+                    .then(auth => {
+                        setAuthToken(auth);
+                        navigate('/', { replace: true });
+                    })
+                    .catch(err => {
+                        console.error('Telegram Mini App login failed:', err);
+                        setTgError(err.message);
+                        setTgLoggingIn(false);
+                    });
+            }
+        }, [auth, navigate, tgLoggingIn, tgError]);
 
         if (auth?.uinfo?.login) {
             const myGamesArr = myGames ? Object.entries(myGames).map(([key, token]) => ({key, token})) : null

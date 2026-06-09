@@ -134,6 +134,12 @@ define('TELEGRAM_BOT_ID',    '<числовой ID бота>');
 
 ---
 
+## 6. Telegram Mini App
+
+См. [`TELEGRAM-MINI-APP.md`](TELEGRAM-MINI-APP.md).
+
+---
+
 ## Быстрый старт
 
 ```bash
