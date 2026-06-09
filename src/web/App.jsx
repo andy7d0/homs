@@ -1,5 +1,5 @@
 import { BrowserRouter as Router, Routes, Route, Outlet, useNavigate, useLocation, useOutletContext } from "react-router-dom"
-import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 
 import GamePage from './gamer/game.jsx'
 import SpashPage from './gamer/splash.jsx'
@@ -150,6 +150,7 @@ function InitLayout() {
 		const reload = () => {
 			const myGen = ++gen;
 			        getMasterActiveGame()
+			                    // eslint-disable-next-line promise/always-return
 			                    .then(ag => { if (!cancelled && myGen === gen) { setActiveGame(ag); return null; } })
 				.catch(err => console.debug('getMasterActiveGame', err));
 		};
@@ -197,6 +198,7 @@ function InitIndex() {
             if (!auth?.uinfo?.login && isTelegramMiniApp() && !tgLoggingIn && !tgError) {
                 setTgLoggingIn(true);
                 telegramMiniAppLogin()
+                    // eslint-disable-next-line promise/always-return
                     .then(auth => {
                         setAuthToken(auth);
                         navigate('/', { replace: true });

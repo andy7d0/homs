@@ -2,13 +2,7 @@
 import { precacheAndRoute } from 'workbox-precaching/precacheAndRoute';
 import { clientsClaim } from 'workbox-core';
 import {createHandlerBoundToURL} from 'workbox-precaching';
-import {registerRoute, setDefaultHandler} from 'workbox-routing';
-
-import { get as getKV, set as setKV, del as delKV
-	, getMany as getManyKV, setMany as setManyKV
-} from 'idb-keyval';
-
-import {sha256}  from  'js-sha256';
+import {registerRoute} from 'workbox-routing';
 
 
 console.log('SW+')
@@ -28,6 +22,7 @@ self.addEventListener('activate', (event)=>{
 })
 
 // 2. Прекэширование файлов (на основе __WB_MANIFEST)
+// eslint-disable-next-line no-underscore-dangle
 const wb = self.__WB_MANIFEST;
 // console.log(wb);
 precacheAndRoute(wb);
@@ -51,18 +46,6 @@ self.addEventListener('message', (event) => {
 //     caches.open('v1').then((cache) => cache.addAll(cacheUrls))
 //   );
 // });
-
-
-function requestFromWindow(target, message) {
-  return new Promise((resolve) => {
-    const channel = new MessageChannel();
-    channel.port1.onmessage = (e) => {
-      channel.port1.close();
-      resolve(e.data);
-    };
-    target.postMessage(message, [channel.port2]);
-  });
-}
 
 let lastCheck = 0;
 let inCheck = false;
