@@ -1110,7 +1110,7 @@ export function prompt(caption, initial, props = {}) {
       return null;
     }
     if(!props.asIs) text = text.trim()
-    if(!props.asIs && !props.keepSpaces) text = text.trim(/\s+/,' ')
+    if(!props.asIs && !props.keepSpaces) text = text.replace(/\s+/g,' ')
     if(!text && props.required) throwRequired();
     return text;
   })
