@@ -102,6 +102,7 @@ function PageTransition({ children, locationKey }) {
 		}
 	}, [phase, transitioning])
 
+
 	return (
 		<div style={{
 			opacity: phase === 'out' ? 0 : 1,
@@ -303,7 +304,7 @@ function InitGameLink({ game }) {
 	)
 }
 
-function App() {
+export default function App() {
   return (
     <Router>
     <Routes>
@@ -319,5 +320,3 @@ function App() {
    </Router>
   );
 }
-
-export default App;
