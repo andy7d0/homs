@@ -2,14 +2,14 @@
 # web-app-docker-compose - в prod - двум  идентичным серверам ext/int app
 #
 include:
-   - path: ./dev/compile/app-builder/app-builder-compose.yml
-     project_directory: .
-   - path: ./src/app/ext/servers/app/app-php-compose.yml
-     project_directory: .
-   - path: ./src/app/common/servers/web-compose.yml
-     project_directory: .
-   # - path: ./databases/main_db/main-db-compose.yml
-   #   project_directory: .
+  - path: ./dev/compile/app-builder/app-builder-compose.yml
+    project_directory: .
+  - path: ./src/app/ext/servers/app/app-php-compose.yml
+    project_directory: .
+  - path: ./src/app/common/servers/web-compose.yml
+    project_directory: .
+  # - path: ./databases/main_db/main-db-compose.yml
+  #   project_directory: .
 
 services:
   # dev containers runned once
@@ -37,9 +37,9 @@ services:
     user: ${S_UID}:${S_GID}
     init: true
     working_dir: /app
-    entrypoint: bun run dev
+    command: bun run rspack dev
     depends_on:
-       - web
+      - web
 
   ssh-tunnel:
     image: kroniak/ssh-client
