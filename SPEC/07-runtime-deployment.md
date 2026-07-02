@@ -16,22 +16,28 @@
 
 ### Команды
 
+Глобального `bun` нет. Пакетные команды выполняются внутри dev-контейнера `bun` через [`dev/scripts/bun.sh`](../../dev/scripts/bun.sh). Равнозначные вызовы через `runx` (глобальный скрипт, ставится [`init-project.sh`](../../dev/scripts/init-project.sh)):
+
 ```sh
-# init: создаёт .git/hooks/post-checkout
+# init: создаёт .git/hooks/post-checkout и ставит runx в ~/.local/bin
 ./dev/scripts/init-project.sh
 
 # поднять весь стек
-bun run up            # = ./dev/scripts/compose.sh up
-                     # (= docker compose -f docker-compose-dev.yml up)
+./dev/scripts/bun.sh up            # = ./dev/scripts/compose.sh up
+                                   # (= docker compose -f docker-compose-dev.yml up)
+runx up                            # после init-project.sh
 
 # dev-фронт с HMR
-bun run dev           # = rspack dev (внутри контейнера bun)
+./dev/scripts/bun.sh dev           # = rspack dev (внутри контейнера bun)
+runx dev
 
 # одноразовый запуск в контейнере ext_app
-bun run php           # = ./dev/scripts/compose.sh run --remove-orphans ...
+./dev/scripts/php.sh               # = ./dev/scripts/compose.sh run --remove-orphans ...
+runx php
 
 # линт
-bun run lint          # = oxlint
+./dev/scripts/bun.sh lint          # = oxlint
+runx lint
 ```
 
 ### Compose-обёртка
@@ -57,7 +63,7 @@ bun run lint          # = oxlint
 
 ## Сборка
 
-`bun run build` = `./dev/scripts/build.sh`:
+`./dev/scripts/bun.sh build` = `./dev/scripts/build.sh`:
 
 1. `rspack build` → `dist/web/`.
 2. `docker compose run --rm app_builder ./build.sh` → собирает PHP-приложение → `dist/app/`.
@@ -112,6 +118,19 @@ DEPLOY_DIR=/var/www/homs
 В прод:
 - `dist/app:/dist/app` (read-only код), `/var/homs` (данные).
 
+## runx
+
+[`dev/scripts/init-project.sh`](../../dev/scripts/init-project.sh) копирует [`dev/scripts/runx.sh`](../../dev/scripts/runx.sh) в `~/.local/bin/runx`. Скрипт поднимается по дереву каталогов до корня проекта (где есть `package.json` + `dev/scripts`) и вызывает `dev/scripts/<cmd>.sh`. Таким образом, из любой подпапки проекта работают:
+
+```sh
+runx up
+runx dev
+runx build
+runx lint
+runx php
+runx db init main
+```
+
 ## TODO
 
 - Дописать `src/docker-compose-prod.yml` (структура зон, репликация).
@@ -119,5 +138,5 @@ DEPLOY_DIR=/var/www/homs
 - `x-sa` проверка на сервере.
 - Подключение PostgreSQL (main_db, миграции, дампы через `dev/scripts/db.sh`).
 - Поднять `int`/`par` зоны.
-- CI/CD: перенести в `compose.sh run` только нужные контейнеры, тесты `oxlint` в `bun run lint`.
+- CI/CD: перенести в `compose.sh run` только нужные контейнеры, тесты oxlint в `./dev/scripts/bun.sh lint` / `runx lint`.
 - Иконки `homs-gem.svg`, `homs.svg` и пр. — лежат в `src/web/assets/`, бандлятся rspack.

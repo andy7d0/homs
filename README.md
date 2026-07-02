@@ -28,7 +28,7 @@ homs/
 │   ├── install.sh
 │   └── docker-compose-prod.yml
 ├── dev/
-│   ├── scripts/            # build.sh, compose.sh, db.sh, ...
+│   ├── scripts/            # build.sh, compose.sh, db.sh, bun.sh, php.sh, runx.sh, ...
 │   └── compile/
 ├── workarea/               # рантайм-данные (сокеты, кэши, дампы)
 ├── dist/                   # сборка
@@ -41,8 +41,7 @@ homs/
 ## Требования
 
 - Docker + Docker Compose
-- Bun (для запуска dev-сервера вне контейнера — опционально)
-- Node.js 18+ (если запускать rspack напрямую)
+- Bash (для `runx` и dev-скриптов)
 
 ## Установка
 
@@ -50,19 +49,32 @@ homs/
 ./dev/scripts/init-project.sh
 ```
 
-Создаёт git-хук `post-checkout`.
+Создаёт git-хук `post-checkout` и ставит глобальный скрипт `runx` в `~/.local/bin/`, чтобы вызывать `dev/scripts/<cmd>.sh` из любого места внутри проекта как `runx <cmd>`.
 
 ## Разработка
 
+Глобального `bun` нет. Команды `bun` выполняются внутри dev-контейнера через [`./dev/scripts/bun.sh`](dev/scripts/bun.sh):
+
 ```sh
 # поднять dev-окружение (postgres, swoole, nginx, bun)
-bun run up
+./dev/scripts/bun.sh up
 
 # только frontend dev-сервер с HMR (порт 3000)
-bun run dev
+./dev/scripts/bun.sh dev
 
 # линт
-bun run lint
+./dev/scripts/bun.sh lint
+```
+
+После `init-project.sh` можно использовать `runx` из любого места проекта:
+
+```sh
+runx up
+runx dev
+runx lint
+runx build
+runx php
+runx db init main
 ```
 
 Дев-стек стартует через `dev/scripts/compose.sh` (обёртка над `docker compose -f docker-compose-dev.yml`).
@@ -71,9 +83,9 @@ bun run lint
 ## Сборка
 
 ```sh
-bun run build              # фронт (rspack) + docker-сборка
-bun run build -images      # дополнительно сохранит docker-образы в dist/docker-images/
-bun run build -deploy      # rsync на хост из deploy.conf и удалённый install.sh
+./dev/scripts/bun.sh build              # фронт (rspack) + docker-сборка
+./dev/scripts/bun.sh build -images      # дополнительно сохранит docker-образы в dist/docker-images/
+runx build -deploy                      # rsync на хост из deploy.conf и удалённый install.sh
 ```
 
 `deploy.conf`:
@@ -135,18 +147,22 @@ difficulty: 4
 ## Деплой
 
 ```sh
-bun run build -deploy
+runx build -deploy
 ```
 
 Скрипт собирает фронт, docker-образы, копирует `dist/` на хост через `rsync` и запускает удалённо `install.sh`.
 
-## Скрипты package.json
+## Dev-скрипты
 
 | Скрипт | Действие |
 |---|---|
-| `dev` | rspack dev-сервер |
-| `up` | `docker compose up` (через `dev/scripts/compose.sh`) |
-| `build` | продакшен-сборка |
-| `lint` | oxlint |
-| `compose` | проброс в compose.sh |
-| `php` | одноразовый запуск контейнера |
+| `dev/scripts/bun.sh up` | поднять весь dev-стек |
+| `dev/scripts/bun.sh dev` | rspack dev-сервер с HMR (внутри контейнера `bun`) |
+| `dev/scripts/bun.sh build` | продакшен-сборка |
+| `dev/scripts/bun.sh lint` | oxlint |
+| `dev/scripts/compose.sh` | обёртка над `docker compose` |
+| `dev/scripts/php.sh` | одноразовый запуск контейнера `ext_app` |
+| `dev/scripts/db.sh` | операции с PostgreSQL |
+| `dev/scripts/init-project.sh` | установка `post-checkout` и `runx` |
+
+После `./dev/scripts/init-project.sh` любой из вышеперечисленных скриптов можно вызывать коротко: `runx <cmd> [args...]`.

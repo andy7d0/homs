@@ -76,8 +76,7 @@
 ### Prerequisites
 
 - **Docker + Docker Compose** (mandatory for backend and full stack)
-- **Bun** v1.x (optional but recommended for running dev server outside container)
-- **Node.js 18+** (if running Rspack directly without Bun)
+- **Bash** (for dev scripts and `runx`)
 - **Git** (for version control hooks)
 
 ### Quick Install
@@ -87,24 +86,26 @@
 git clone <repository-url> homs
 cd homs
 
-# 2. Initialize project (creates git hooks)
+# 2. Initialize project (creates git hooks and installs runx)
 ./dev/scripts/init-project.sh
 
 # 3. Start full dev environment
-bun run up
+./dev/scripts/bun.sh up
+# or, after init-project.sh, from anywhere in the project:
+# runx up
 ```
 
 ### Development Commands
 
 | Command | Action |
 |---|---|
-| `bun run up` | Start full dev stack (Docker Compose: nginx, Swoole, Bun HMR, app_builder) |
-| `bun run dev` | Frontend-only dev server with HMR (port 3000) |
-| `bun run lint` | Run oxlint across the codebase |
-| `bun run build` | Production build (rspack + Docker app builder) |
-| `bun run build -images` | Build + save Docker images to `dist/docker-images/` |
-| `bun run build -deploy` | Build + rsync to remote host + remote install |
-| `bun run php <cmd>` | Run a one-off PHP command in the Swoole container |
+| `./dev/scripts/bun.sh up` / `runx up` | Start full dev stack (Docker Compose: nginx, Swoole, Bun HMR, app_builder) |
+| `./dev/scripts/bun.sh dev` / `runx dev` | Frontend-only dev server with HMR (port 3000) |
+| `./dev/scripts/bun.sh lint` / `runx lint` | Run oxlint across the codebase |
+| `./dev/scripts/bun.sh build` / `runx build` | Production build (rspack + Docker app builder) |
+| `./dev/scripts/bun.sh build -images` / `runx build -images` | Build + save Docker images to `dist/docker-images/` |
+| `./dev/scripts/bun.sh build -deploy` / `runx build -deploy` | Build + rsync to remote host + remote install |
+| `./dev/scripts/php.sh <cmd>` / `runx php <cmd>` | Run a one-off PHP command in the Swoole container |
 | `./dev/scripts/compose.sh ...` | Raw Docker Compose wrapper (with env setup) |
 | `./dev/scripts/db.sh init <db>` | Initialize PostgreSQL database |
 | `./dev/scripts/db.sh psql <db>` | Open psql shell |
@@ -123,7 +124,7 @@ bun run up
 ### Running Tests
 
 Currently **no formal test suite** exists. Quality is maintained through:
-- `bun run lint` — oxlint (configured in `.oxlintrc.json`)
+- `./dev/scripts/bun.sh lint` / `runx lint` — oxlint (configured in `.oxlintrc.json`)
 - Manual playtesting via the dev server
 - Browser DevTools for debugging API calls and IndexedDB state
 
@@ -319,21 +320,22 @@ homs/                                    # Project root
 
 #### Linting (oxlint)
 - Config: `.oxlintrc.json` with plugins for `unicorn`, `typescript`, `oxc`, `react`, `jsx-a11y`, `react-perf`, `promise`, `import`
-- Run: `bun run lint`
+- Run: `./dev/scripts/bun.sh lint` / `runx lint`
 - Severity: `correctness` → error, `suspicious` → warn, `pedantic` → off
 - Tuned globals: `API`, `letIn`, `later`, `defer`, `classes`, `applyEx`, `range`, `DBG`, `setter`, `cmp`, `isPlainObject`
 - Ignored: `rspack.config.mjs`, `dev/**`, `experiments/**`, `node_modules/**`
 
 ### Testing Approach
 - **No formal test framework** at present
-- Primary quality gate: `bun run lint` (oxlint runs on every build)
+- Primary quality gate: `./dev/scripts/bun.sh lint` / `runx lint` (oxlint runs on every build)
 - Manual playtesting through the full game cycle
 - Browser DevTools: Network tab for API debugging, Application tab for IndexedDB inspection
 
 ### Build & Deployment Pipeline
 
 ```
-bun run build
+./dev/scripts/bun.sh build
+# or: runx build
    │
    ├─ 1. rspack build          → dist/web/    (frontend bundle + SW)
    │
@@ -355,7 +357,7 @@ bun run build
 ### Contribution Guidelines
 
 1. **Branch**: Create feature branches from `main`
-2. **Lint**: `bun run lint` must pass before committing
+2. **Lint**: `./dev/scripts/bun.sh lint` / `runx lint` must pass before committing
 3. **Specs**: If changing API behavior, update relevant `SPEC/` files
 4. **Game format**: If modifying game structure, update `GAME-SPEC.md` and `GAME-TEMPLATE.md`
 5. **Docker**: Keep `docker-compose-dev.yml` and prod configs in sync
@@ -502,7 +504,7 @@ const result = await API.POST`/ext/zone/file.entry.php`({ param1: value });
 
 - **Hot reload**: `curl http://localhost:9580/app/ext/reload` → Swoole shuts down gracefully (Docker auto-restarts)
 - **Logs**: `docker compose logs -f ext_app` (or `docker compose logs -f web`)
-- **Container shell**: `bun run php bash`
+- **Container shell**: `./dev/scripts/php.sh bash` or `runx php bash`
 - **Direct API test**: `docker compose run --rm curl curl http://ext_app:9580/app/ext/gamer/game-op~read?game_id=...`
 - **Error format**: 500s with `Accept: application/json` return JSON `{ code, message, trace }`
 
@@ -547,7 +549,7 @@ See `OAUTH.md` for full provider-specific instructions. General flow:
 1. Create `src/app/ext/user/games-defaults/<game_type>.php` returning an object with:
    - `title`, `info`, `difficulty`, `description`, `revelation`, `extra` (int[]), `cards` (array), `questions` (array)
 2. Add to `src/app/ext/user/games-defaults.json` for the aviable list
-3. Rebuild the app container: `bun run build` (or just restart Swoole if in dev)
+3. Rebuild the app container: `./dev/scripts/bun.sh build` / `runx build` (or just restart Swoole if in dev)
 
 ---
 
@@ -557,12 +559,12 @@ See `OAUTH.md` for full provider-specific instructions. General flow:
 
 | Issue | Likely Cause | Solution |
 |---|---|---|
-| `bun run up` fails | Docker not running, ports in use, or missing volumes | Check Docker; ensure `127.1.4.1:3000` free; run `docker compose down` first |
+| `./dev/scripts/bun.sh up` / `runx up` fails | Docker not running, ports in use, or missing volumes | Check Docker; ensure `127.1.4.1:3000` free; run `docker compose down` first |
 | Dev server can't connect | Bun container not running | `docker compose ps` to check `bun` status |
 | API returns 404 | Swoole container not running or route file path wrong | Check `ext_app` container; verify `.entry.php` path and `~action` suffix |
 | API returns 403 "only master" | Wrong `X-PEER` header or not the game creator | Ensure you created the game; check `state.master` vs your `peerCode` |
 | CAS loop never succeeds | Version mismatch, high-frequency saves | The loop auto-retries; check network latency; may need to slow down polls |
-| Styles broken | CSS not rebuilt | `bun run dev` handles HMR; try full `bun run build` if needed |
+| Styles broken | CSS not rebuilt | `./dev/scripts/bun.sh dev` / `runx dev` handles HMR; try full `./dev/scripts/bun.sh build` / `runx build` if needed |
 | SW caches old version | SkipWaiting hasn't triggered | Hard reload (Cmd+Shift+R) or unregister SW in DevTools |
 | Game stuck in "waiting" | Join failed or master didn't advance | Check players list in WaitingRoom; master must click "Все в сборе" |
 | OAuth callback fails | Wrong redirect URI or credentials | Verify `oauth-settings.php` and provider console; check redirect URI matches exactly |

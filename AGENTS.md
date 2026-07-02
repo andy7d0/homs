@@ -15,7 +15,7 @@ A multiplayer detective investigation game. One player (master) creates a case, 
 | Proxy | nginx |
 | Container | Docker Compose (dev), docker-compose-prod.yml (prod) |
 | Lint | oxlint |
-| Package manager | bun |
+| Package manager | bun (inside devcontainer only) |
 
 ## Architecture Overview
 
@@ -92,7 +92,7 @@ src/
 │   └── common/servers/     # nginx config, web compose
 SPEC/                       # Detailed specs (00–07) — read these for deep dives
 dev/
-├── scripts/                # compose.sh, build.sh, db.sh, init-project.sh
+├── scripts/                # compose.sh, build.sh, db.sh, init-project.sh, bun.sh, php.sh, runx.sh
 └── compile/                # app-builder (PHP build), oxlint-rspack-plugin, build-api-entries
 GAME-SPEC.md                # Game authoring format (markdown → game defaults)
 GAME-TEMPLATE.md            # Template for creating new games
@@ -213,13 +213,24 @@ DB name: `{prefix||''}/{branch}.app`, store `keyval`.
 
 ## Commands
 
+There is no globally installed `bun`. Package-manager-like commands run inside the devcontainer via [`./dev/scripts/bun.sh`](dev/scripts/bun.sh):
+
 ```sh
-bun run up              # Start all dev containers
-bun run dev             # rspack dev-server with HMR
-bun run build           # Production build (web + app)
-bun run lint            # oxlint
-bun run php             # One-off PHP in ext_app container
+./dev/scripts/bun.sh up              # Start all dev containers
+./dev/scripts/bun.sh dev             # rspack dev-server with HMR
+./dev/scripts/bun.sh build           # Production build (web + app)
+./dev/scripts/bun.sh lint            # oxlint
 ```
+
+Other helpers:
+
+```sh
+./dev/scripts/compose.sh up          # docker compose wrapper
+./dev/scripts/php.sh                 # One-off PHP in ext_app container
+./dev/scripts/db.sh init|dump|migrate|psql <db>
+```
+
+After [`init-project.sh`](dev/scripts/init-project.sh) installs a global `runx` script, you can call any `dev/scripts/<cmd>.sh` from anywhere inside the project as `runx <cmd> [args...]` (e.g. `runx dev`).
 
 ## Current State / TODO
 
