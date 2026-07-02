@@ -84,8 +84,8 @@ runx db init main
 ## Сборка
 
 ```sh
-./dev/scripts/bun.sh build              # фронт (rspack) + docker-сборка
-./dev/scripts/bun.sh build -images      # дополнительно сохранит docker-образы в dist/docker-images/
+runx build              # фронт (rspack) + docker-сборка
+runx build -images      # дополнительно сохранит docker-образы в dist/docker-images/
 runx build -deploy                      # rsync на хост из deploy.conf и удалённый install.sh
 ```
 
