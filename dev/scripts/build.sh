@@ -17,9 +17,9 @@ do
 	shift
 done
 
-rspack build
+./dev/scripts/bun.sh rspack build
 
-./dev/scripts/compose.sh run --remove-orphans  --rm -q app_builder ./build.sh
+./dev/scripts/compose.sh runx -q app_builder ./build.sh
 
 cp ./dev/scripts/compose.sh ./dist/compose.sh
 chmod +x ./dist/compose.sh

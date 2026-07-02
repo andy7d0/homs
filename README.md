@@ -57,21 +57,22 @@ homs/
 
 ```sh
 # поднять dev-окружение (postgres, swoole, nginx, bun)
-./dev/scripts/bun.sh up
+./dev/scripts/compose.sh up
 
 # только frontend dev-сервер с HMR (порт 3000)
-./dev/scripts/bun.sh dev
+./dev/scripts/bun.sh rspack dev
 
 # линт
-./dev/scripts/bun.sh lint
+./dev/scripts/bun.sh oxlint
 ```
 
 После `init-project.sh` можно использовать `runx` из любого места проекта:
 
 ```sh
-runx up
+runx compose up
+runx compose ...
 runx dev
-runx lint
+runx bun oxlint
 runx build
 runx php
 runx db init main

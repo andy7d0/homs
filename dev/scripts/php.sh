@@ -1,3 +1,3 @@
 #!/bin/sh
 
-dev/scripts/compose.sh run --rm --no-deps --remove-orphans php "$@"
+dev/scripts/compose.sh runx php "$@"

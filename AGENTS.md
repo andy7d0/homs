@@ -216,10 +216,10 @@ DB name: `{prefix||''}/{branch}.app`, store `keyval`.
 There is no globally installed `bun`. Package-manager-like commands run inside the devcontainer via [`./dev/scripts/bun.sh`](dev/scripts/bun.sh):
 
 ```sh
-./dev/scripts/bun.sh up              # Start all dev containers
-./dev/scripts/bun.sh dev             # rspack dev-server with HMR
-./dev/scripts/bun.sh build           # Production build (web + app)
-./dev/scripts/bun.sh lint            # oxlint
+./dev/scripts/compose.sh up              # Start all dev containers
+./dev/scripts/bun.sh rspack dev             # rspack dev-server with HMR (rarely needed)
+./dev/scripts/build.sh           # Production build (web + app)
+./dev/scripts/bun.sh oxlint            # oxlint
 ```
 
 Other helpers:

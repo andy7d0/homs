@@ -58,4 +58,12 @@ then
 	COMPOSE_FILE='docker-compose-prod.yml'
 fi
 
-docker compose -f $COMPOSE_FILE "$@"
+if [[ "$1" == "runx" ]]
+then
+	shift
+	docker compose -f $COMPOSE_FILE run \
+		--rm --no-deps --remove-orphan \
+		"$@"
+else
+	docker compose -f $COMPOSE_FILE "$@"
+fi
