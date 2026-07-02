@@ -4,6 +4,12 @@
 *.log*
 .swc/
 
+# Secrets — actual values must NEVER be in git
+.env
+.env.local
+.env.production
+.env.development
+
 # Dist
 node_modules/
 dist/

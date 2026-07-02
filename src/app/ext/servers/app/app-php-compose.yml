@@ -4,12 +4,17 @@ services:
       context: ./src/app/ext/servers/app/php
       network: host
       args:
-         S_UID: ${S_UID}
-         S_GID: ${S_GID}
+        S_UID: ${S_UID}
+        S_GID: ${S_GID}
     image: homs-ext_app
     user: ${S_UID}:${S_GID}
     restart: ${RESTART_MODE}
     # network_mode: "service:web"
+    # Load secrets from .env (auto-generated in dev, real values in prod).
+    # See .env.example for the full list of variables. Values can be
+    # overridden per-environment using Compose's normal env interpolation.
+    env_file:
+      - ${WORKAREA}/.env
     environment:
       - TZ=Europe/Moscow
       - HOST_LOOPBACK_IP=${HOST_LOOPBACK_IP}

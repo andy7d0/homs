@@ -16,24 +16,32 @@ define_route(function ($request, $response) {
     $error = @$request->get['error'];
 
     if ($error) {
-        $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode($error));
+        $response->redirect(TELEGRAM_OAUTH_ORIGIN . '/login/oauth/callback?error=' . urlencode($error));
         return;
     }
 
     // ── verify state + read provider ─────────────────────────────────
     $storedStr = @$request->cookie['oauth_state'] ?? '';
     if (!$storedStr) {
-        $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('no state cookie'));
+        $response->redirect(TELEGRAM_OAUTH_ORIGIN . '/login/oauth/callback?error=' . urlencode('no state cookie'));
         return;
     }
     $stored = json_decode(\az\access\decode($storedStr));
     if (!$stored) {
-        $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('invalid state cookie'));
+        $response->redirect(TELEGRAM_OAUTH_ORIGIN . '/login/oauth/callback?error=' . urlencode('invalid state cookie'));
         return;
     }
     $provider = $stored->provider; // 'google' | 'yandex' | 'vk' | 'facebook' | 'telegram'
     // clean up
     $response->cookie('oauth_state', '', time() - 3600, '/');
+
+    // ── Mock: handled by separate mock-login endpoint ───────────────
+    // callback is hit after mock login form posts to mock-login~auth.
+    // If we somehow land here with provider=mock, redirect to form.
+    if ($provider === 'mock') {
+        $response->redirect(TELEGRAM_OAUTH_ORIGIN . '/login/mock?error=' . urlencode('mock requires POST to mock-login~auth'));
+        return;
+    }
 
     // ── Telegram: данные приходят сразу (без code exchange) ─────────
     if ($provider === 'telegram') {
@@ -46,7 +54,7 @@ define_route(function ($request, $response) {
         $tgAuthDate  = @$request->get['auth_date'];
 
         if (!$tgId || !$tgHash || !$tgAuthDate) {
-            $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('telegram: missing data'));
+            $response->redirect(TELEGRAM_OAUTH_ORIGIN . '/login/oauth/callback?error=' . urlencode('telegram: missing data'));
             return;
         }
 
@@ -72,13 +80,13 @@ define_route(function ($request, $response) {
         $computedHash = bin2hex(hash_hmac('sha256', $dataCheckString, $secretKey, true));
 
         if (!hash_equals($computedHash, $tgHash)) {
-            $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('telegram: hash mismatch'));
+            $response->redirect(TELEGRAM_OAUTH_ORIGIN . '/login/oauth/callback?error=' . urlencode('telegram: hash mismatch'));
             return;
         }
 
         // check auth_date freshness (5 min)
         if (abs(time() - (int)$tgAuthDate) > 300) {
-            $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('telegram: auth expired'));
+            $response->redirect(TELEGRAM_OAUTH_ORIGIN . '/login/oauth/callback?error=' . urlencode('telegram: auth expired'));
             return;
         }
 
@@ -109,23 +117,23 @@ define_route(function ($request, $response) {
             'authorization' => $authorization,
             'uinfo'         => ['login' => $login, 'ukey' => $ukey, 'picture' => $picture],
         ]));
-        $response->redirect('https://homs.teramibit.fun/login/oauth/callback?auth=' . urlencode($authData));
+        $response->redirect(TELEGRAM_OAUTH_ORIGIN . '/login/oauth/callback?auth=' . urlencode($authData));
         return;
     }
 
     // ── OAuth-провайдеры (code exchange) ────────────────────────────
 
     if (!$code) {
-        $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('no code'));
+        $response->redirect(TELEGRAM_OAUTH_ORIGIN . '/login/oauth/callback?error=' . urlencode('no code'));
         return;
     }
     if ($stored->state !== $state) {
-        $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('invalid state'));
+        $response->redirect(TELEGRAM_OAUTH_ORIGIN . '/login/oauth/callback?error=' . urlencode('invalid state'));
         return;
     }
 
     // ── exchange authorization code for tokens ───────────────────────
-    $redirectUri = 'https://homs.teramibit.fun/app/ext/user/oauth/callback';
+    $redirectUri = OAUTH_REDIRECT_URI;
 
     // ── detect provider from state (set by login.entry.php) ──────────
     // $provider is already read from state cookie above
@@ -179,7 +187,7 @@ define_route(function ($request, $response) {
             break;
 
         default:
-            $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('unknown provider'));
+            $response->redirect(TELEGRAM_OAUTH_ORIGIN . '/login/oauth/callback?error=' . urlencode('unknown provider'));
             return;
     }
 
@@ -201,13 +209,13 @@ define_route(function ($request, $response) {
     }
 
     if (!$tokenResponse) {
-        $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('token exchange failed'));
+        $response->redirect(TELEGRAM_OAUTH_ORIGIN . '/login/oauth/callback?error=' . urlencode('token exchange failed'));
         return;
     }
 
     $tokenData = json_decode($tokenResponse);
     if (!$tokenData) {
-        $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('bad token response'));
+        $response->redirect(TELEGRAM_OAUTH_ORIGIN . '/login/oauth/callback?error=' . urlencode('bad token response'));
         return;
     }
 
@@ -216,12 +224,12 @@ define_route(function ($request, $response) {
     switch ($provider) {
         case 'google':
             if (!@$tokenData->id_token) {
-                $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('no id_token'));
+                $response->redirect(TELEGRAM_OAUTH_ORIGIN . '/login/oauth/callback?error=' . urlencode('no id_token'));
                 return;
             }
             $parts = explode('.', $tokenData->id_token);
             if (count($parts) < 2) {
-                $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('bad id_token'));
+                $response->redirect(TELEGRAM_OAUTH_ORIGIN . '/login/oauth/callback?error=' . urlencode('bad id_token'));
                 return;
             }
             $userInfo = json_decode(base64_decode(
@@ -237,7 +245,7 @@ define_route(function ($request, $response) {
         case 'facebook':
             $accessToken = @$tokenData->access_token;
             if (!$accessToken) {
-                $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('no access_token'));
+                $response->redirect(TELEGRAM_OAUTH_ORIGIN . '/login/oauth/callback?error=' . urlencode('no access_token'));
                 return;
             }
             $graphResp = @file_get_contents(
@@ -245,7 +253,7 @@ define_route(function ($request, $response) {
                 false, stream_context_create(['http' => ['timeout' => 10]])
             );
             if (!$graphResp) {
-                $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('graph API failed'));
+                $response->redirect(TELEGRAM_OAUTH_ORIGIN . '/login/oauth/callback?error=' . urlencode('graph API failed'));
                 return;
             }
             $graphData = json_decode($graphResp);
@@ -259,7 +267,7 @@ define_route(function ($request, $response) {
         case 'yandex':
             $accessToken = @$tokenData->access_token;
             if (!$accessToken) {
-                $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('no access_token'));
+                $response->redirect(TELEGRAM_OAUTH_ORIGIN . '/login/oauth/callback?error=' . urlencode('no access_token'));
                 return;
             }
             $infoResp = @file_get_contents('https://login.yandex.ru/info?format=json', false,
@@ -269,7 +277,7 @@ define_route(function ($request, $response) {
                 ]]
             ));
             if (!$infoResp) {
-                $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('yandex API failed'));
+                $response->redirect(TELEGRAM_OAUTH_ORIGIN . '/login/oauth/callback?error=' . urlencode('yandex API failed'));
                 return;
             }
             $ydata = json_decode($infoResp);
@@ -284,12 +292,12 @@ define_route(function ($request, $response) {
 
         case 'vk':
             if (!@$tokenData->id_token) {
-                $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('no id_token'));
+                $response->redirect(TELEGRAM_OAUTH_ORIGIN . '/login/oauth/callback?error=' . urlencode('no id_token'));
                 return;
             }
             $parts = explode('.', $tokenData->id_token);
             if (count($parts) < 2) {
-                $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('bad id_token'));
+                $response->redirect(TELEGRAM_OAUTH_ORIGIN . '/login/oauth/callback?error=' . urlencode('bad id_token'));
                 return;
             }
             $userInfo = json_decode(base64_decode(
@@ -301,14 +309,14 @@ define_route(function ($request, $response) {
             break;
 
         default:
-            $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('unknown provider'));
+            $response->redirect(TELEGRAM_OAUTH_ORIGIN . '/login/oauth/callback?error=' . urlencode('unknown provider'));
             return;
     }
 
     $login = $name ?: $providerId;
 
     if (!$providerId) {
-        $response->redirect('https://homs.teramibit.fun/login/oauth/callback?error=' . urlencode('no user info'));
+        $response->redirect(TELEGRAM_OAUTH_ORIGIN . '/login/oauth/callback?error=' . urlencode('no user info'));
         return;
     }
 
@@ -341,5 +349,5 @@ define_route(function ($request, $response) {
         'uinfo'         => ['login' => $login, 'ukey' => $ukey, 'picture' => $picture],
     ]));
 
-    $response->redirect('https://homs.teramibit.fun/login/oauth/callback?auth=' . urlencode($authData));
+    $response->redirect(TELEGRAM_OAUTH_ORIGIN . '/login/oauth/callback?auth=' . urlencode($authData));
 }, __FILE__);

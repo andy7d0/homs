@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react'
 import { useSearchParams, useNavigate } from "react-router-dom"
-import { setAuthToken } from 'azlib/common.mjs'
+import { setAuthToken, isDevServer } from 'azlib/common.mjs'
 import DoorSvg from './DoorSvg.jsx'
 
 const providers = [
@@ -10,6 +10,12 @@ const providers = [
 		{ id: 'vk', label: 'VK', disabled: true },
 		{ id: 'telegram', label: 'Telegram' },
 ]
+
+// Mock provider is only available in dev and goes to a dedicated
+// /login/mock form, not through the OAuth redirect flow.
+if (isDevServer()) {
+	providers.push({ id: 'mock', label: 'Mock', isMock: true })
+}
 
 const providerIcons = {
 	google: <GoogleIcon />,
@@ -79,6 +85,15 @@ export default function LoginPage() {
 		}
 	}, [handleTelegramMiniApp]);
 
+	function handleProviderClick(p) {
+		if (p.isMock) {
+			// mock provider → in-app form, not an external OAuth redirect
+			navigate('/login/mock');
+			return;
+		}
+		window.location.href = `/app/ext/user/oauth/login?provider=${p.id}`;
+	}
+
 	return (
 		<div style={{ width: 300 }}>
 			{/* металлическая табличка */}
@@ -125,7 +140,7 @@ export default function LoginPage() {
 						label={p.label}
 						icon={providerIcons[p.id]}
 						disabled={p.disabled || tgLoggingIn}
-						onClick={() => { window.location.href = `/app/ext/user/oauth/login?provider=${p.id}` }}
+						onClick={() => handleProviderClick(p)}
 					/>
 				))}
 			</div>

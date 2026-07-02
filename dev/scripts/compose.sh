@@ -42,6 +42,52 @@ mkdir -p ${WORKAREA}/data/state
 mkdir -p ${WORKAREA}/data/aviable
 
 
+# ─── Auto-generate dev .env on first run ─────────────────────────────
+# If ${WORKAREA}/.env is missing, create one with random infrastructure
+# keys and empty OAuth values. This makes `runx up` work out of the box
+# for the whole team — no manual .env copying required. The mock login
+# provider is available in dev when no real OAuth credentials are set.
+#
+# To use real OAuth locally, edit the generated .env and fill in the
+# values for the providers you want (e.g. OAUTH_GOOGLE_CLIENT_ID).
+#
+# In production, /var/www/homs/.env is created by hand with real values
+# and never overwritten by this script (it only acts when file is absent).
+ENV_FILE="${WORKAREA}/.env"
+if [ ! -f "$ENV_FILE" ]; then
+	echo "======= generating dev .env at $ENV_FILE ======="
+	COOKIE=$(   (openssl rand -base64 32 2>/dev/null || head -c 32 /dev/urandom | base64) | tr -d '\n')
+	INTERNAL=$( (openssl rand -hex 32  2>/dev/null || head -c 32 /dev/urandom | xxd -p -c 32) | tr -d '\n')
+	cat > "$ENV_FILE" <<ENVEOF
+# Auto-generated dev .env — see .env.example for documentation.
+# This file is gitignored. Delete it to regenerate on next 'runx up'.
+
+APP_ENV=dev
+OAUTH_REDIRECT_URI=http://localhost:3000/app/ext/user/oauth/callback
+
+# Random infrastructure keys (rotate to invalidate all sessions).
+HOMS_COOKIE_KEY=$COOKIE
+HOMS_INTERNAL_KEY=$INTERNAL
+
+# OAuth provider secrets — leave empty in dev, mock provider handles auth.
+OAUTH_GOOGLE_CLIENT_ID=
+OAUTH_GOOGLE_CLIENT_SECRET=
+OAUTH_YANDEX_CLIENT_ID=
+OAUTH_YANDEX_CLIENT_SECRET=
+OAUTH_VK_CLIENT_ID=
+OAUTH_VK_CLIENT_SECRET=
+OAUTH_FACEBOOK_CLIENT_ID=
+OAUTH_FACEBOOK_CLIENT_SECRET=
+OAUTH_TELEGRAM_BOT_TOKEN=
+OAUTH_TELEGRAM_BOT_ID=
+
+# RSA key material (unused, leave empty).
+HOMS_GLOBAL_PRIV=
+ENVEOF
+	chmod 600 "$ENV_FILE"
+fi
+
+
 if [ "$SRC_OR_DIST" = ./src ]
 then
 	mkdir -p dist/web
@@ -58,12 +104,4 @@ then
 	COMPOSE_FILE='docker-compose-prod.yml'
 fi
 
-if [[ "$1" == "runx" ]]
-then
-	shift
-	docker compose -f $COMPOSE_FILE run \
-		--rm --no-deps --remove-orphan \
-		"$@"
-else
-	docker compose -f $COMPOSE_FILE "$@"
-fi
+docker compose -f $COMPOSE_FILE "$@"

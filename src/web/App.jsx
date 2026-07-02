@@ -9,6 +9,7 @@ import {api_get} from 'azlib/api.mjs'
 import {DEFAULT_ICON} from './cmn/icons.jsx'
 import {getMasterActiveGame} from './user/masterGameStore.mjs'
 import ActiveGameBanner from './user/ActiveGameBanner.jsx'
+import MockLoginPage from './user/MockLoginPage.jsx'
 
 // oxlint-disable-next-line import/no-unassigned-import
 import './App.css'
@@ -314,6 +315,7 @@ export default function App() {
       </Route>
       <Route element={<InitLayout/>}>
         <Route index element={<InitIndex/>} />
+        <Route path="login/mock" element={<MockLoginPage/>} />
         <Route path="*" element={<InitPage/>} />
       </Route>
     </Routes>

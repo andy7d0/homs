@@ -18,7 +18,24 @@ define_route(function ($request, $response) {
         'provider' => $provider,
     ])), time() + 300, '/');
 
-    $redirectUri = 'https://homs.teramibit.fun/app/ext/user/oauth/callback';
+    // mock provider: redirect to frontend mock login form (no external OAuth)
+    if ($provider === 'mock') {
+        if (!\az\settings\oauth_provider_configured('mock')) {
+            $response->status(403, 'mock provider not available');
+            return;
+        }
+        $response->header('Location', TELEGRAM_OAUTH_ORIGIN . '/login/mock');
+        $response->status(302);
+        return;
+    }
+
+    // verify provider is configured before redirecting
+    if (!\az\settings\oauth_provider_configured($provider)) {
+        $response->status(403, 'oauth provider not configured: ' . $provider);
+        return;
+    }
+
+    $redirectUri = OAUTH_REDIRECT_URI;
 
     switch ($provider) {
         case 'google':
@@ -60,7 +77,7 @@ define_route(function ($request, $response) {
             break;
 
         case 'telegram':
-            $origin = 'https://homs.teramibit.fun';
+            $origin = TELEGRAM_OAUTH_ORIGIN;
             $url = 'https://oauth.telegram.org/auth?' . http_build_query([
                 'bot_id'       => TELEGRAM_BOT_ID,
                 'origin'       => $origin,
