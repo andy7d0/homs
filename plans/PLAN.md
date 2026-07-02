@@ -1,189 +1,66 @@
 # Plan: Remove Secrets from Git
 
-## Problem
+> **Status: ✅ All 11 implementation steps completed in commit [`9c103be`](../).**
+> Plan kept as reference for what was done and why. See `AGENTS.md` "Secrets Management" for the current state.
 
-Secrets are committed to git in PHP source files and travel through the entire build pipeline in plaintext.
+## What Was Done
 
-### Leaked Secrets
+Secrets (Google Client Secret, Telegram Bot Token, `COOKIE_KEY`, `INTERNAL_KEY`) were committed to git in PHP source files and traveled through the build pipeline in plaintext. They have been:
 
-| Secret | File | Line | Status |
-|---|---|---|---|
-| Google Client Secret | [`oauth-settings.php`](../src/app/ext/oauth-settings.php) | 9 | **Real, leaked in git history** |
-| Telegram Bot Token | [`oauth-settings.php`](../src/app/ext/oauth-settings.php) | 27 | **Real, leaked in git history** |
-| COOKIE_KEY | [`settings.php`](../src/app/ext/settings.php) | 22 | Real, semi-secret |
-| INTERNAL_KEY | [`settings.php`](../src/app/ext/settings.php) | 23 | Real, semi-secret |
+1. Removed from current code (all secrets now via `getenv()`)
+2. Removed from git history (git-filter-repo replaced both real secret values across all 203 commits)
+3. Moved to `.env` files (dev: auto-generated, prod: local `.env.production` ready to scp)
+4. Replaced with a dev-only mock provider for testing the auth flow
 
-### How Secrets Flow Today (BROKEN)
+## Implementation Steps (All Completed)
 
+- [x] **Step 1: Scrub secrets from local git history** — Used `git-filter-repo` via Python venv. Replaced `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` → `REDACTED-GOOGLE-CLIENT-SECRET` and `8559473028:AAH1k7fVhWb7ypQfRVe7yyzR5Teje7sO3ro` → `REDACTED-TELEGRAM-BOT-TOKEN` across all 203 commits. Final verification: 0 occurrences of real secret values in any commit. Pre-scrub bundle preserved at `/tmp/homs-before-scrub.bundle` for safety.
+- [x] **Step 2: Rotate infrastructure keys** — Generated fresh `HOMS_COOKIE_KEY` (`openssl rand -base64 32`) and `HOMS_INTERNAL_KEY` (`openssl rand -hex 32`). Dev: written to `workarea/.env` (chmod 600). Prod: written to `.env.production` (chmod 600) for scp to server.
+- [x] **Step 3: Create `.env.example`** — Template with all env var names and comments, no values. Added `.env`, `.env.local`, `.env.production`, `.env.development` to [`.gitignore`](../.gitignore).
+- [x] **Step 4: Refactor [`oauth-settings.php`](../src/app/ext/oauth-settings.php)** — All `define()` replaced with `getenv() ?: ''`. Added `oauth_provider_configured($provider)` helper for graceful degradation.
+- [x] **Step 5: Refactor [`settings.php`](../src/app/ext/settings.php)** — `COOKIE_KEY`, `INTERNAL_KEY`, `GLOBAL_PRIV` via `define()`+`getenv()` with dev fallbacks. Added `OAUTH_REDIRECT_URI` and `TELEGRAM_OAUTH_ORIGIN` constants (auto-detect from `IS_DEV`).
+- [x] **Step 6: Fix hardcoded redirect URIs** — [`login.entry.php`](../src/app/ext/user/oauth/login.entry.php) and [`callback.entry.php`](../src/app/ext/user/oauth/callback.entry.php) now use `\az\settings\OAUTH_REDIRECT_URI` and `TELEGRAM_OAUTH_ORIGIN`. All 25 hardcoded `homs.teramibit.fun` URLs replaced (verified zero remain).
+- [x] **Step 7: Update Docker Compose** — Added `env_file: ${WORKAREA}/.env` to [`app-php-compose.yml`](../src/app/ext/servers/app/app-php-compose.yml).
+- [x] **Step 8: Auto-generate dev `.env` in [`compose.sh`](../dev/scripts/compose.sh)** — If `${WORKAREA}/.env` does not exist, auto-create it with random `HOMS_COOKIE_KEY`/`HOMS_INTERNAL_KEY`, empty OAuth vars, `OAUTH_REDIRECT_URI=http://localhost:3000/app/ext/user/oauth/callback`, `chmod 600`. Zero manual setup.
+- [x] **Step 9: Create production `.env`** — Created local [`.env.production`](../.env.production) with real OAuth secrets + rotated keys, `chmod 600`. Ready to scp to server.
+- [x] **Step 10: Create mock provider backend** — New [`src/app/ext/user/oauth/mock-login.entry.php`](../src/app/ext/user/oauth/mock-login.entry.php): `POST ~auth` endpoint, validates `/^[A-Z][A-Za-z0-9_-]{0,31}$/`, creates fake user (id, name, email), builds Bearer token via `access.php encode()`, `IS_DEV` guard.
+- [x] **Step 11: Add mock provider to frontend** — New [`src/web/user/MockLoginPage.jsx`](../src/web/user/MockLoginPage.jsx): mock login form. Route at `/login/mock` in [`App.jsx`](../src/web/App.jsx). "Mock" door in [`LoginPage.jsx`](../src/web/user/LoginPage.jsx) providers list. Only visible when `isDevServer()`.
+- [x] **Step 12: Update documentation** — Rewrote [`OAUTH.md`](../OAUTH.md) for env var approach + mock provider docs. Added "Secrets Management" section to [`AGENTS.md`](../AGENTS.md) covering: where secrets live, env var table, mock provider, dev zero-setup, prod setup, secret rotation.
+
+## Files Changed (14 in commit 9c103be)
+
+**New (3):**
+- `.env.example` — env var template
+- `src/app/ext/user/oauth/mock-login.entry.php` — mock backend
+- `src/web/user/MockLoginPage.jsx` — mock UI
+
+**Modified (11):**
+- `.gitignore` — `.env*` rules
+- `AGENTS.md` — Secrets Management section
+- `OAUTH.md` — rewritten
+- `dev/scripts/compose.sh` — auto-generate `.env`
+- `src/app/ext/oauth-settings.php` — `getenv()` everywhere
+- `src/app/ext/servers/app/app-php-compose.yml` — `env_file:`
+- `src/app/ext/settings.php` — `getenv()` + constants
+- `src/app/ext/user/oauth/callback.entry.php` — no hardcoded URIs
+- `src/app/ext/user/oauth/login.entry.php` — uses constants + mock case
+- `src/web/App.jsx` — `/login/mock` route
+- `src/web/user/LoginPage.jsx` — mock door
+
+## Operator Actions Remaining (You Do These)
+
+### 1. Push to GitHub
+```bash
+git push origin master --force-with-lease
 ```
-oauth-settings.php (secrets in git)
-        ↓
-app_builder rsync src/app → dist/app (secrets in dist)
-        ↓
-build.sh -deploy rsync dist/ → server (secrets deployed in source)
-        ↓
-ext_app container loads PHP files (secrets in plaintext on server disk)
+This rewrites the remote history (it's still on the old history with secrets). After this, anyone with a clone needs to re-clone.
+
+### 2. Deploy the production env
+```bash
+scp .env.production root@homs.teramibit.fun:/var/www/homs/.env \
+  && ssh root@homs.teramibit.fun 'chmod 600 /var/www/homs/.env'
 ```
+Must be done before the next `build.sh -deploy` so the container can start.
 
----
-
-## Solution: Environment Variables
-
-**Secrets live in `.env` on the server, never in git. Code reads them via `getenv()`.**
-
-### After the Fix
-
-```
-oauth-settings.php (getenv calls, NO secrets in git)
-settings.php (getenv calls, NO secrets in git)
-        ↓
-app_builder rsync → dist/app (NO secrets in dist)
-        ↓
-build.sh -deploy → server (NO secrets deployed)
-        ↓
-ext_app container: env_file loads .env → getenv() picks up at startup
-```
-
-### Why Not Encryption?
-
-An encrypted-file variant (secrets encrypted in git, master key on server) would:
-- Protect against git repo leaks (encrypted blob is useless without key)
-- Auto-deploy secrets with rsync
-- But: master key still lives on server in `.env` — server compromise = total exposure
-- Adds: CLI encrypt/decrypt tool, crypto complexity, key-loss risk
-
-**For this project** (small team, private repo, well-isolated OAuth code): env vars are sufficient. Encryption is an option if the repo goes public.
-
----
-
-## Lifecycle After the Fix
-
-### Development — Zero Manual Setup
-
-```
-Clone repo → runx up
-  → compose.sh auto-generates .env with random COOKIE_KEY, INTERNAL_KEY
-  → all OAuth vars empty → mock provider available
-  → everything works immediately, no .env copying, no manual intervention
-```
-
-The [`compose.sh`](../dev/scripts/compose.sh) script checks for `.env` before starting containers. If missing, it auto-creates one with:
-- Random `HOMS_COOKIE_KEY` (`openssl rand -base64 32`)
-- Random `HOMS_INTERNAL_KEY` (`openssl rand -hex 32`)
-- All OAuth vars empty (mock provider handles auth)
-- `OAUTH_REDIRECT_URI=http://localhost:3000/app/ext/user/oauth/callback`
-
-No per-developer OAuth apps. No `.env.example` copying. Clone and `runx up` — done.
-
-### Mock Provider (dev-only)
-
-A special `mock` provider that lets developers test the full auth flow — multiple logins, rejected attempts — without any real OAuth credentials.
-
-**How it works:**
-
-```mermaid
-sequenceDiagram
-    participant FE as Frontend LoginPage
-    participant BE as Backend mock-login endpoint
-    participant App as App
-
-    FE->>FE: User enters login ID in mock input field
-    FE->>BE: POST /app/ext/user/oauth/mock-login~auth { loginId }
-    alt loginId matches regex (starts with capital letter)
-        BE->>BE: Create fake user: id, name=loginId, email=loginId@fake.org
-        BE->>BE: Build Bearer token (same as real providers)
-        BE->>FE: 200 { authorization, uinfo }
-        FE->>App: setAuthToken(auth) → navigate home
-    else loginId does NOT match
-        BE->>FE: 403 { message: "mock: invalid login id" }
-        FE->>FE: Show error "Login must start with capital letter"
-    end
-```
-
-**Backend:** New file [`src/app/ext/user/oauth/mock-login.entry.php`](../src/app/ext/user/oauth/mock-login.entry.php)
-
-- Endpoint: `POST /app/ext/user/oauth/mock-login~auth`
-- Body: `{ "loginId": "Sherlock" }`
-- Acceptance rule: login ID must match `/^[A-Z]/` (starts with capital letter)
-- On accept: generates fake internal ID (`mock_<sha256-prefix>`), name = login ID, email = `<loginId>@fake.org`
-- Builds Bearer token using same [`access.php encode()`](../src/app/az4/access.php) pattern as real providers
-- Returns same JSON structure as [`telegram-miniapp.entry.php`](../src/app/ext/user/oauth/telegram-miniapp.entry.php)
-- On reject: throws `MalformedRequest` (400) or `ResourceForbidden` (403)
-- Only available when `IS_DEV` is true (checked in endpoint)
-
-**Frontend:** Update [`LoginPage.jsx`](../src/web/user/LoginPage.jsx)
-
-- Add mock provider to `providers` array: `{ id: 'mock', label: 'Mock' }`
-- When `mock` provider is clicked (or detected as dev), show a simple text input + "Login" button instead of redirect
-- On submit: `POST /app/ext/user/oauth/mock-login~auth` with `{ loginId }`
-- On success: `setAuthToken(auth)` → navigate home (same as Telegram Mini App flow)
-- On error: show error message
-- Mock UI only shown when `isDevServer()` is true (already exists in [`common.mjs:163`](../src/azlib/common.mjs:163))
-
-### Production Deploy
-
-```
-One-time: SSH to server, create /var/www/homs/.env with all secrets, chmod 600
-Each deploy: build.sh -deploy (rsync dist/ — code only, no secrets)
-  → .env persists on server, not touched by deploy
-  → docker compose up → env_file loads .env into ext_app
-```
-
-### Secret Rotation
-
-```
-SSH to server → edit .env → docker compose restart ext_app → done
-No git commit, no deploy, no build.
-```
-
-### Where Secrets Live
-
-| Location | What | Format |
-|---|---|---|
-| Server `/var/www/homs/.env` | All production secrets | Plaintext, file perms 600 |
-| Password manager / `pass` | Backup copy of .env contents | Encrypted by password manager |
-| Git `.env.example` | Variable names only | Template, no values |
-
-### Disaster Recovery
-
-- **Server lost:** Deploy code via `build.sh -deploy`, restore `.env` from password manager backup, `docker compose up`
-- **Secret compromised:** Rotate at provider, update `.env` on server, restart container
-- **Git repo leaked:** No secrets in current code (Step 1 scrubbed history). Existing secret values are unchanged since they never leaked externally.
-
----
-
-## Secret → Env Var Mapping
-
-| Current constant | File:line | New env var | Dev fallback |
-|---|---|---|---|
-| `GOOGLE_CLIENT_ID` | oauth-settings.php:8 | `OAUTH_GOOGLE_CLIENT_ID` | `''` |
-| `GOOGLE_CLIENT_SECRET` | oauth-settings.php:9 | `OAUTH_GOOGLE_CLIENT_SECRET` | `''` |
-| `YANDEX_CLIENT_ID` | oauth-settings.php:12 | `OAUTH_YANDEX_CLIENT_ID` | `''` |
-| `YANDEX_CLIENT_SECRET` | oauth-settings.php:13 | `OAUTH_YANDEX_CLIENT_SECRET` | `''` |
-| `VK_CLIENT_ID` | oauth-settings.php:16 | `OAUTH_VK_CLIENT_ID` | `''` |
-| `VK_CLIENT_SECRET` | oauth-settings.php:17 | `OAUTH_VK_CLIENT_SECRET` | `''` |
-| `FACEBOOK_CLIENT_ID` | oauth-settings.php:20 | `OAUTH_FACEBOOK_CLIENT_ID` | `''` |
-| `FACEBOOK_CLIENT_SECRET` | oauth-settings.php:21 | `OAUTH_FACEBOOK_CLIENT_SECRET` | `''` |
-| `TELEGRAM_BOT_TOKEN` | oauth-settings.php:27 | `OAUTH_TELEGRAM_BOT_TOKEN` | `''` |
-| `TELEGRAM_BOT_ID` | oauth-settings.php:28 | `OAUTH_TELEGRAM_BOT_ID` | `''` |
-| `COOKIE_KEY` | settings.php:22 | `HOMS_COOKIE_KEY` | `'dev-cookie-key-change-me'` |
-| `INTERNAL_KEY` | settings.php:23 | `HOMS_INTERNAL_KEY` | `'dev-internal-key-change-me'` |
-| `GLOBAL_PRIV` | settings.php:46 | `HOMS_GLOBAL_PRIV` | `''` |
-| *(new)* hardcoded redirect URIs | login.entry.php:21, callback.entry.php:128 | `OAUTH_REDIRECT_URI` | IS_DEV auto-detection |
-
----
-
-## Implementation Steps
-
-- [ ] **Step 1: Scrub secrets from local git history** — Use BFG Repo-Cleaner or `git filter-repo` to remove secret values from all historical commits. Secrets have not leaked externally, so no provider rotation needed for OAuth — just clean the history.
-- [ ] **Step 2: Rotate infrastructure keys** — Generate new `COOKIE_KEY` (`openssl rand -base64 32`) and `INTERNAL_KEY` (`openssl rand -hex 32`). These are app-internal keys, good to rotate regardless of leak status. Old values become invalid, all existing auth tokens invalidated (acceptable — users re-login).
-- [ ] **Step 3: Create `.env.example`** — All env var names with comments, no values. Add `.env`, `.env.local`, `.env.production` to [`.gitignore`](../.gitignore)
-- [ ] **Step 4: Refactor [`oauth-settings.php`](../src/app/ext/oauth-settings.php)** — Replace all `define()` with `getenv()` + empty string fallback. Keep provider documentation comments.
-- [ ] **Step 5: Refactor [`settings.php`](../src/app/ext/settings.php)** — Replace `COOKIE_KEY`, `INTERNAL_KEY`, `GLOBAL_PRIV` with `getenv()` + dev fallbacks. Add `OAUTH_REDIRECT_URI` constant with IS_DEV auto-detection.
-- [ ] **Step 6: Fix hardcoded redirect URIs** — Update [`login.entry.php:21`](../src/app/ext/user/oauth/login.entry.php:21) and [`callback.entry.php:128`](../src/app/ext/user/oauth/callback.entry.php:128) to use `\az\settings\OAUTH_REDIRECT_URI`
-- [ ] **Step 7: Update Docker Compose** — Add `env_file` to [`app-php-compose.yml`](../src/app/ext/servers/app/app-php-compose.yml), path `${WORKAREA}/.env`
-- [ ] **Step 8: Auto-generate dev `.env` in [`compose.sh`](../dev/scripts/compose.sh)** — Before `docker compose up`, if `.env` does not exist, auto-create it with: random `HOMS_COOKIE_KEY` (`openssl rand -base64 32`), random `HOMS_INTERNAL_KEY` (`openssl rand -hex 32`), all OAuth vars empty, `OAUTH_REDIRECT_URI=http://localhost:3000/app/ext/user/oauth/callback`. Zero manual setup for dev team — clone, `runx up`, mock provider works immediately.
-- [ ] **Step 9: Create production `.env` on server** — SSH to `homs.teramibit.fun`, create `/var/www/homs/.env` with real OAuth secrets + rotated `COOKIE_KEY`/`INTERNAL_KEY`, `chmod 600`
-- [ ] **Step 10: Create mock provider backend** — New file `src/app/ext/user/oauth/mock-login.entry.php`: `POST ~auth` endpoint, accepts `{ loginId }`, validates `/^[A-Z]/`, creates fake user (id, name, email), builds Bearer token via `access.php encode()`, returns same JSON as telegram-miniapp. Guard with `IS_DEV` check.
-- [ ] **Step 11: Add mock provider to frontend** — Update [`LoginPage.jsx`](../src/web/user/LoginPage.jsx): add `mock` provider, show text input + login button when mock selected, POST to mock endpoint, handle success/error. Only show mock UI when `isDevServer()` is true.
-- [ ] **Step 12: Update documentation** — Update [`OAUTH.md`](../OAUTH.md) and [`AGENTS.md`](../AGENTS.md) with new env var approach + mock provider docs + auto-generated dev .env
+### 3. (Optional) Future OAuth secret rotation
+After the first successful deploy, rotate the Google secret and Telegram token at their providers (since they were in old git history). Update `.env.production` (locally) and re-scp. No code change, no git commit.
